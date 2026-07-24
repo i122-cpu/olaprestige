@@ -2634,3 +2634,20 @@ body.light-mode .olabot-messages { background:#F5F5F5; }
   transition:background var(--t);
 }
 .video-lightbox-close:hover { background:rgba(255,255,255,0.2); }
+
+/* ═══════════ CORRECTIFS — classes sans style détectées à l'audit ═══════════ */
+.today-text { font-size:12px; }
+
+.t-sep {
+  color:#ccc; margin:0 8px; font-size:12px;
+  display:inline-block;
+}
+
+.pin-label {
+  font-size:12px; font-weight:600; color:inherit;
+}
+
+.recap-items-col {
+  display:flex; flex-direction:column;
+  min-width:0; /* évite le débordement de grid sur mobile */
+}
