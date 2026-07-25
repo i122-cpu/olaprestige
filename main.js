@@ -705,6 +705,10 @@ function notifyFamilyLaunch() {
   fadeOut.id = 'pageFadeOutOverlay';
   document.body.appendChild(fadeOut);
 
+  function resetFadeOut() {
+    fadeOut.classList.remove('active');
+  }
+
   // Intercepter les clics sur les liens internes du même site (pas les ancres #, pas les liens externes)
   document.addEventListener('click', (e) => {
     const link = e.target.closest('a');
@@ -722,6 +726,13 @@ function notifyFamilyLaunch() {
     fadeOut.classList.add('active');
     setTimeout(() => { window.location.href = href; }, 260);
   });
+
+  // CRUCIAL : retirer l'overlay noir quand on revient via le bouton retour du navigateur
+  // (la page peut être restaurée depuis le cache — 'pageshow' se déclenche aussi dans ce cas)
+  window.addEventListener('pageshow', resetFadeOut);
+  // Sécurité supplémentaire si jamais l'overlay restait bloqué pour une autre raison
+  window.addEventListener('load', resetFadeOut);
+  document.addEventListener('DOMContentLoaded', resetFadeOut);
 })();
 
 /* ═══ REVEAL AU SCROLL POUR LES SECTIONS (hero, histoire, etc.) ═══ */
