@@ -2651,3 +2651,19 @@ body.light-mode .olabot-messages { background:#F5F5F5; }
   display:flex; flex-direction:column;
   min-width:0; /* évite le débordement de grid sur mobile */
 }
+
+/* ═══════════ JOURNAL DU CHEF — signature et variante ═══════════ */
+.chef-signature {
+  margin-top:24px; padding-top:18px;
+  border-top:1px solid rgba(201,168,76,0.2);
+  font-family:'Cormorant Garamond',Georgia,'Times New Roman',serif;
+  font-style:italic; font-size:15px;
+  color:var(--or-dk);
+}
+.chef-philo-alt {
+  background:var(--ivoire);
+  border-top:1px solid rgba(201,168,76,0.12);
+}
+.chef-philo-alt .hist-ttl,
+.chef-philo-alt .hist-p { color:var(--noir); }
+.chef-philo-alt .hist-p { color:#555; }
