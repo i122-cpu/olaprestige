@@ -267,22 +267,22 @@ function buildReceiptWhatsAppMessage(order) {
   const fr = order.fr;
   const isDelivery = order.fulfillment === 'delivery';
   const fee = isDelivery ? DELIVERY_FEE : 0;
-  let msg = `✦ *${fr ? 'COMMANDE OLAPRESTIGE' : 'OLAPRESTIGE ORDER'}*\\n\\n`;
-  msg += `👤 *${fr ? 'Client' : 'Customer'} :* ${order.name}\\n`;
-  msg += `📍 *${fr ? 'Zone' : 'Area'} :* ${order.zone}\\n`;
-  msg += `📞 *${fr ? 'Téléphone' : 'Phone'} :* ${order.phone}\\n`;
-  if (order.address) msg += `🏠 *${fr ? 'Adresse' : 'Address'} :* ${order.address}\\n`;
-  msg += `\\n🍽️ *${fr ? 'Commande' : 'Order'} :*\\n`;
+  let msg = `✦ *${fr ? 'COMMANDE OLAPRESTIGE' : 'OLAPRESTIGE ORDER'}*\n\n`;
+  msg += `👤 *${fr ? 'Client' : 'Customer'} :* ${order.name}\n`;
+  msg += `📍 *${fr ? 'Zone' : 'Area'} :* ${order.zone}\n`;
+  msg += `📞 *${fr ? 'Téléphone' : 'Phone'} :* ${order.phone}\n`;
+  if (order.address) msg += `🏠 *${fr ? 'Adresse' : 'Address'} :* ${order.address}\n`;
+  msg += `\n🍽️ *${fr ? 'Commande' : 'Order'} :*\n`;
   order.items.forEach(item => {
     const name = fr ? item.nameFr : item.nameEn;
-    msg += `• ${name} × ${item.qty} — ${fmt(item.price * item.qty)}\\n`;
+    msg += `• ${name} × ${item.qty} — ${fmt(item.price * item.qty)}\n`;
   });
-  msg += `\\n💰 *${fr ? 'Sous-total' : 'Subtotal'} :* ${fmt(order.subtotal)}`;
-  msg += `\\n${isDelivery ? '🚚' : '🏪'} *${fr ? 'Mode de réception' : 'Fulfillment'} :* ${isDelivery ? (fr ? 'Livraison' : 'Delivery') : (fr ? 'Retrait sur place' : 'Pickup')}`;
-  msg += `\\n* ${fr ? 'Frais de livraison' : 'Delivery fee'} :* ${fmt(fee)}`;
-  msg += `\\n💳 *${fr ? 'Total estimé' : 'Estimated total'} :* ${fmt(order.subtotal + fee)}`;
-  if (order.note) msg += `\\n📝 *${fr ? 'Note' : 'Note'} :* ${order.note}`;
-  msg += '\\n\\n_olaprestige.netlify.app_';
+  msg += `\n💰 *${fr ? 'Sous-total' : 'Subtotal'} :* ${fmt(order.subtotal)}`;
+  msg += `\n${isDelivery ? '🚚' : '🏪'} *${fr ? 'Mode de réception' : 'Fulfillment'} :* ${isDelivery ? (fr ? 'Livraison' : 'Delivery') : (fr ? 'Retrait sur place' : 'Pickup')}`;
+  msg += `\n* ${fr ? 'Frais de livraison' : 'Delivery fee'} :* ${fmt(fee)}`;
+  msg += `\n💳 *${fr ? 'Total estimé' : 'Estimated total'} :* ${fmt(order.subtotal + fee)}`;
+  if (order.note) msg += `\n📝 *${fr ? 'Note' : 'Note'} :* ${order.note}`;
+  msg += '\n\n_olaprestige.netlify.app_';
   return msg;
 }
 
