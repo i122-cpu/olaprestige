@@ -220,7 +220,7 @@ function openCheckout() {
       const n = lang === 'en' ? i.nameEn : i.nameFr;
       return `<div class="m-row"><span>${n} × ${i.qty}</span><span>${fmt(i.price*i.qty)}</span></div>`;
     }).join('') +
-    `<div class="m-row"><span>${lang==='fr'?'Livraison':'Delivery'}</span><span>${lang==='fr'?'Selon quartier':'Based on area'}</span></div>
+    `<div class="m-row"><span>${lang==='fr'?'Livraison':'Delivery'}</span><span>${fmt(DELIVERY_FEE)}</span></div>
      <div class="m-tot"><span>${lang==='fr'?'Total estimé':'Estimated total'}</span><span>${fmt(sub + DELIVERY_FEE)}</span></div>`;
   document.getElementById('modalOv').classList.add('on');
 }
@@ -251,7 +251,7 @@ function sendOrder() {
     msg += `• ${n} × ${i.qty} — ${fmt(i.price*i.qty)}\n`;
   });
   msg += `\n💰 *${fr?'Sous-total':'Subtotal'} :* ${fmt(sub)}`;
-  msg += `\n🚚 *${fr?'Livraison':'Delivery'} :* ${fr?'Selon quartier':'Based on area'}`;
+  msg += `\n🚚 *${fr?'Livraison':'Delivery'} :* ${fmt(DELIVERY_FEE)}`;
   if (note) msg += `\n📝 *Note :* ${note}`;
   msg += '\n\n_olaprestige.netlify.app_';
 
