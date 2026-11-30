@@ -45,7 +45,7 @@ function createOlaBot() {
         <img src="chef-avatar.png" alt="Chef" class="msg-avatar">
         <div class="olabot-bubble" id="olaBotWelcomeMsg">
           Bienvenue chez <strong>OlaPrestige</strong> ! 🍽️<br><br>
-          Je suis votre chef assistant. Vous avez faim ? Une question ? Je suis là pour vous guider vers le meilleur choix !
+          Je suis OlaBot, votre assistant culinaire. Je peux vous conseiller, vous aider à choisir et préparer votre panier.
         </div>
       </div>
     </div>
@@ -80,7 +80,7 @@ function createOlaBot() {
     "Bonjour ! Je peux vous aider 👋",
     "Vous avez faim ? 🍽️",
     "Découvrez notre menu !",
-    "Livraison en 30 min ! 🚀",
+    "Découvrez notre carte ! 🍽️",
     "Posez-moi vos questions 😊",
   ];
   const bubbleMessagesEn = [
