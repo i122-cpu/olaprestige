@@ -280,4 +280,26 @@ document.addEventListener('DOMContentLoaded', () => {
   requestAnimationFrame(animate);
 })();
 
-function addMsg(message,type,isError=false){
+function addMsg(message, type, isError = false) {
+  const messages = document.getElementById('olaBotMessages');
+  if (!messages) return;
+
+  const row = document.createElement('div');
+  row.className = 'olabot-msg ' + (type === 'user' ? 'user' : 'bot');
+
+  if (type !== 'user') {
+    const avatar = document.createElement('img');
+    avatar.src = 'chef-avatar.png';
+    avatar.alt = 'OlaBot';
+    avatar.className = 'msg-avatar';
+    row.appendChild(avatar);
+  }
+
+  const bubble = document.createElement('div');
+  bubble.className = 'olabot-bubble' + (isError ? ' error' : '');
+  bubble.textContent = String(message ?? '');
+  row.appendChild(bubble);
+
+  messages.appendChild(row);
+  messages.scrollTop = messages.scrollHeight;
+}
