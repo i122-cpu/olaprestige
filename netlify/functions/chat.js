@@ -35,7 +35,11 @@ exports.handler=async(event)=>{
   const apiKey=process.env.MISTRAL_API_KEY;
   if(!apiKey)throw new Error("MISTRAL_API_KEY is not configured");
   const response=await fetch("https://api.mistral.ai/v1/chat/completions",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+apiKey},body:JSON.stringify({model:"mistral-large-latest",messages:[{role:"system",content:SYSTEM_PROMPT},...messages],response_format:{type:"json_object"},max_tokens:650,temperature:0.25})});
-  if(!response.ok){console.error("Mistral API status:",response.status);return{statusCode:502,headers:{"Content-Type":"application/json"},body:JSON.stringify({error:"Assistant temporarily unavailable"})};}
+  if(!response.ok){
+   const errorText=await response.text();
+   console.error("Mistral API failure:",JSON.stringify({status:response.status,body:errorText.slice(0,1200)}));
+   return{statusCode:502,headers:{"Content-Type":"application/json"},body:JSON.stringify({error:"Assistant temporarily unavailable"})};
+  }
   const data=await response.json();
   let parsed;
   try{parsed=JSON.parse(data.choices&&data.choices[0]&&data.choices[0].message&&data.choices[0].message.content||"{}");}catch(e){parsed={reply:"Je n’ai pas bien compris. Pouvez-vous reformuler ?",addItems:[]};}
