@@ -341,6 +341,7 @@ function showReceipt(order) {
     cart = [];
     saveCart();
     updateCartUI();
+    if (typeof renderRecapPage === 'function') renderRecapPage();
     closeCart();
     closeReceipt();
   });
