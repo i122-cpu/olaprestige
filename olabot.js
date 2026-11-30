@@ -191,7 +191,7 @@ function updateOlaBotLang() {
   const welcome = document.getElementById('olaBotWelcomeMsg');
   if (welcome) {
     welcome.innerHTML = isEn
-      ? 'Welcome to <strong>OlaPrestige</strong>! 🍽️<br><br>I\'m your chef assistant. Hungry? Got a question? I\'m here to guide you to the best choice!'
+      ? 'Welcome to <strong>OlaPrestige</strong>! 🍽️<br><br>I\'m your culinary assistant. I can recommend dishes, help you choose and prepare your cart.'
       : 'Bienvenue chez <strong>OlaPrestige</strong> ! 🍽️<br><br>Je suis OlaBot, votre assistant culinaire. Je peux vous conseiller, vous aider à choisir et préparer votre panier.';
   }
 
@@ -308,7 +308,7 @@ function updateOlaBotLang() {
   const welcome = document.getElementById('olaBotWelcomeMsg');
   if (welcome) {
     welcome.innerHTML = isEn
-      ? 'Welcome to <strong>OlaPrestige</strong>! 🍽️<br><br>I\'m your chef assistant. Hungry? Got a question? I\'m here to guide you to the best choice!'
+      ? 'Welcome to <strong>OlaPrestige</strong>! 🍽️<br><br>I\'m your culinary assistant. I can recommend dishes, help you choose and prepare your cart.'
       : 'Bienvenue chez <strong>OlaPrestige</strong> ! 🍽️<br><br>Je suis OlaBot, votre assistant culinaire. Je peux vous conseiller, vous aider à choisir et préparer votre panier.';
   }
 
