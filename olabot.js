@@ -134,71 +134,157 @@ function sendQuick(msg) {
 }
 
 async function sendOlaBot() {
-  const input    = document.getElementById('olaBotInput');
-  const messages = document.getElementById('olaBotMessages');
-  const status   = document.getElementById('olaBotStatus');
-  if (!input || !messages) return;
-
-  const text = input.value.trim();
-  if (!text) return;
-  input.value = '';
-  input.disabled = true;
-
-  addMsg(text, 'user');
-  olaBotHistory.push({ role:'user', content: text });
-
-  const typId = 'typ_' + Date.now();
-  addTyping(typId);
-  if (status) status.innerHTML = '<span class="status-dot"></span> En train d\'écrire...';
-
-  try {
-    const res = await fetch('/api/chat', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ messages: olaBotHistory })
-    });
-
-    const data = await res.json();
-    removeEl(typId);
-    input.disabled = false;
-
-    if (!res.ok || data.error) {
-      addMsg('Oups ! Contactez-nous directement : <a href="https://wa.me/2290152372275" target="_blank" style="color:var(--braise);font-weight:700">WhatsApp +229 01 52 37 22 75</a> 💬', 'bot', true);
-    } else {
-      addMsg(data.reply, 'bot');
-      olaBotHistory.push({ role:'assistant', content: data.reply });
-    }
-
-    if (status) status.innerHTML = '<span class="status-dot"></span> Assistant OlaPrestige';
-    if (olaBotHistory.length > 16) olaBotHistory = olaBotHistory.slice(-16);
-
-  } catch (err) {
-    removeEl(typId);
-    input.disabled = false;
-    addMsg('Connexion impossible. Écrivez-nous sur <a href="https://wa.me/2290152372275" target="_blank" style="color:var(--braise);font-weight:700">WhatsApp</a> 💬', 'bot', true);
-    if (status) status.innerHTML = '<span class="status-dot"></span> Assistant OlaPrestige';
-  }
-
-  input.focus();
+ const input=document.getElementById('olaBotInput'),messages=document.getElementById('olaBotMessages'),status=document.getElementById('olaBotStatus');
+ if(!input||!messages||input.disabled)return;
+ const text=input.value.trim();if(!text)return;
+ input.value='';input.disabled=true;addMsg(text,'user');olaBotHistory.push({role:'user',content:text});
+ const typId='typ_'+Date.now();addTyping(typId);
+ if(status)status.textContent=typeof lang!=='undefined'&&lang==='en'?'Thinking…':'Réponse en cours…';
+ try{
+  const res=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:olaBotHistory})});
+  const data=await res.json();removeEl(typId);
+  if(!res.ok||data.error)throw new Error('Assistant unavailable');
+  addMsg(data.reply||'Comment puis-je vous aider ?','bot');olaBotHistory.push({role:'assistant',content:data.reply||''});
+  if(Array.isArray(data.addItems)&&data.addItems.length)addOlaBotProposal(data.addItems);
+  if(olaBotHistory.length>16)olaBotHistory=olaBotHistory.slice(-16);
+ }catch(err){removeEl(typId);addMsg('Je rencontre un problème technique. Contactez OlaPrestige au +229 01 52 37 22 75 sur WhatsApp.','bot',true);}
+ finally{input.disabled=false;if(status)status.innerHTML='<span class="status-dot"></span>'+(typeof lang!=='undefined'&&lang==='en'?'OlaPrestige Assistant':'Assistant OlaPrestige');input.focus();}
+}
+function addOlaBotProposal(items){
+ const messages=document.getElementById('olaBotMessages');if(!messages)return;
+ const card=document.createElement('div');card.className='olabot-action-card';
+ const title=document.createElement('strong');title.textContent=typeof lang!=='undefined'&&lang==='en'?'Add these items to your cart?':'Ajouter ces articles au panier ?';card.appendChild(title);
+ const list=document.createElement('ul');
+ items.forEach(item=>{const li=document.createElement('li');li.textContent=(typeof lang!=='undefined'&&lang==='en'?item.nameEn:item.nameFr)+' × '+item.qty+' — '+Number(item.price*item.qty).toLocaleString('fr-FR')+' F';list.appendChild(li);});
+ card.appendChild(list);
+ const actions=document.createElement('div');actions.className='olabot-action-buttons';
+ const confirm=document.createElement('button');confirm.type='button';confirm.className='olabot-action-confirm';confirm.textContent=typeof lang!=='undefined'&&lang==='en'?'Confirm and add':'Confirmer l’ajout';
+ const cancel=document.createElement('button');cancel.type='button';cancel.className='olabot-action-cancel';cancel.textContent=typeof lang!=='undefined'&&lang==='en'?'Cancel':'Annuler';
+ confirm.addEventListener('click',()=>{
+  if(typeof window.olabotAddItems!=='function'){addMsg('Le panier ne peut pas être mis à jour sur cette page.','bot',true);return;}
+  window.olabotAddItems(items);card.remove();addMsg(typeof lang!=='undefined'&&lang==='en'?'Items added. Check your cart before proceeding.':'Articles ajoutés. Vérifiez votre panier avant de poursuivre.','bot');toggleOlaBot();
+ });
+ cancel.addEventListener('click',()=>{card.remove();addMsg(typeof lang!=='undefined'&&lang==='en'?'No changes made to your cart.':'Aucun changement effectué dans votre panier.','bot');});
+ actions.append(confirm,cancel);card.appendChild(actions);messages.appendChild(card);messages.scrollTop=messages.scrollHeight;
 }
 
-function addMsg(html, type, isError = false) {
+function addTyping(id) {
   const messages = document.getElementById('olaBotMessages');
   if (!messages) return;
-  const isBot = type === 'bot';
   const div = document.createElement('div');
-  div.className = `olabot-msg ${isBot ? 'bot' : 'user'}`;
-  const formatted = html
-    .replace(/\n/g, '<br>')
-    .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
-    .replace(/\*(.*?)\*/g, '<em>$1</em>');
-  div.innerHTML = isBot
-    ? `<img src="chef-avatar.png" alt="Chef" class="msg-avatar"><div class="olabot-bubble${isError ? ' error' : ''}">${formatted}</div>`
-    : `<div class="olabot-bubble">${formatted}</div>`;
+  div.className = 'olabot-msg bot';
+  div.id = id;
+  div.innerHTML = `<img src="chef-avatar.png" alt="Chef" class="msg-avatar"><div class="olabot-bubble typing"><span></span><span></span><span></span></div>`;
   messages.appendChild(div);
   messages.scrollTop = messages.scrollHeight;
 }
 
+function removeEl(id) {
+  const el = document.getElementById(id);
+  if (el) el.remove();
+}
+
+function updateOlaBotLang() {
+  const olaLang = typeof lang !== 'undefined' ? lang : (localStorage.getItem('ola-lang') || 'fr');
+  const isEn = olaLang === 'en';
+
+  const welcome = document.getElementById('olaBotWelcomeMsg');
+  if (welcome) {
+    welcome.innerHTML = isEn
+      ? 'Welcome to <strong>OlaPrestige</strong>! 🍽️<br><br>I\'m your chef assistant. Hungry? Got a question? I\'m here to guide you to the best choice!'
+      : 'Bienvenue chez <strong>OlaPrestige</strong> ! 🍽️<br><br>Je suis votre chef assistant. Vous avez faim ? Une question ? Je suis là pour vous guider vers le meilleur choix !';
+  }
+
+  const status = document.getElementById('olaBotStatus');
+  if (status) {
+    status.innerHTML = isEn
+      ? '<span class="status-dot"></span> OlaPrestige Assistant'
+      : '<span class="status-dot"></span> Assistant OlaPrestige';
+  }
+
+  const input = document.getElementById('olaBotInput');
+  if (input) input.placeholder = isEn ? "Tell me what you want..." : "Dites-moi ce que vous voulez...";
+
+  const sugMenu = document.getElementById('sugMenu');
+  if (sugMenu) {
+    sugMenu.textContent = isEn ? '📋 Menu' : '📋 Le menu';
+    sugMenu.dataset.q = isEn ? 'What dishes and prices do you have?' : 'Quels sont vos plats et prix ?';
+  }
+  const sugChoose = document.getElementById('sugChoose');
+  if (sugChoose) {
+    sugChoose.textContent = isEn ? '🤔 Help me choose' : '🤔 Choisir';
+    sugChoose.dataset.q = isEn ? 'Help me choose based on my budget' : 'Aidez-moi à choisir selon mon budget';
+  }
+  const sugOrder = document.getElementById('sugOrder');
+  if (sugOrder) {
+    sugOrder.textContent = isEn ? '📲 Order' : '📲 Commander';
+    sugOrder.dataset.q = isEn ? 'How do I place an order?' : 'Comment passer une commande ?';
+  }
+  const sugInfo = document.getElementById('sugInfo');
+  if (sugInfo) {
+    sugInfo.textContent = isEn ? '🕙 Info' : '🕙 Infos';
+    sugInfo.dataset.q = isEn ? 'What are your hours and delivery areas?' : 'Quels sont vos horaires et zones ?';
+  }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  createOlaBot();
+  // On force la traduction juste après la création des éléments,
+  // sans dépendre de l'ordre de chargement de main.js
+  updateOlaBotLang();
+  // Sécurité supplémentaire au cas où la langue changerait juste après (ex: chargement lent)
+  setTimeout(updateOlaBotLang, 200);
+  setTimeout(updateOlaBotLang, 800);
+});
+
+
+/* ═══ EFFET ÉLASTIQUE AU SCROLL ═══
+   Le chef suit le scroll avec un décalage type ressort.
+   Quand on scrolle vers le bas, il "traîne" un peu vers le haut puis revient.
+*/
+(function chefElasticScroll() {
+  const chefFloat = () => document.getElementById('chefFloat');
+  let lastScrollY = window.scrollY;
+  let velocity = 0;
+  let offset = 0;
+  let rotation = 0;
+  const stiffness = 0.10;
+  const damping = 0.7;
+
+  function animate() {
+    const currentScrollY = window.scrollY;
+    const delta = currentScrollY - lastScrollY;
+    lastScrollY = currentScrollY;
+
+    // Mouvement bien plus ample et réactif
+    const target = -delta * 0.8;
+    velocity += (target - offset) * stiffness;
+    velocity *= damping;
+    offset += velocity;
+
+    // Clamp plus large pour un vrai mouvement visible
+    offset = Math.max(-15, Math.min(15, offset));
+
+    // Légère rotation/balancement liée à la vitesse pour renforcer l'effet ressort
+    rotation = Math.max(-2, Math.min(2, velocity * 0.3));
+
+    const el = chefFloat();
+    if (el) {
+      el.style.setProperty('--chef-y', offset.toFixed(2) + 'px');
+      el.style.setProperty('--chef-rot', rotation.toFixed(2) + 'deg');
+    }
+
+    requestAnimationFrame(animate);
+  }
+
+  requestAnimationFrame(animate);
+})()function addMsg(message,type,isError=false){
+ const messages=document.getElementById('olaBotMessages');if(!messages)return;
+ const isBot=type==='bot',div=document.createElement('div');div.className='olabot-msg '+(isBot?'bot':'user');
+ if(isBot){const avatar=document.createElement('img');avatar.src='chef-avatar.png';avatar.alt='OlaBot';avatar.className='msg-avatar';div.appendChild(avatar);}
+ const bubble=document.createElement('div');bubble.className='olabot-bubble'+(isError?' error':'');bubble.textContent=String(message||'');div.appendChild(bubble);
+ messages.appendChild(div);messages.scrollTop=messages.scrollHeight;
+}
 function addTyping(id) {
   const messages = document.getElementById('olaBotMessages');
   if (!messages) return;
