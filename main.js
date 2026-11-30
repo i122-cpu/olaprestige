@@ -220,7 +220,7 @@ function openCheckout() {
       const n = lang === 'en' ? i.nameEn : i.nameFr;
       return `<div class="m-row"><span>${n} × ${i.qty}</span><span>${fmt(i.price*i.qty)}</span></div>`;
     }).join('') +
-    `<div class="m-row"><span>${lang==='fr'?'Livraison':'Delivery'}</span><span>${lang==='fr'?'Selon quartier':'Based on area'}</span></div>
+    `<div class="m-row"><span>${lang==='fr'?'Livraison':'Delivery'}</span><span>${fmt(DELIVERY_FEE)}</span></div>
      <div class="m-tot"><span>${lang==='fr'?'Total estimé':'Estimated total'}</span><span>${fmt(sub + DELIVERY_FEE)}</span></div>`;
   document.getElementById('modalOv').classList.add('on');
 }
@@ -251,18 +251,15 @@ function sendOrder() {
     msg += `• ${n} × ${i.qty} — ${fmt(i.price*i.qty)}\n`;
   });
   msg += `\n💰 *${fr?'Sous-total':'Subtotal'} :* ${fmt(sub)}`;
-  msg += `\n🚚 *${fr?'Livraison':'Delivery'} :* ${fr?'Selon quartier':'Based on area'}`;
+  msg += `\n🚚 *${fr?'Livraison':'Delivery'} :* ${fmt(DELIVERY_FEE)}`;
   if (note) msg += `\n📝 *Note :* ${note}`;
   msg += '\n\n_olaprestige.netlify.app_';
 
   // Afficher le reçu visuel stylé avant de rediriger vers WhatsApp
   showReceipt({ name, zone, phone, note, items: [...cart], subtotal: sub, fr, waMsg: msg });
 
-  cart = [];
-  saveCart();
-  updateCartUI();
+  // Le panier est conservé tant que WhatsApp n'a pas été ouvert avec succès.
   closeCheckout();
-  closeCart();
 }
 
 /* ═══ REÇU DE COMMANDE VISUEL ═══ */
@@ -293,9 +290,10 @@ function showReceipt(order) {
       <div class="receipt-check">
         <span>✓</span>
       </div>
-      <h3 class="receipt-title">${order.fr ? 'Commande confirmée' : 'Order confirmed'}</h3>
-      <p class="receipt-num">${order.fr ? 'N° de commande' : 'Order number'} : <strong>${orderNum}</strong></p>
+      <h3 class="receipt-title">${order.fr ? 'Commande prête à être envoyée' : 'Order ready to send'}</h3>
+      <p class="receipt-num">${order.fr ? 'Référence provisoire' : 'Temporary reference'} : <strong>${orderNum}</strong></p>
       <p class="receipt-date">${dateStr}</p>
+      <p class="receipt-footer-note">${order.fr ? 'Votre commande ne sera transmise qu’après ouverture de WhatsApp et envoi de votre message.' : 'Your order is submitted only after WhatsApp opens and you send the message.'}</p>
 
       <div class="receipt-divider"></div>
 
@@ -317,7 +315,7 @@ function showReceipt(order) {
       </div>
       <div class="receipt-total-row receipt-total-main">
         <strong>${order.fr ? 'Total estimé' : 'Estimated total'}</strong>
-        <strong>${fmt(order.subtotal + 1000)}</strong>
+        <strong>${fmt(order.subtotal + DELIVERY_FEE)}</strong>
       </div>
 
       <p class="receipt-footer-note">${order.fr ? '💳 Paiement à la livraison ou Mobile Money' : '💳 Pay on delivery or Mobile Money'}</p>
@@ -334,7 +332,17 @@ function showReceipt(order) {
   requestAnimationFrame(() => overlay.classList.add('open'));
 
   document.getElementById('receiptWaBtn').addEventListener('click', () => {
-    window.open('https://wa.me/2290152372275?text=' + encodeURIComponent(order.waMsg), '_blank');
+    const waWindow = window.open('https://wa.me/2290152372275?text=' + encodeURIComponent(order.waMsg), '_blank');
+    if (!waWindow) {
+      toast(order.fr ? 'WhatsApp n’a pas pu s’ouvrir. Votre panier est conservé.' : 'WhatsApp could not open. Your cart is preserved.');
+      return;
+    }
+    // Le panier n'est vidé qu'après ouverture réussie de WhatsApp.
+    cart = [];
+    saveCart();
+    updateCartUI();
+    closeCart();
+    closeReceipt();
   });
 
   const closeReceipt = () => {
