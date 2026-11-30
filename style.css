@@ -3028,3 +3028,41 @@ body {
 .olabot-action-cancel{background:#fff;color:#333;border:1px solid #ddd}
 .olabot-bubble{white-space:pre-wrap;overflow-wrap:anywhere}
 @media(max-width:480px){.olabot-panel{right:10px!important;bottom:82px!important;width:calc(100vw - 20px);max-height:min(72vh,600px)}.chef-float{right:12px!important;bottom:84px!important}.olabot-action-card{margin-left:8px}}
+
+
+/* OLABOT — emplacement dédié, séparé du bouton WhatsApp */
+.chef-float {
+  left:16px !important;
+  right:auto !important;
+  bottom:24px !important;
+  top:auto !important;
+}
+.olabot-panel {
+  left:14px !important;
+  right:auto !important;
+  bottom:82px !important;
+  top:auto !important;
+  transform-origin:bottom left !important;
+}
+@media (max-width:640px) {
+  .chef-float {
+    left:10px !important;
+    right:auto !important;
+    bottom:16px !important;
+  }
+  .olabot-panel {
+    left:0 !important;
+    right:0 !important;
+    bottom:0 !important;
+    width:100% !important;
+    max-height:82vh !important;
+    transform-origin:bottom center !important;
+  }
+}
+@media (max-width:480px) {
+  .chef-float {
+    left:12px !important;
+    right:auto !important;
+    bottom:16px !important;
+  }
+}
