@@ -278,7 +278,9 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   requestAnimationFrame(animate);
-})()function addMsg(message,type,isError=false){
+})();
+
+function addMsg(message,type,isError=false){
  const messages=document.getElementById('olaBotMessages');if(!messages)return;
  const isBot=type==='bot',div=document.createElement('div');div.className='olabot-msg '+(isBot?'bot':'user');
  if(isBot){const avatar=document.createElement('img');avatar.src='chef-avatar.png';avatar.alt='OlaBot';avatar.className='msg-avatar';div.appendChild(avatar);}
