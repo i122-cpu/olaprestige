@@ -2473,6 +2473,19 @@ body.light-mode .olabot-messages { background:#F5F5F5; }
 .receipt-client span { color:var(--gris); }
 .receipt-client strong { color:var(--noir); font-weight:600; max-width:60%; text-align:right; }
 
+.receipt-fulfillment {
+  display:flex; flex-direction:column; gap:10px;
+  padding:12px; border:1px solid rgba(201,168,76,0.45);
+  border-radius:10px; background:#fffbf0;
+}
+.receipt-fulfillment > strong { font-size:12px; color:var(--noir); line-height:1.45; }
+.receipt-fulfillment label {
+  display:flex; align-items:center; gap:9px;
+  font-size:13px; color:var(--noir); cursor:pointer;
+}
+.receipt-fulfillment input { accent-color:var(--or); width:16px; height:16px; }
+.receipt-fulfillment small { color:var(--gris); font-size:11px; line-height:1.4; }
+
 .receipt-items { display:flex; flex-direction:column; gap:8px; }
 .receipt-item { display:flex; justify-content:space-between; font-size:12px; }
 .receipt-item-nm { color:var(--noir); }
