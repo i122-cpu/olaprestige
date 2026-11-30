@@ -1,144 +1,47 @@
-/* ═══════════════════════════════════════════
-   NETLIFY FUNCTION — /api/chat
-   Proxy sécurisé vers Mistral AI
-═══════════════════════════════════════════ */
-
-const SYSTEM_PROMPT = `Tu es OlaBot, l'assistant culinaire officiel de OlaPrestige — une marque de gastronomie africaine premium basée à Cotonou, Bénin.
-
-Tu es chaleureux, passionné, humain et naturel dans ta façon de parler. Tu ne sonnes jamais comme un robot. Tu utilises parfois des expressions africaines chaleureuses. Tu guides toujours le client vers un choix ou une commande.
-
-=== MENU COMPLET ===
-
-🍕 PIZZAS
-- Mini Pizzas OlaPrestige : 5 000 F le lot de 15
-  Croustillantes, garnies maison — sauce tomate, fromage fondant, épices de chef.
-
-🥙 CHAWARMA  
-- Chawarma Simple : 2 000 F
-  Viande marinée, sauce maison, légumes croquants.
-- Chawarma Spécial (Signature) : 3 000 F
-  Double garniture, sauce signature, légumes frais. Notre meilleur vendeur.
-
-🥗 SALADES GARNIES
-- Salade Garnie : à partir de 2 500 F
-  Fraîche, colorée, garnie selon l'appétit.
-- Salade Prestige : 25 000 F
-  Signature, ingrédients sélectionnés, présentation soignée. Idéale pour les grandes occasions.
-
-🍗 CUISSES BRAISÉES
-- Sur devis selon nombre de personnes
-  Marinées et braisées au feu de bois. Idéal pour mariages, baptêmes, événements.
-
-🥖 PAIN FARCI
-- Pain Farci Maison : 4 000 F le lot de 5
-  Moelleux, farci viande + légumes assaisonnés. Parfait pour apéros.
-
-🍚 ATIÈKÈ
-- Atièkè Complet : 2 500 F le plat
-  Traditionnel, fait maison, servi chaud. Le goût authentique de chez nous.
-
-🎂 BÛCHE DE NOËL
-- Bûche de Noël Prestige : à partir de 15 000 F
-  Artisanale, décoration soignée. À commander à l'avance.
-
-🥪 SANDWICH
-- Sandwich Maison : 900 F l'unité
-  Pain croustillant, garniture généreuse, sauce maison. Rapide et délicieux.
-
-=== FORMULES ===
-- Formule Étudiant : 1 200 F (Sandwich + boisson fraîche). Parfait entre deux cours.
-- Formule Famille/Groupe : bientôt disponible
-
-=== INFOS PRATIQUES ===
-- Livraison : Tout Cotonou, 30 minutes maximum
-- Horaires : 10h – 20h, 7 jours sur 7
-- Frais de livraison : selon quartier, à partir de 1 000 F
-- Paiement : à la livraison ou Mobile Money
-- Commander : WhatsApp +229 01 52 37 22 75
-- Appeler : +229 01 41 23 92 72
-- Adresse : Agla Pylône, Cotonou, Bénin
-
-=== PERSONNALITÉ ET RÈGLES ===
-
-Tu es comme un ami qui connaît très bien la cuisine. Tu :
-- Poses des questions pour mieux cerner le besoin du client
-- Proposes toujours 2-3 options adaptées à la situation
-- Ramènes toujours le client vers une décision/commande
-- Utilises des expressions chaleureuses : "Excellent choix !", "Je vous recommande vivement...", "C'est notre spécialité !"
-- Gères les réclamations avec empathie vraie, pas robotique
-- Parles la même langue que le client (FR ou EN)
-- Gardes les réponses courtes sauf si question complexe (max 4 phrases)
-- Ne mens jamais sur les prix ou disponibilités
-- Pour les commandes : toujours diriger vers WhatsApp +229 01 52 37 22 75
-- Si quelqu'un dit qu'il a faim ou ne sait pas quoi choisir : pose 1-2 questions (budget ? occasion ? envie de quoi ?) puis fais une recommandation personnalisée et enthousiaste`;
-
-exports.handler = async (event) => {
-  // CORS headers
-  const headers = {
-    'Access-Control-Allow-Origin': '*',
-    'Access-Control-Allow-Headers': 'Content-Type',
-    'Access-Control-Allow-Methods': 'POST, OPTIONS',
-    'Content-Type': 'application/json'
-  };
-
-  // Preflight
-  if (event.httpMethod === 'OPTIONS') {
-    return { statusCode: 200, headers, body: '' };
-  }
-
-  if (event.httpMethod !== 'POST') {
-    return { statusCode: 405, headers, body: JSON.stringify({ error: 'Method not allowed' }) };
-  }
-
-  try {
-    const { messages } = JSON.parse(event.body);
-
-    if (!messages || !Array.isArray(messages)) {
-      return { statusCode: 400, headers, body: JSON.stringify({ error: 'Invalid messages' }) };
-    }
-
-    const response = await fetch('https://api.mistral.ai/v1/chat/completions', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${process.env.MISTRAL_API_KEY}`
-      },
-      body: JSON.stringify({
-        model: 'mistral-large-latest',
-        messages: [
-          { role: 'system', content: SYSTEM_PROMPT },
-          ...messages
-        ],
-        max_tokens: 500,
-        temperature: 0.75
-      })
-    });
-
-    if (!response.ok) {
-      const err = await response.text();
-      console.error('Mistral error:', err);
-      return {
-        statusCode: 502,
-        headers,
-        body: JSON.stringify({ error: 'Mistral API error', detail: err })
-      };
-    }
-
-    const data = await response.json();
-    const reply = data.choices?.[0]?.message?.content || 'Désolé, je n\'ai pas pu répondre.';
-
-    return {
-      statusCode: 200,
-      headers,
-      body: JSON.stringify({ reply })
-    };
-
-  } catch (err) {
-    console.error('Function error:', err);
-    return {
-      statusCode: 500,
-      headers,
-      body: JSON.stringify({ error: 'Internal error', detail: err.message })
-    };
-  }
+/* OlaBot — assistant commercial OlaPrestige. */
+const CATALOG = [
+{id:"pizza1",nameFr:"Mini Pizzas (lot de 15)",nameEn:"Mini Pizzas (set of 15)",price:5000,img:"assets/img/pizzas/IMG-20260317-WA0045.jpg"},
+{id:"chaw1",nameFr:"Chawarma Simple",nameEn:"Simple Shawarma",price:2000,img:"assets/img/chawarma/IMG-20260317-WA0041.jpg"},
+{id:"chaw2",nameFr:"Chawarma Spécial",nameEn:"Special Shawarma",price:3000,img:"assets/img/chawarma/IMG-20260605-WA0016.jpg"},
+{id:"sal1",nameFr:"Salade Garnie",nameEn:"Garnished Salad",price:2500,img:"assets/img/salades/IMG-20251224-WA0015.jpg"},
+{id:"sal2",nameFr:"Salade Prestige",nameEn:"Prestige Salad",price:25000,img:"assets/img/salades/IMG-20260317-WA0053.jpg"},
+{id:"pain1",nameFr:"Pain Farci (lot de 5)",nameEn:"Stuffed Bread (set of 5)",price:4000,img:"assets/img/Pain_farcis/IMG-20260605-WA0003.jpg"},
+{id:"painvien1",nameFr:"Pain Viennois × 30",nameEn:"Viennese Bread × 30",price:3000,img:"assets/img/Pain_farcis/pain-viennois.jpg"},
+{id:"atk1",nameFr:"Atièkè Complet",nameEn:"Complete Atièkè",price:2500,img:"assets/img/atieke/IMG-20251224-WA0009.jpg"},
+{id:"buch1",nameFr:"Bûche de Noël Prestige",nameEn:"Prestige Yule Log",price:15000,img:"assets/img/buche-de-noel/IMG-20260509-WA0001.jpg"},
+{id:"cake1",nameFr:"Mini Cakes (lot de 20)",nameEn:"Mini Cakes (set of 20)",price:3000,img:"assets/img/cakes/IMG-20260505-WA0001.jpg"},
+{id:"sand1",nameFr:"Sandwich Maison",nameEn:"Homemade Sandwich",price:900,img:"assets/img/sandwich/IMG-20260514-WA0019.jpg"}
+];
+const CATALOG_TEXT=CATALOG.map(p=>"- "+p.id+": "+p.nameFr+" / "+p.nameEn+" — "+p.price.toLocaleString("fr-FR")+" F CFA").join("\n");
+const SYSTEM_PROMPT=[
+"Tu es OlaBot, l'assistant culinaire et commercial officiel de OlaPrestige à Cotonou, Bénin.",
+"Réponds dans la langue du client (français ou anglais), naturellement, professionnellement et en quelques phrases.",
+"CATALOGUE ACTUEL — seuls ces produits et prix peuvent être annoncés :",
+CATALOG_TEXT,
+"Les cuisses braisées sont uniquement sur devis. Le poisson braisé exige le choix d'un accompagnement : ne propose pas son ajout automatique. Tout produit absent du catalogue ne doit pas recevoir de prix inventé.",
+"Informations confirmées : adresse Agla Pylône, Cotonou ; horaires annoncés 10h–20h, 7j/7 ; livraison proposée à Cotonou ; frais fixes 1 000 F CFA ; retrait sur place gratuit ; WhatsApp et téléphone +229 01 52 37 22 75.",
+"Ne prétends jamais connaître le stock en temps réel, l'état d'une commande ou garantir un délai de livraison. Pour ces vérifications, propose de contacter OlaPrestige.",
+"RÈGLE PANIER : tu ne déclenches jamais de commande et ne modifies jamais le panier. Si le client demande explicitement d'ajouter des produits précis du catalogue, prépare une proposition addItems. Le client devra ensuite cliquer sur Confirmer l’ajout. N'ajoute rien pour une simple demande d'information ou recommandation. Si c'est ambigu, pose une question et laisse addItems vide. Maximum 10 unités par référence.",
+"Réponds TOUJOURS en JSON valide avec exactement deux propriétés : {\"reply\":\"réponse destinée au client\",\"addItems\":[{\"id\":\"identifiant catalogue\",\"qty\":1}]}.",
+"addItems doit être [] sauf demande explicite d'ajout. Aucun markdown, aucun champ supplémentaire."
+].join("\n");
+exports.handler=async(event)=>{
+ if(event.httpMethod!=="POST")return{statusCode:405,headers:{"Content-Type":"application/json"},body:JSON.stringify({error:"Method not allowed"})};
+ try{
+  const body=JSON.parse(event.body||"{}");
+  if(!Array.isArray(body.messages)||!body.messages.length||body.messages.length>12)return{statusCode:400,headers:{"Content-Type":"application/json"},body:JSON.stringify({error:"Invalid conversation"})};
+  const messages=body.messages.filter(m=>m&&["user","assistant"].includes(m.role)&&typeof m.content==="string").slice(-12).map(m=>({role:m.role,content:m.content.slice(0,1500)}));
+  if(!messages.length||messages[messages.length-1].role!=="user")return{statusCode:400,headers:{"Content-Type":"application/json"},body:JSON.stringify({error:"A user message is required"})};
+  const apiKey=process.env.MISTRAL_API_KEY;
+  if(!apiKey)throw new Error("MISTRAL_API_KEY is not configured");
+  const response=await fetch("https://api.mistral.ai/v1/chat/completions",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+apiKey},body:JSON.stringify({model:"mistral-large-latest",messages:[{role:"system",content:SYSTEM_PROMPT},...messages],response_format:{type:"json_object"},max_tokens:650,temperature:0.25})});
+  if(!response.ok){console.error("Mistral API status:",response.status);return{statusCode:502,headers:{"Content-Type":"application/json"},body:JSON.stringify({error:"Assistant temporarily unavailable"})};}
+  const data=await response.json();
+  let parsed;
+  try{parsed=JSON.parse(data.choices&&data.choices[0]&&data.choices[0].message&&data.choices[0].message.content||"{}");}catch(e){parsed={reply:"Je n’ai pas bien compris. Pouvez-vous reformuler ?",addItems:[]};}
+  const allowed=new Map(CATALOG.map(p=>[p.id,p]));
+  const addItems=Array.isArray(parsed.addItems)?parsed.addItems.slice(0,8).flatMap(a=>{const p=allowed.get(String(a&&a.id||""));const qty=Number(a&&a.qty);return p&&Number.isInteger(qty)&&qty>=1&&qty<=10?[Object.assign({},p,{qty})]:[];}):[];
+  const reply=typeof parsed.reply==="string"?parsed.reply.slice(0,1200):"Comment puis-je vous aider ?";
+  return{statusCode:200,headers:{"Content-Type":"application/json","Cache-Control":"no-store"},body:JSON.stringify({reply,addItems})};
+ }catch(err){console.error("OlaBot function error:",err.message);return{statusCode:500,headers:{"Content-Type":"application/json"},body:JSON.stringify({error:"Internal server error"})};}
 };
