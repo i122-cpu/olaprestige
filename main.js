@@ -155,7 +155,7 @@ function updateCartUI() {
   const subEl = document.getElementById('cartSub');
   const totEl = document.getElementById('cartTot');
   if (subEl) subEl.textContent = fmt(sub);
-  if (totEl) totEl.textContent = fmt(sub + DELIVERY_FEE);
+  if (totEl) totEl.textContent = fmt(sub);
   const items = document.getElementById('cartItems');
   const empty = document.getElementById('cartEmpty');
   const ft    = document.getElementById('cartFt');
@@ -220,8 +220,7 @@ function openCheckout() {
       const n = lang === 'en' ? i.nameEn : i.nameFr;
       return `<div class="m-row"><span>${n} × ${i.qty}</span><span>${fmt(i.price*i.qty)}</span></div>`;
     }).join('') +
-    `<div class="m-row"><span>${lang==='fr'?'Livraison':'Delivery'}</span><span>${fmt(DELIVERY_FEE)}</span></div>
-     <div class="m-tot"><span>${lang==='fr'?'Total estimé':'Estimated total'}</span><span>${fmt(sub + DELIVERY_FEE)}</span></div>`;
+    `<div class="m-tot"><span>${lang==='fr'?'Total des articles':'Items total'}</span><span>${fmt(sub)}</span></div>`;
   document.getElementById('modalOv').classList.add('on');
 }
 function closeCheckout() {
@@ -251,7 +250,6 @@ function sendOrder() {
     msg += `• ${n} × ${i.qty} — ${fmt(i.price*i.qty)}\n`;
   });
   msg += `\n💰 *${fr?'Sous-total':'Subtotal'} :* ${fmt(sub)}`;
-  msg += `\n🚚 *${fr?'Livraison':'Delivery'} :* ${fmt(DELIVERY_FEE)}`;
   if (note) msg += `\n📝 *Note :* ${note}`;
   msg += '\n\n_olaprestige.netlify.app_';
 
