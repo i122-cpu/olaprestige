@@ -843,3 +843,16 @@ document.addEventListener('keydown', e => {
     if (overlay && overlay.classList.contains('open')) closeVideoLightbox();
   }
 });
+
+/* Ajout au panier depuis OlaBot après confirmation explicite du client. */
+window.olabotAddItems=function(items){
+ if(!Array.isArray(items)||!items.length)return false;
+ items.forEach(item=>{
+  const price=Number(item.price),qty=Number(item.qty);
+  if(!item||typeof item.id!=='string'||!Number.isFinite(price)||price<=0||!Number.isInteger(qty)||qty<1||qty>10)return;
+  const existing=cart.find(row=>row.id===item.id);
+  if(existing)existing.qty+=qty;
+  else cart.push({id:item.id,nameFr:String(item.nameFr||''),nameEn:String(item.nameEn||item.nameFr||''),price,img:String(item.img||'logo.png'),qty});
+ });
+ saveCart();updateCartUI();playAddSound();openCart();toast(lang==='en'?'Items added to your cart':'Articles ajoutés au panier');return true;
+};
