@@ -81,7 +81,7 @@
 
       <div class="recap-totals" id="recapTotals">
         <div class="recap-row"><span data-fr="Sous-total" data-en="Subtotal">Sous-total</span><span id="recapSub">0 F</span></div>
-        <div class="recap-row"><span data-fr="Livraison" data-en="Delivery">Livraison</span><span data-fr="Selon votre quartier" data-en="Based on your area">Selon votre quartier</span></div>
+        <div class="recap-row"><span data-fr="Livraison" data-en="Delivery">Livraison</span><span data-fr="1 000 F CFA" data-en="1,000 XOF">1 000 F CFA</span></div>
         <div class="recap-row recap-row-total"><strong data-fr="Total estimé" data-en="Estimated total">Total estimé</strong><strong id="recapTotal">0 F</strong></div>
       </div>
     </div>
@@ -217,7 +217,7 @@ function confirmRecapOrder() {
     msg += `• ${nm} × ${item.qty} — ${fmt(item.price * item.qty)}\\n`;
   });
   msg += `\\n💰 *${fr ? 'Sous-total' : 'Subtotal'} :* ${fmt(sub)}`;
-  msg += `\\n🚚 *${fr ? 'Livraison' : 'Delivery'} :* ${fr ? 'Selon quartier' : 'Based on area'}`;
+  msg += `\\n🚚 *${fr ? 'Livraison' : 'Delivery'} :* ${fmt(DELIVERY_FEE)}`;
   if (note) msg += `\\n📝 *Note :* ${note}`;
   msg += '\\n\\n_olaprestige.netlify.app/recap-commande_';
 
