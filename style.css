@@ -3066,3 +3066,10 @@ body {
     bottom:16px !important;
   }
 }
+
+/* OLABOT — éviter que la bulle de bienvenue masque le contenu sur mobile */
+@media (max-width: 640px) {
+  .chef-float .chef-bubble {
+    display: none !important;
+  }
+}
