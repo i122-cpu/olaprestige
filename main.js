@@ -30,17 +30,40 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 /* ═══ STATUS ═══ */
+function getStoreHoursState() {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'Africa/Porto-Novo',
+    weekday: 'long',
+    hour: '2-digit',
+    hourCycle: 'h23'
+  }).formatToParts(new Date());
+  const day = parts.find(part => part.type === 'weekday')?.value || '';
+  const hour = Number(parts.find(part => part.type === 'hour')?.value || 0);
+  const openingHour = day === 'Monday' ? 10 : 21;
+  return { open: hour >= openingHour, openingHour, day };
+}
+
+function isStoreOpen() {
+  return getStoreHoursState().open;
+}
+
+function guardStoreOpen() {
+  if (isStoreOpen()) return true;
+  const fr = lang !== 'en';
+  toast(fr
+    ? '⏰ Les commandes sont actuellement fermées. Consultez nos horaires d’ouverture.'
+    : '⏰ Orders are currently closed. Please check our opening hours.');
+  return false;
+}
+
 function updateStatus() {
-  const h = new Date().getHours();
-  const open = h >= 10 && h < 20;
   const p = document.getElementById('statusPill');
   if (!p) return;
+  const open = isStoreOpen();
   const isEn = lang === 'en';
-  if (open) {
-    p.textContent = isEn ? '● Open' : '● Ouvert';
-  } else {
-    p.textContent = isEn ? '● Closed' : '● Fermé';
-  }
+  p.textContent = open
+    ? (isEn ? '● Open' : '● Ouvert')
+    : (isEn ? '● Closed' : '● Fermé');
   p.className = 'status-pill ' + (open ? 's-open' : 's-closed');
 }
 updateStatus();
@@ -216,6 +239,7 @@ function closeCart() {
 
 /* ═══ CHECKOUT ═══ */
 function openCheckout() {
+  if (!guardStoreOpen()) return;
   if (!cart.length) { toast(lang === 'fr' ? 'Panier vide' : 'Cart is empty'); return; }
   const sub = cartSubtotal();
   document.getElementById('mSum').innerHTML =
@@ -234,6 +258,7 @@ document.getElementById('modalOv').addEventListener('click', e => {
 });
 
 function sendOrder() {
+  if (!guardStoreOpen()) return;
   const name  = document.getElementById('cName').value.trim();
   const zone  = document.getElementById('cZone').value.trim();
   const phone = document.getElementById('cPhone').value.trim();
@@ -389,6 +414,7 @@ function showReceipt(order) {
   });
 
   receiptWaBtn.addEventListener('click', () => {
+    if (!guardStoreOpen()) return;
     if (!order.fulfillment) {
       toast(order.fr ? '⚠️ Choisissez livraison ou retrait' : '⚠️ Choose delivery or pickup');
       return;
@@ -669,61 +695,9 @@ function updateThemeIcon(isLight) {
 
 /* ═══ COUNTDOWN LIVRAISON ═══ */
 function updateCountdown() {
-  const bar   = document.getElementById('countdownBar');
-  const timer = document.getElementById('cdTimer');
-  const text  = document.getElementById('cdText');
-  if (!bar || !timer) return;
-
-  const now     = new Date();
-  const h       = now.getHours();
-  const m       = now.getMinutes();
-  const s       = now.getSeconds();
-
-  // Visible seulement entre 10h et 19h30
-  if (h < 10 || h > 19 || (h === 19 && m >= 30)) {
-    bar.classList.add('hidden');
-    return;
-  }
-
-  bar.classList.remove('hidden');
-
-  // Temps restant jusqu'à 19h30
-  const totalSecsNow    = h * 3600 + m * 60 + s;
-  const totalSecsTarget = 19 * 3600 + 30 * 60;
-  const remaining       = totalSecsTarget - totalSecsNow;
-
-  const rh = Math.floor(remaining / 3600);
-  const rm = Math.floor((remaining % 3600) / 60);
-  const rs = remaining % 60;
-
-  const pad = n => String(n).padStart(2, '0');
-  const isEn = lang === 'en';
-
-  if (rh > 0) {
-    timer.textContent = isEn ? `${pad(rh)}h ${pad(rm)}m ${pad(rs)}s` : `${pad(rh)}h ${pad(rm)}m ${pad(rs)}s`;
-  } else {
-    timer.textContent = `${pad(rm)}m ${pad(rs)}s`;
-  }
-
-  if (text) {
-    text.innerHTML = isEn
-      ? '⏳ Order before <strong>7:30 PM</strong> for delivery tonight!'
-      : '⏳ Commandez avant <strong>19h30</strong> pour une livraison ce soir !';
-  }
-
-  if (remaining <= 1800) {
-    // Moins de 30 min — urgence
-    bar.style.background = 'linear-gradient(90deg, #8B0000 0%, #C00000 100%)';
-    if (text) {
-      text.innerHTML = isEn
-        ? '🚨 Last call! Order before <strong>7:30 PM</strong> tonight!'
-        : '🚨 Dernière chance ! Commandez avant <strong>19h30</strong> ce soir !';
-    }
-  }
+  const bar = document.getElementById('countdownBar');
+  if (bar) bar.classList.add('hidden');
 }
-
-updateCountdown();
-setInterval(updateCountdown, 1000);
 
 /* ═══ NOTIFICATION FORMULE FAMILLE ═══ */
 function notifyFamilyLaunch() {
