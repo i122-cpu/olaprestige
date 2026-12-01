@@ -3073,3 +3073,51 @@ body {
     display: none !important;
   }
 }
+
+
+/* HEADER MOBILE — recherche sur une ligne dédiée */
+@media (max-width: 767px) {
+  .hdr {
+    padding: 12px 16px;
+  }
+
+  .hdr-in {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "brand actions"
+      "search search";
+    align-items: center;
+    gap: 10px 12px;
+  }
+
+  .logo-w {
+    grid-area: brand;
+    min-width: 0;
+  }
+
+  .hdr-acts {
+    grid-area: actions;
+    justify-self: end;
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  .srch-w {
+    grid-area: search;
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+  }
+
+  .srch-in {
+    min-width: 0;
+    padding: 11px 13px;
+    font-size: 14px;
+  }
+
+  .srch-btn {
+    min-width: 46px;
+    justify-content: center;
+  }
+}
