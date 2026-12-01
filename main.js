@@ -9,7 +9,10 @@ function setLang(l) {
   if (btnFR) btnFR.classList.toggle('on', l === 'fr');
   if (btnEN) btnEN.classList.toggle('on', l === 'en');
   document.querySelectorAll('[data-' + l + ']').forEach(el => {
-    el.textContent = el.getAttribute('data-' + l);
+    const value = el.getAttribute('data-' + l);
+    // Le titre de l'histoire utilise un <br> éditorial pour conserver sa composition sur deux lignes.
+    if (el.classList.contains('hist-ttl')) el.innerHTML = value;
+    else el.textContent = value;
   });
   document.querySelectorAll('[data-placeholder-' + l + ']').forEach(el => {
     el.placeholder = el.getAttribute('data-placeholder-' + l);
