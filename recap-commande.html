@@ -16,7 +16,7 @@
 <div class="topbar">
   <div class="topbar-left">
     <span class="live-dot"></span>
-    <span>Livraison 7j/7 · 10h–20h · Tout Cotonou</span>
+    <span>Commandes : lun. 10h–00h · mar.–dim. 21h–00h · Tout Cotonou</span>
     <span class="status-pill" id="statusPill"></span>
   </div>
   <div class="topbar-right">
@@ -140,7 +140,7 @@
       <h5 data-fr="Contact" data-en="Contact">Contact</h5>
       <a href="tel:+2290152372275" class="ftr-cl">📞 <span data-fr="Appel direct" data-en="Direct call">Appel direct</span></a>
       <a href="https://wa.me/2290152372275" target="_blank" class="ftr-cl">💬 WhatsApp</a>
-      <p class="ftr-hrs" data-fr="Lun – Dim · 10h – 20h" data-en="Mon – Sun · 10am – 8pm">Lun – Dim · 10h – 20h</p>
+      <p class="ftr-hrs" data-fr="Lun. 10h–00h · Mar.–Dim. 21h–00h" data-en="Mon 10am–12am · Tue–Sun 9pm–12am">Lun. 10h–00h · Mar.–Dim. 21h–00h</p>
     </div>
   </div>
   <div class="ftr-bot">© 2026 OlaPrestige · Agla Pylône, Cotonou, Bénin</div>
@@ -191,6 +191,7 @@ function renderRecapPage() {
 }
 
 function confirmRecapOrder() {
+  if (!guardStoreOpen()) return;
   const name    = document.getElementById('recapName').value.trim();
   const phone   = document.getElementById('recapPhone').value.trim();
   const zone    = document.getElementById('recapZone').value.trim();
