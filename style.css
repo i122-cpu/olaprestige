@@ -3262,3 +3262,12 @@ body {
     line-height:1.25;
   }
 }
+
+
+/* Navigation photo harmonisée sur toutes les pages */
+.cat-nav-in.open .nav-food-link { display:flex; align-items:center; gap:10px; }
+.cat-nav-in.open .nav-food-link .nav-thumb {
+  width:40px; height:40px; flex:0 0 40px; object-fit:cover;
+  border-radius:8px; border:1px solid rgba(201,168,76,.28);
+}
+.cat-nav-in.open .nav-food-link span { display:block; }
