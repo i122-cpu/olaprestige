@@ -3236,3 +3236,29 @@ body {
 @media (prefers-reduced-motion:reduce) {
   .cat-nav-in.open .cat-lk { animation:none; opacity:1; transform:none; }
 }
+
+
+/* ═══ NAVIGATION PHOTO — REMPLACEMENT DES EMOJIS CATÉGORIES ═══ */
+.nav-food-link { display:inline-flex; align-items:center; gap:10px; }
+.nav-food-link .nav-thumb {
+  width:34px; height:34px; flex:0 0 34px;
+  border-radius:7px; object-fit:cover;
+  border:1px solid rgba(201,168,76,.28);
+  box-shadow:0 2px 8px rgba(0,0,0,.22);
+}
+@media (max-width:767px) {
+  .cat-nav-in.open .nav-food-link {
+    justify-content:flex-start;
+    min-height:62px;
+    padding:10px 12px;
+    text-align:left;
+  }
+  .cat-nav-in.open .nav-food-link .nav-thumb {
+    width:42px; height:42px; flex-basis:42px;
+    border-radius:8px;
+  }
+  .cat-nav-in.open .nav-food-link span {
+    font-size:14px;
+    line-height:1.25;
+  }
+}
