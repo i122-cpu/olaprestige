@@ -3271,3 +3271,16 @@ body {
   border-radius:8px; border:1px solid rgba(201,168,76,.28);
 }
 .cat-nav-in.open .nav-food-link span { display:block; }
+
+
+/* Miniatures photo dans les titres de rubriques et filtres */
+.p-sec-nm { display:inline-flex; align-items:center; gap:10px; }
+.p-sec-nm .section-thumb {
+  width:38px; height:38px; flex:0 0 38px; object-fit:cover;
+  border-radius:8px; border:1px solid rgba(201,168,76,.28);
+}
+.gal-filter { display:inline-flex; align-items:center; gap:7px; }
+.gal-filter .filter-thumb {
+  width:23px; height:23px; flex:0 0 23px; object-fit:cover;
+  border-radius:50%;
+}
