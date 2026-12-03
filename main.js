@@ -384,8 +384,8 @@ function showReceipt(order) {
 
       <div class="receipt-fulfillment">
         <strong>${order.fr ? 'Comment souhaitez-vous recevoir votre commande ?' : 'How would you like to receive your order?'}</strong>
-        <label><input type="radio" name="receiptFulfillment" value="delivery"> 🚚 ${order.fr ? 'Livraison' : 'Delivery'} (+1 000 F)</label>
-        <label><input type="radio" name="receiptFulfillment" value="pickup"> 🏪 ${order.fr ? 'Retrait sur place' : 'Pickup'} (0 F)</label>
+        <label><input type="radio" name="receiptFulfillment" value="delivery"> 🚚 ${order.fr ? 'Livraison' : 'Delivery'} (+1 000 FCFA)</label>
+        <label><input type="radio" name="receiptFulfillment" value="pickup"> 🏪 ${order.fr ? 'Retrait sur place' : 'Pickup'} (0 FCFA)</label>
         <small id="receiptFulfillmentHint">${order.fr ? 'Sélectionnez une option pour calculer le total.' : 'Choose an option to calculate the total.'}</small>
       </div>
 
@@ -432,7 +432,7 @@ function showReceipt(order) {
       document.getElementById('receiptDeliveryFee').textContent = fmt(fee);
       document.getElementById('receiptGrandTotal').textContent = fmt(order.subtotal + fee);
       document.getElementById('receiptFulfillmentHint').textContent = isDelivery
-        ? (order.fr ? 'Livraison sélectionnée : 1 000 F CFA seront ajoutés.' : 'Delivery selected: 1,000 XOF will be added.')
+        ? (order.fr ? 'Livraison sélectionnée : 1 000 FCFA seront ajoutés.' : 'Delivery selected: 1,000 FCFA will be added.')
         : (order.fr ? 'Retrait sélectionné : aucun frais de livraison.' : 'Pickup selected: no delivery fee.');
       receiptWaBtn.disabled = false;
       receiptWaBtn.style.opacity = '1';
@@ -544,7 +544,7 @@ const animObs = new IntersectionObserver((entries, obs) => {
 document.querySelectorAll('.p-card, .avis-card').forEach(el => animObs.observe(el));
 
 /* ═══ UTILS ═══ */
-function fmt(n) { return n.toLocaleString('fr-FR') + ' F'; }
+function fmt(n) { return n.toLocaleString('fr-FR') + ' FCFA'; }
 function toast(msg) {
   const t = document.getElementById('toast');
   t.textContent = msg;

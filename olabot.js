@@ -155,7 +155,7 @@ function addOlaBotProposal(items){
  const card=document.createElement('div');card.className='olabot-action-card';
  const title=document.createElement('strong');title.textContent=typeof lang!=='undefined'&&lang==='en'?'Add these items to your cart?':'Ajouter ces articles au panier ?';card.appendChild(title);
  const list=document.createElement('ul');
- items.forEach(item=>{const li=document.createElement('li');li.textContent=(typeof lang!=='undefined'&&lang==='en'?item.nameEn:item.nameFr)+' × '+item.qty+' — '+Number(item.price*item.qty).toLocaleString('fr-FR')+' F';list.appendChild(li);});
+ items.forEach(item=>{const li=document.createElement('li');li.textContent=(typeof lang!=='undefined'&&lang==='en'?item.nameEn:item.nameFr)+' × '+item.qty+' — '+Number(item.price*item.qty).toLocaleString('fr-FR')+' FCFA';list.appendChild(li);});
  card.appendChild(list);
  const actions=document.createElement('div');actions.className='olabot-action-buttons';
  const confirm=document.createElement('button');confirm.type='button';confirm.className='olabot-action-confirm';confirm.textContent=typeof lang!=='undefined'&&lang==='en'?'Confirm and add':'Confirmer l’ajout';
