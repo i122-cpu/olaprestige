@@ -432,7 +432,7 @@ function showReceipt(order) {
       document.getElementById('receiptDeliveryFee').textContent = fmt(fee);
       document.getElementById('receiptGrandTotal').textContent = fmt(order.subtotal + fee);
       document.getElementById('receiptFulfillmentHint').textContent = isDelivery
-        ? (order.fr ? 'Livraison sélectionnée : 1 000 F CFA seront ajoutés.' : 'Delivery selected: 1,000 FCFA will be added.')
+        ? (order.fr ? 'Livraison sélectionnée : 1 000 FCFA seront ajoutés.' : 'Delivery selected: 1,000 FCFA will be added.')
         : (order.fr ? 'Retrait sélectionné : aucun frais de livraison.' : 'Pickup selected: no delivery fee.');
       receiptWaBtn.disabled = false;
       receiptWaBtn.style.opacity = '1';
