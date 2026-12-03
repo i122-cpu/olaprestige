@@ -110,7 +110,7 @@ function addToCart(btn) {
   playAddSound();
   const name = lang === 'en' ? nameEn : nameFr;
   toast('✦ ' + name + (lang === 'fr' ? ' ajouté' : ' added'));
-  openCart();
+  animateCartBubble(btn);
 }
 
 
@@ -136,7 +136,7 @@ function addDrinkToCart(btn) {
   updateCartUI();
   playAddSound();
   toast('✦ ' + (lang === 'en' ? nameEn : nameFr) + (lang === 'fr' ? ' ajouté' : ' added'));
-  openCart();
+  animateCartBubble(btn);
 }
 
 /* ═══ AJOUT PANIER — POISSON BRAISÉ AVEC ACCOMPAGNEMENT ═══ */
@@ -171,7 +171,7 @@ function addFishToCart(btn) {
   playAddSound();
   const name = lang === 'en' ? nameEn : nameFr;
   toast('✦ ' + name + (lang === 'fr' ? ' ajouté' : ' added'));
-  openCart();
+  animateCartBubble(btn);
 }
 
 /* ═══ SON DE CONFIRMATION — Web Audio API, pas besoin de fichier ═══ */
@@ -203,7 +203,18 @@ function playAddSound() {
 function updateCartUI() {
   const count = cart.reduce((s,i) => s + i.qty, 0);
   const sub   = cartSubtotal();
-  document.getElementById('cartN').textContent = count;
+  const headerCount = document.getElementById('cartN');
+  if (headerCount) headerCount.textContent = count;
+  const floatCart = document.getElementById('cartFloat');
+  if (floatCart) {
+    floatCart.classList.toggle('is-visible', count > 0);
+    floatCart.setAttribute('aria-hidden', count > 0 ? 'false' : 'true');
+    floatCart.setAttribute('tabindex', count > 0 ? '0' : '-1');
+    const floatCount = document.getElementById('cartFloatCount');
+    const floatTotal = document.getElementById('cartFloatTotal');
+    if (floatCount) floatCount.textContent = count;
+    if (floatTotal) floatTotal.textContent = fmt(sub);
+  }
   const subEl = document.getElementById('cartSub');
   const totEl = document.getElementById('cartTot');
   if (subEl) subEl.textContent = fmt(sub);
@@ -252,6 +263,30 @@ function rmItem(id) {
   saveCart();
   updateCartUI();
   toast(lang === 'fr' ? 'Article retiré' : 'Item removed');
+}
+
+function animateCartBubble(sourceButton) {
+  const bubble = document.getElementById('cartFloat');
+  if (!bubble) return;
+  bubble.classList.remove('bump');
+  void bubble.offsetWidth;
+  bubble.classList.add('bump');
+  if (sourceButton && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const from = sourceButton.getBoundingClientRect();
+    const to = bubble.getBoundingClientRect();
+    const flyer = document.createElement('span');
+    flyer.className = 'cart-fly-item';
+    flyer.setAttribute('aria-hidden', 'true');
+    flyer.style.left = (from.left + from.width / 2 - 9) + 'px';
+    flyer.style.top = (from.top + from.height / 2 - 9) + 'px';
+    document.body.appendChild(flyer);
+    requestAnimationFrame(() => {
+      flyer.style.transform = 'translate(' + (to.left + to.width / 2 - from.left - from.width / 2) + 'px,' + (to.top + to.height / 2 - from.top - from.height / 2) + 'px) scale(.35)';
+      flyer.style.opacity = '0';
+    });
+    setTimeout(() => flyer.remove(), 560);
+  }
+  setTimeout(() => bubble.classList.remove('bump'), 520);
 }
 
 function openCart() {

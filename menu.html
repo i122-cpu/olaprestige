@@ -606,6 +606,13 @@
 </footer>
 
 
+<!-- PANIER FLOTTANT -->
+<button class="cart-float" id="cartFloat" type="button" onclick="openCart()" aria-label="Ouvrir mon panier" aria-hidden="true" tabindex="-1">
+  <span class="cart-float-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"/></svg></span>
+  <span class="cart-float-copy"><strong data-fr="Mon panier" data-en="My cart">Mon panier</strong><small id="cartFloatTotal">0 FCFA</small></span>
+  <span class="cart-float-count" id="cartFloatCount">0</span>
+</button>
+
 <!-- PANIER OVERLAY -->
 <div class="cart-ov" id="cartOv" onclick="closeCart()"></div>
 
