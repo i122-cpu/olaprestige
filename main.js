@@ -113,6 +113,32 @@ function addToCart(btn) {
   openCart();
 }
 
+
+/* ═══ AJOUT AU PANIER — BOISSONS AVEC TARIFS AU CHOIX ═══ */
+function addDrinkToCart(btn) {
+  const card = btn.closest('.drink-card');
+  const select = card ? card.querySelector('.drink-price-select') : null;
+  if (!card || !select) return;
+  const option = select.options[select.selectedIndex];
+  const price = Number(option.value);
+  if (!Number.isFinite(price) || price <= 0) return;
+  const variantFr = option.getAttribute('data-fr') || option.textContent.trim();
+  const variantEn = option.getAttribute('data-en') || variantFr;
+  const baseFr = card.getAttribute('data-name-fr');
+  const baseEn = card.getAttribute('data-name-en') || baseFr;
+  const nameFr = baseFr + ' — ' + variantFr;
+  const nameEn = baseEn + ' — ' + variantEn;
+  const id = card.dataset.id + '-' + price;
+  const existing = cart.find(item => item.id === id);
+  if (existing) existing.qty++;
+  else cart.push({ id, nameFr, nameEn, price, img: card.dataset.img || 'logo.png', qty: 1 });
+  saveCart();
+  updateCartUI();
+  playAddSound();
+  toast('✦ ' + (lang === 'en' ? nameEn : nameFr) + (lang === 'fr' ? ' ajouté' : ' added'));
+  openCart();
+}
+
 /* ═══ AJOUT PANIER — POISSON BRAISÉ AVEC ACCOMPAGNEMENT ═══ */
 function addFishToCart(btn) {
   const card = btn.closest('.p-card');
