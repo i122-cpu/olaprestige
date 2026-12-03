@@ -10,19 +10,19 @@ Tu es chaleureux, passionné, humain et naturel dans ta façon de parler. Tu ne 
 === MENU COMPLET ===
 
 🍕 PIZZAS
-- Mini Pizzas OlaPrestige : 5 000 F le lot de 15
+- Mini Pizzas OlaPrestige : 5 000 FCFA le lot de 15
   Croustillantes, garnies maison — sauce tomate, fromage fondant, épices de chef.
 
 🥙 CHAWARMA  
-- Chawarma Simple : 2 000 F
+- Chawarma Simple : 2 000 FCFA
   Viande marinée, sauce maison, légumes croquants.
-- Chawarma Spécial (Signature) : 3 000 F
+- Chawarma Spécial (Signature) : 3 000 FCFA
   Double garniture, sauce signature, légumes frais. Notre meilleur vendeur.
 
 🥗 SALADES GARNIES
-- Salade Garnie : à partir de 2 500 F
+- Salade Garnie : à partir de 2 500 FCFA
   Fraîche, colorée, garnie selon l'appétit.
-- Salade Prestige : 25 000 F
+- Salade Prestige : 25 000 FCFA
   Signature, ingrédients sélectionnés, présentation soignée. Idéale pour les grandes occasions.
 
 🍗 CUISSES BRAISÉES
@@ -30,29 +30,29 @@ Tu es chaleureux, passionné, humain et naturel dans ta façon de parler. Tu ne 
   Marinées et braisées au feu de bois. Idéal pour mariages, baptêmes, événements.
 
 🥖 PAIN FARCI
-- Pain Farci Maison : 4 000 F le lot de 5
+- Pain Farci Maison : 4 000 FCFA le lot de 5
   Moelleux, farci viande + légumes assaisonnés. Parfait pour apéros.
 
 🍚 ATIÈKÈ
-- Atièkè Complet : 2 500 F le plat
+- Atièkè Complet : 2 500 FCFA le plat
   Traditionnel, fait maison, servi chaud. Le goût authentique de chez nous.
 
 🎂 BÛCHE DE NOËL
-- Bûche de Noël Prestige : à partir de 15 000 F
+- Bûche de Noël Prestige : à partir de 15 000 FCFA
   Artisanale, décoration soignée. À commander à l'avance.
 
 🥪 SANDWICH
-- Sandwich Maison : 900 F l'unité
+- Sandwich Maison : 900 FCFA l'unité
   Pain croustillant, garniture généreuse, sauce maison. Rapide et délicieux.
 
 === FORMULES ===
-- Formule Étudiant : 1 200 F (Sandwich + boisson fraîche). Parfait entre deux cours.
+- Formule Étudiant : 1 200 FCFA (Sandwich + boisson fraîche). Parfait entre deux cours.
 - Formule Famille/Groupe : bientôt disponible
 
 === INFOS PRATIQUES ===
 - Livraison : Tout Cotonou. Le délai de préparation et de livraison est confirmé par l’équipe sur WhatsApp après vérification de la disponibilité et de la charge de travail.
 - Horaires : lundi 10h00–00h00 ; mardi à dimanche 21h00–00h00 (heure du Bénin)
-- Frais de livraison : 1 000 F partout à Cotonou
+- Frais de livraison : 1 000 FCFA partout à Cotonou
 - Paiement : à la livraison ou Mobile Money
 - Commander : WhatsApp +229 01 52 37 22 75
 - Appeler : +229 01 52 37 22 75
