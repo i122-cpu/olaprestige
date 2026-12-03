@@ -87,7 +87,7 @@ function createOlaBot() {
     "Hi! I can help you 👋",
     "Feeling hungry? 🍽️",
     "Discover our menu!",
-    "Delivery in 30 min! 🚀",
+    "Your delivery time is confirmed on WhatsApp.",
     "Ask me anything 😊",
   ];
   let msgIndex = 0;

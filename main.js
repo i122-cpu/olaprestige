@@ -307,6 +307,7 @@ function buildReceiptWhatsAppMessage(order) {
   msg += `\n${isDelivery ? '🚚' : '🏪'} *${fr ? 'Mode de réception' : 'Fulfillment'} :* ${isDelivery ? (fr ? 'Livraison' : 'Delivery') : (fr ? 'Retrait sur place' : 'Pickup')}`;
   msg += `\n* ${fr ? 'Frais de livraison' : 'Delivery fee'} :* ${fmt(fee)}`;
   msg += `\n💳 *${fr ? 'Total estimé' : 'Estimated total'} :* ${fmt(order.subtotal + fee)}`;
+  if (isDelivery) msg += `\n⏱️ *${fr ? 'Délai de préparation et de livraison' : 'Preparation and delivery time'} :* ${fr ? 'À confirmer par l’équipe sur WhatsApp après vérification de la disponibilité et de la charge de travail.' : 'To be confirmed by our team on WhatsApp after checking product availability and workload.'}`;
   if (order.note) msg += `\n📝 *${fr ? 'Note' : 'Note'} :* ${order.note}`;
   msg += '\n\n_olaprestige.netlify.app_';
   return msg;
