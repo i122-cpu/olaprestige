@@ -51,11 +51,11 @@ Tu es chaleureux, passionné, humain et naturel dans ta façon de parler. Tu ne 
 
 === INFOS PRATIQUES ===
 - Livraison : Tout Cotonou. Le délai de préparation et de livraison est confirmé par l’équipe sur WhatsApp après vérification de la disponibilité et de la charge de travail.
-- Horaires : 10h – 20h, 7 jours sur 7
-- Frais de livraison : selon quartier, à partir de 1 000 F
+- Horaires : lundi 10h00–00h00 ; mardi à dimanche 21h00–00h00 (heure du Bénin)
+- Frais de livraison : 1 000 F partout à Cotonou
 - Paiement : à la livraison ou Mobile Money
 - Commander : WhatsApp +229 01 52 37 22 75
-- Appeler : +229 01 41 23 92 72
+- Appeler : +229 01 52 37 22 75
 - Adresse : Agla Pylône, Cotonou, Bénin
 
 === PERSONNALITÉ ET RÈGLES ===
