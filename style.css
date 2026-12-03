@@ -3284,3 +3284,22 @@ body {
   border:1px solid rgba(201,168,76,.42);
   color:#9a7834; font-size:11px; font-weight:700;
 }
+
+
+/* ═══ BOISSONS MAISON — EMPLACEMENTS PHOTO ET TARIFS ═══ */
+.drinks-section { scroll-margin-top:145px; }
+.drinks-intro { color:#8b806d; font-size:11px; }
+.drinks-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px; }
+.drink-card { overflow:hidden; min-width:0; display:flex; flex-direction:column; }
+.drink-photo-placeholder { min-height:112px; display:flex; align-items:center; justify-content:center; background:linear-gradient(135deg,#f0ece3,#e5dece); border-bottom:1px solid #e7dfd1; color:#8a806e; font:500 10px/1.4 Inter,sans-serif; letter-spacing:.12em; text-transform:uppercase; }
+.drink-card-body { display:flex; flex:1; flex-direction:column; align-items:stretch; padding:17px; }
+.drink-kicker { margin:0 0 6px; color:#9a7834; font-size:9px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; }
+.drink-card h3 { margin:0 0 17px; color:#29271f; font:650 15px/1.4 Inter,sans-serif; }
+.drink-choice-label { margin:auto 0 7px; color:#777267; font-size:10px; }
+.drink-price-select { width:100%; min-height:42px; margin-bottom:12px; padding:9px 11px; border:1px solid #ded5c3; border-radius:5px; background:#fffefa; color:#29271f; font:600 12px Inter,sans-serif; }
+.drink-card .btn-add { width:100%; min-height:40px; }
+.drink-card-featured { border-color:#b89445; }
+.drink-card-featured .drink-photo-placeholder { background:linear-gradient(135deg,#29271f,#48402e); color:#e8d6aa; }
+@media(max-width:900px){.drinks-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
+@media(max-width:640px){.drinks-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.drink-photo-placeholder{min-height:82px;font-size:8px}.drink-card-body{padding:12px 11px}.drink-card h3{font-size:12px;margin-bottom:13px}.drink-kicker{font-size:8px}.drink-price-select{font-size:11px;padding:8px}.drink-card .btn-add{font-size:9px;padding:9px 7px}}
+@media(max-width:390px){.drinks-grid{grid-template-columns:1fr}}
