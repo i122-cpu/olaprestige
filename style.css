@@ -1100,7 +1100,6 @@ button { cursor:pointer; font-family:inherit; border:none; outline:none; }
   .hist-in { grid-template-columns: 1fr; gap: 40px; }
   .hist-img-wrap { order: -1; }
   .hist-img { height: 280px; }
-  .hist-img-badge { bottom: -12px; left: 12px; }
 }
 @media (max-width:639px) {
   .hist-sec { padding: 48px 14px; }
@@ -2842,7 +2841,6 @@ body {
 }
 .hist-p { color: #5f5c53; line-height: 1.85; }
 .hist-img-wrap { border-radius: 10px; box-shadow: 0 16px 44px rgba(31,28,20,.13); }
-.hist-img-badge { box-shadow: 0 8px 24px rgba(0,0,0,.16); }
 
 .cat-wrap { padding: clamp(42px, 6vw, 68px) 22px; }
 .cat-wrap::before { display: none; }
