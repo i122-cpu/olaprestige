@@ -3305,7 +3305,7 @@ body {
 @media(max-width:390px){.drinks-grid{grid-template-columns:1fr}}
 
 
-/* ═══ PANIER FLOTTANT — AJOUT VISUEL ET ACCÈS RAPIDE ═══ */
+/* ═══ PANIER FLOTTANT — POSITION STABLE ═══ */
 .cart-float{position:fixed;right:max(18px,env(safe-area-inset-right));bottom:max(20px,env(safe-area-inset-bottom));z-index:8999;display:flex;align-items:center;gap:11px;min-width:172px;max-width:calc(100vw - 32px);padding:10px 13px 10px 10px;border:1px solid rgba(232,201,122,.72);border-radius:999px;color:var(--or-lt);background:linear-gradient(135deg,#171717 0%,#080808 100%);box-shadow:0 9px 30px rgba(0,0,0,.34),0 0 0 1px rgba(201,168,76,.10),0 5px 20px rgba(201,168,76,.16);opacity:0;visibility:hidden;pointer-events:none;transform:translateY(16px) scale(.94);transition:opacity .24s ease,transform .3s cubic-bezier(.22,1,.36,1),visibility .24s;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .cart-float.is-visible{opacity:1;visibility:visible;pointer-events:auto;transform:translateY(0) scale(1)}
 .cart-float:focus-visible{outline:3px solid var(--or-lt);outline-offset:4px}
@@ -3315,13 +3315,8 @@ body {
 .cart-float-copy strong{color:#fff;font-size:12px;font-weight:700;white-space:nowrap}
 .cart-float-copy small{color:var(--or-lt);font-size:11px;font-weight:600;margin-top:3px;white-space:nowrap}
 .cart-float-count{display:grid;place-items:center;min-width:25px;height:25px;padding:0 6px;margin-left:auto;border-radius:50px;color:var(--noir);background:var(--or-lt);font-size:11px;font-weight:800;box-shadow:0 0 0 2px rgba(10,10,10,.9)}
-.cart-float.bump{animation:cart-float-bump .48s cubic-bezier(.2,.9,.3,1)}
-@keyframes cart-float-bump{0%{transform:translateY(0) scale(1)}35%{transform:translateY(-7px) scale(1.07)}65%{transform:translateY(1px) scale(.98)}100%{transform:translateY(0) scale(1)}}
-.cart-fly-item{position:fixed;z-index:10010;width:18px;height:18px;border-radius:50%;pointer-events:none;background:radial-gradient(circle at 35% 30%,#fff0bf,var(--or) 68%,#9b7628);border:2px solid #fff1c9;box-shadow:0 2px 12px rgba(201,168,76,.55);transition:transform .48s cubic-bezier(.22,1,.36,1),opacity .48s ease}
-@media(max-width:480px){.cart-float{right:14px;bottom:max(14px,env(safe-area-inset-bottom));min-width:158px;padding:8px 10px 8px 8px;gap:9px}.cart-float-icon{width:35px;height:35px;flex-basis:35px}}
-/* Sur mobile, centrer le panier entre OlaBot et WhatsApp pour éviter tout chevauchement. */
-@media(max-width:640px){.cart-float{left:50%;right:auto;bottom:max(14px,env(safe-area-inset-bottom));transform:translate(-50%,16px) scale(.94)}.cart-float.is-visible{transform:translate(-50%,0) scale(1)}}
-/* Le rebond mobile conserve le centrage horizontal du panier. */
-@keyframes cart-float-bump-mobile{0%,100%{transform:translate(-50%,0) scale(1)}35%{transform:translate(-50%,0) scale(1.06)}65%{transform:translate(-50%,0) scale(.99)}}
-@media(max-width:640px){.cart-float.bump{animation:cart-float-bump-mobile .48s cubic-bezier(.2,.9,.3,1)}}
-@media(prefers-reduced-motion:reduce){.cart-float,.cart-float.bump,.cart-fly-item{animation:none!important;transition:none!important}}
+.cart-added-notice{position:fixed;left:50%;bottom:calc(86px + env(safe-area-inset-bottom));z-index:10020;max-width:calc(100vw - 36px);padding:11px 16px;border:1px solid rgba(232,201,122,.65);border-radius:999px;background:#171717;color:#fff;font-size:13px;font-weight:600;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.28);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0;visibility:hidden;pointer-events:none;transform:translate(-50%,8px);transition:opacity .2s ease,transform .2s ease,visibility .2s}
+.cart-added-notice.is-shown{opacity:1;visibility:visible;transform:translate(-50%,0)}
+@media(max-width:640px){.cart-float{left:50%;right:auto;bottom:max(14px,env(safe-area-inset-bottom));min-width:158px;padding:8px 10px 8px 8px;gap:9px;transform:translate(-50%,16px) scale(.94)}.cart-float.is-visible{transform:translate(-50%,0) scale(1)}.cart-float-icon{width:35px;height:35px;flex-basis:35px}.cart-added-notice{bottom:calc(78px + env(safe-area-inset-bottom));max-width:calc(100vw - 28px);font-size:12px}}
+@media(prefers-reduced-motion:reduce){.cart-float,.cart-added-notice{transition:none!important}}
+
