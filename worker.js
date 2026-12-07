@@ -65,12 +65,25 @@ async function handleChat(request, env) {
       return json({error:"Assistant temporarily unavailable"}, 502);
     }
 
+    // Diagnostic sans enregistrer le contenu des conversations.
+    const choiceContent = data?.choices?.[0]?.message?.content;
+    console.log("Workers AI response shape:", JSON.stringify({
+      topLevelType: typeof data,
+      topLevelKeys: data && typeof data === "object" ? Object.keys(data) : [],
+      responseType: typeof data?.response,
+      responseKeys: data?.response && typeof data.response === "object" ? Object.keys(data.response) : [],
+      choicesType: typeof data?.choices,
+      choiceContentType: typeof choiceContent
+    }));
+
     let parsed;
     const generatedText = typeof data?.response === "string"
       ? data.response
-      : typeof data?.choices?.[0]?.message?.content === "string"
-        ? data.choices[0].message.content
-        : "";
+      : typeof choiceContent === "string"
+        ? choiceContent
+        : typeof data?.result?.response === "string"
+          ? data.result.response
+          : "";
     try {
       parsed = JSON.parse(generatedText || "{}");
     } catch {
