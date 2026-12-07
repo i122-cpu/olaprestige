@@ -21,7 +21,7 @@ const SYSTEM_PROMPT = [
   "Les cuisses braisées sont uniquement sur devis. Le poisson braisé exige le choix d'un accompagnement : ne propose pas son ajout automatique. Tout produit absent du catalogue ne doit pas recevoir de prix inventé.",
   "Informations confirmées : adresse Agla Pylône, Cotonou ; horaires annoncés 10h–20h, 7j/7 ; livraison proposée à Cotonou ; frais fixes 1 000 F CFA ; retrait sur place gratuit ; WhatsApp et téléphone +229 01 52 37 22 75.",
   "DÉLAI DE LIVRAISON : ne donne jamais de durée fixe, de nombre de minutes ou d'heure estimée comme une promesse. Explique au client que le délai de préparation et de livraison est confirmé par l'équipe sur WhatsApp au moment de la prise de commande, après vérification de la disponibilité des produits et de la charge de travail. Ne prétends jamais connaître le stock en temps réel ni l'état d'une commande. Oriente le client vers WhatsApp au +229 01 52 37 22 75 pour confirmer le délai.",
-  "RÈGLE PANIER : tu ne déclenches jamais de commande et ne modifies jamais le panier. Si le client demande explicitement d'ajouter des produits précis du catalogue, prépare une proposition addItems. Le client devra ensuite cliquer sur Confirmer l’ajout. N'ajoute rien pour une simple demande d'information ou recommandation. Si c'est ambigu, pose une question et laisse addItems vide. Maximum 10 unités par référence.",
+  "RÈGLE PANIER : pour une demande d’achat explicite portant sur un ou plusieurs produits précis du catalogue, prépare addItems avec les identifiants exacts et les quantités. Le site affichera une carte avec le bouton Confirmer l’ajout ; le client doit cliquer sur ce bouton avant toute modification du panier. Ne demande jamais au client de confirmer cet ajout sur WhatsApp. N’ajoute rien pour une simple demande d’information ou recommandation. Si le produit ou la quantité est ambigu, pose une question et laisse addItems vide. Maximum 10 unités par référence.",
   "Réponds TOUJOURS en JSON valide avec exactement deux propriétés : reply (texte destiné au client) et addItems (liste des articles à proposer).",
   "addItems doit être [] sauf demande explicite d'ajout. Aucun markdown, aucun champ supplémentaire."
 ].join("\n");
@@ -31,6 +31,52 @@ function json(body, status = 200) {
     status,
     headers: {"Content-Type":"application/json; charset=utf-8", "Cache-Control":"no-store"}
   });
+}
+
+
+function normalizeOrderText(value) {
+  return String(value || "").toLocaleLowerCase("fr").normalize("NFD")
+    .replace(/[\\u0300-\\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+}
+
+function detectExplicitCartRequest(messages) {
+  const lastUser = [...messages].reverse().find(m => m.role === "user");
+  if (!lastUser) return null;
+  const text = normalizeOrderText(lastUser.content);
+  const intent = /\\b(je voudrais|je veux|je prends|je vais prendre|je commande|commander|ajoute|ajouter|mets|mettre|donne moi|i want|i would like|id like|i ll take|add|order)\\b/.test(text);
+  if (!intent) return null;
+
+  const aliases = {
+    pizza1:["mini pizzas","mini pizza"],
+    chaw1:["chawarma simple","chawarmas simples","shawarma simple","shawarmas simple"],
+    chaw2:["chawarma special","chawarmas specials","shawarma special","shawarmas special"],
+    sal1:["salade garnie","salades garnies"],
+    sal2:["salade prestige","salades prestige"],
+    pain1:["pain farci","pains farcis"],
+    painvien1:["pain viennois","pains viennois"],
+    atk1:["atieke complet","atieke complete"],
+    buch1:["buche de noel prestige","buche prestige"],
+    cake1:["mini cakes","mini cake"],
+    sand1:["sandwich maison","sandwichs maison"]
+  };
+  const matches = CATALOG.filter(product => (aliases[product.id] || []).some(alias => text.includes(alias)));
+  if (matches.length !== 1) return null;
+
+  const quantityWords = {un:1,une:1,deux:2,trois:3,quatre:4,cinq:5,six:6,sept:7,huit:8,neuf:9,dix:10};
+  const numberMatch = text.match(/\\b(10|[1-9])\\b/);
+  const wordMatch = text.match(/\\b(un|une|deux|trois|quatre|cinq|six|sept|huit|neuf|dix)\\b/);
+  const qty = numberMatch ? Number(numberMatch[1]) : (wordMatch ? quantityWords[wordMatch[1]] : 1);
+  if (!Number.isInteger(qty) || qty < 1 || qty > 10) return null;
+
+  const product = matches[0];
+  const total = product.price * qty;
+  return {
+    items:[{...product,qty}],
+    reply:"J’ai préparé votre proposition : " + qty + " × " + product.nameFr +
+      " à " + product.price.toLocaleString("fr-FR") + " F CFA, soit " +
+      total.toLocaleString("fr-FR") +
+      " F CFA. Cliquez sur « Confirmer l’ajout » pour les ajouter à votre panier."
+  };
 }
 
 async function handleChat(request, env) {
@@ -111,7 +157,7 @@ async function handleChat(request, env) {
     }
 
     const allowed = new Map(CATALOG.map(p => [p.id,p]));
-    const addItems = Array.isArray(parsed.addItems)
+    const modelItems = Array.isArray(parsed.addItems)
       ? parsed.addItems.slice(0,8).flatMap(item => {
           const product = allowed.get(String(item?.id || ""));
           const qty = Number(item?.qty);
@@ -120,9 +166,11 @@ async function handleChat(request, env) {
             : [];
         })
       : [];
-    const reply = typeof parsed.reply === "string"
-      ? parsed.reply.slice(0,1200)
-      : "Comment puis-je vous aider ?";
+    const explicitOrder = detectExplicitCartRequest(messages);
+    const addItems = explicitOrder ? explicitOrder.items : modelItems;
+    const reply = explicitOrder
+      ? explicitOrder.reply
+      : (typeof parsed.reply === "string" ? parsed.reply.slice(0,1200) : "Comment puis-je vous aider ?");
     return json({reply,addItems});
   } catch (error) {
     console.error("OlaBot Worker error:", error?.message || "Unknown error");
