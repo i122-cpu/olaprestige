@@ -109,8 +109,7 @@ function addToCart(btn) {
   updateCartUI();
   playAddSound();
   const name = lang === 'en' ? nameEn : nameFr;
-  toast('✦ ' + name + (lang === 'fr' ? ' ajouté' : ' added'));
-  animateCartBubble(btn);
+  showCartAdded(name);
 }
 
 
@@ -135,8 +134,7 @@ function addDrinkToCart(btn) {
   saveCart();
   updateCartUI();
   playAddSound();
-  toast('✦ ' + (lang === 'en' ? nameEn : nameFr) + (lang === 'fr' ? ' ajouté' : ' added'));
-  animateCartBubble(btn);
+  showCartAdded(lang === 'en' ? nameEn : nameFr);
 }
 
 /* ═══ AJOUT PANIER — POISSON BRAISÉ AVEC ACCOMPAGNEMENT ═══ */
@@ -170,8 +168,7 @@ function addFishToCart(btn) {
   updateCartUI();
   playAddSound();
   const name = lang === 'en' ? nameEn : nameFr;
-  toast('✦ ' + name + (lang === 'fr' ? ' ajouté' : ' added'));
-  animateCartBubble(btn);
+  showCartAdded(name);
 }
 
 /* ═══ SON DE CONFIRMATION — Web Audio API, pas besoin de fichier ═══ */
@@ -265,28 +262,23 @@ function rmItem(id) {
   toast(lang === 'fr' ? 'Article retiré' : 'Item removed');
 }
 
-function animateCartBubble(sourceButton) {
-  const bubble = document.getElementById('cartFloat');
-  if (!bubble) return;
-  bubble.classList.remove('bump');
-  void bubble.offsetWidth;
-  bubble.classList.add('bump');
-  if (sourceButton && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    const from = sourceButton.getBoundingClientRect();
-    const to = bubble.getBoundingClientRect();
-    const flyer = document.createElement('span');
-    flyer.className = 'cart-fly-item';
-    flyer.setAttribute('aria-hidden', 'true');
-    flyer.style.left = (from.left + from.width / 2 - 9) + 'px';
-    flyer.style.top = (from.top + from.height / 2 - 9) + 'px';
-    document.body.appendChild(flyer);
-    requestAnimationFrame(() => {
-      flyer.style.transform = 'translate(' + (to.left + to.width / 2 - from.left - from.width / 2) + 'px,' + (to.top + to.height / 2 - from.top - from.height / 2) + 'px) scale(.35)';
-      flyer.style.opacity = '0';
-    });
-    setTimeout(() => flyer.remove(), 560);
+let cartAddedNoticeTimer = null;
+function showCartAdded(productName) {
+  let notice = document.getElementById('cartAddedNotice');
+  if (!notice) {
+    notice = document.createElement('div');
+    notice.id = 'cartAddedNotice';
+    notice.className = 'cart-added-notice';
+    notice.setAttribute('role', 'status');
+    notice.setAttribute('aria-live', 'polite');
+    document.body.appendChild(notice);
   }
-  setTimeout(() => bubble.classList.remove('bump'), 520);
+  notice.textContent = '✓ ' + productName + (lang === 'fr' ? ' ajouté au panier' : ' added to cart');
+  notice.classList.remove('is-shown');
+  void notice.offsetWidth;
+  notice.classList.add('is-shown');
+  if (cartAddedNoticeTimer) clearTimeout(cartAddedNoticeTimer);
+  cartAddedNoticeTimer = setTimeout(() => notice.classList.remove('is-shown'), 2100);
 }
 
 function openCart() {
