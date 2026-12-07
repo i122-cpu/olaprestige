@@ -350,10 +350,26 @@ function sendOrder() {
 }
 
 /* ═══ MESSAGE WHATSAPP SELON LE MODE DE RÉCEPTION ═══ */
+function getMomoWithdrawalFee(amount) {
+  const tiers = [
+    [500, 50], [5000, 125], [10000, 225], [20000, 375],
+    [50000, 700], [100000, 1000], [200000, 2000],
+    [300000, 3000], [500000, 3500], [750000, 5000],
+    [1000000, 6000], [1500000, 8000], [2000000, 9900]
+  ];
+  const tier = tiers.find(([limit]) => amount <= limit);
+  return tier ? tier[1] : 0;
+}
+
+/* ═══ MESSAGE WHATSAPP SELON LE MODE DE RÉCEPTION ET DE PAIEMENT ═══ */
 function buildReceiptWhatsAppMessage(order) {
   const fr = order.fr;
   const isDelivery = order.fulfillment === 'delivery';
   const fee = isDelivery ? DELIVERY_FEE : 0;
+  const orderTotal = order.subtotal + fee;
+  const isMomo = order.paymentMethod === 'momo';
+  const withdrawalFee = isMomo ? getMomoWithdrawalFee(orderTotal) : 0;
+  const amountToSend = orderTotal + withdrawalFee;
   let msg = `✦ *${fr ? 'COMMANDE OLAPRESTIGE' : 'OLAPRESTIGE ORDER'}*\n\n`;
   msg += `👤 *${fr ? 'Client' : 'Customer'} :* ${order.name}\n`;
   msg += `📍 *${fr ? 'Zone' : 'Area'} :* ${order.zone}\n`;
@@ -367,7 +383,16 @@ function buildReceiptWhatsAppMessage(order) {
   msg += `\n💰 *${fr ? 'Sous-total' : 'Subtotal'} :* ${fmt(order.subtotal)}`;
   msg += `\n${isDelivery ? '🚚' : '🏪'} *${fr ? 'Mode de réception' : 'Fulfillment'} :* ${isDelivery ? (fr ? 'Livraison' : 'Delivery') : (fr ? 'Retrait sur place' : 'Pickup')}`;
   msg += `\n* ${fr ? 'Frais de livraison' : 'Delivery fee'} :* ${fmt(fee)}`;
-  msg += `\n💳 *${fr ? 'Total estimé' : 'Estimated total'} :* ${fmt(order.subtotal + fee)}`;
+  msg += `\n💳 *${fr ? 'Mode de paiement' : 'Payment method'} :* ${isMomo ? 'MTN MoMo' : (fr ? 'Espèces' : 'Cash')}`;
+  msg += `\n* ${fr ? 'Total de la commande' : 'Order total'} :* ${fmt(orderTotal)}`;
+  if (isMomo) {
+    msg += `\n* ${fr ? 'Frais de retrait MTN' : 'MTN withdrawal fee'} :* ${fmt(withdrawalFee)}`;
+    msg += `\n📲 *${fr ? 'Montant à envoyer' : 'Amount to send'} :* ${fmt(amountToSend)}`;
+    msg += `\n*MTN MoMo : 01 52 37 22 75*`;
+    msg += `\n_${fr ? 'Les frais de retrait sont ajoutés au montant de la commande. Les frais d’envoi via l’application MTN MoMo/MyMTN (50 FCFA) sont facturés séparément par MTN.' : 'Withdrawal fees are added to the order amount. MTN MoMo/MyMTN app transfer fees (50 FCFA) are charged separately by MTN.'_}`;
+  } else {
+    msg += `\n💳 *${fr ? 'Total à payer' : 'Amount due'} :* ${fmt(orderTotal)}`;
+  }
   if (isDelivery) msg += `\n⏱️ *${fr ? 'Délai de préparation et de livraison' : 'Preparation and delivery time'} :* ${fr ? 'À confirmer par l’équipe sur WhatsApp après vérification de la disponibilité et de la charge de travail.' : 'To be confirmed by our team on WhatsApp after checking product availability and workload.'}`;
   if (order.note) msg += `\n📝 *${fr ? 'Note' : 'Note'} :* ${order.note}`;
   msg += '\n\n_olaprestige.netlify.app_';
@@ -426,6 +451,15 @@ function showReceipt(order) {
 
       <div class="receipt-divider"></div>
 
+      <div class="receipt-fulfillment">
+        <strong>${order.fr ? 'Comment souhaitez-vous payer ?' : 'How would you like to pay?'}</strong>
+        <label><input type="radio" name="receiptPayment" value="cash"> 💵 ${order.fr ? 'Espèces à la livraison ou au retrait' : 'Cash on delivery or pickup'}</label>
+        <label><input type="radio" name="receiptPayment" value="momo"> 📱 MTN MoMo</label>
+        <small id="receiptPaymentHint">${order.fr ? 'Choisissez un mode de paiement.' : 'Choose a payment method.'}</small>
+      </div>
+
+      <div class="receipt-divider"></div>
+
       <div class="receipt-items">${itemsHtml}</div>
 
       <div class="receipt-divider"></div>
@@ -438,12 +472,20 @@ function showReceipt(order) {
         <span>${order.fr ? 'Frais de livraison' : 'Delivery fee'}</span>
         <span id="receiptDeliveryFee">${order.fr ? 'À choisir' : 'Choose an option'}</span>
       </div>
+      <div class="receipt-total-row" id="receiptWithdrawalRow" style="display:none">
+        <span>${order.fr ? 'Frais de retrait MTN' : 'MTN withdrawal fee'}</span>
+        <span id="receiptWithdrawalFee">—</span>
+      </div>
       <div class="receipt-total-row receipt-total-main">
-        <strong>${order.fr ? 'Total estimé' : 'Estimated total'}</strong>
+        <strong id="receiptGrandLabel">${order.fr ? 'Total estimé' : 'Estimated total'}</strong>
         <strong id="receiptGrandTotal">${order.fr ? 'À confirmer' : 'To be confirmed'}</strong>
       </div>
 
-      <p class="receipt-footer-note">${order.fr ? '💳 Paiement à la livraison ou Mobile Money' : '💳 Pay on delivery or Mobile Money'}</p>
+      <div class="receipt-footer-note" id="receiptMomoDetails" style="display:none;text-align:left">
+        <strong>MTN MoMo — 01 52 37 22 75</strong><br>
+        <span id="receiptMomoNotice">${order.fr ? 'Les frais de retrait sont ajoutés au montant à envoyer. Les frais d’envoi via l’application MTN MoMo/MyMTN (50 FCFA) sont facturés séparément par MTN.' : 'Withdrawal fees are added to the amount to send. MTN MoMo/MyMTN app transfer fees (50 FCFA) are charged separately by MTN.'}</span>
+      </div>
+      <p class="receipt-footer-note" id="receiptPaymentFooter">${order.fr ? 'Sélectionnez votre mode de paiement pour afficher le montant final.' : 'Select your payment method to see the final amount.'}</p>
 
       <button class="btn-wa receipt-wa-btn" id="receiptWaBtn" disabled style="opacity:.5;cursor:not-allowed">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413z"/></svg>
@@ -457,21 +499,52 @@ function showReceipt(order) {
   requestAnimationFrame(() => overlay.classList.add('open'));
 
   const receiptWaBtn = document.getElementById('receiptWaBtn');
+  const updateReceiptTotals = () => {
+    if (!order.fulfillment) return;
+    const orderTotal = order.subtotal + (order.fulfillment === 'delivery' ? DELIVERY_FEE : 0);
+    const isMomo = order.paymentMethod === 'momo';
+    const withdrawalFee = isMomo ? getMomoWithdrawalFee(orderTotal) : 0;
+    const finalTotal = orderTotal + withdrawalFee;
+    document.getElementById('receiptDeliveryFee').textContent = fmt(order.deliveryFee || 0);
+    document.getElementById('receiptWithdrawalRow').style.display = isMomo ? 'flex' : 'none';
+    document.getElementById('receiptWithdrawalFee').textContent = fmt(withdrawalFee);
+    document.getElementById('receiptGrandLabel').textContent = isMomo
+      ? (order.fr ? 'Montant à envoyer' : 'Amount to send')
+      : (order.fr ? 'Total à payer' : 'Amount due');
+    document.getElementById('receiptGrandTotal').textContent = fmt(finalTotal);
+    document.getElementById('receiptMomoDetails').style.display = isMomo ? 'block' : 'none';
+    document.getElementById('receiptPaymentFooter').textContent = isMomo
+      ? (order.fr ? 'Le montant inclut les frais de retrait MTN. Les frais d’envoi de 50 FCFA via l’application sont facturés séparément par MTN.' : 'The amount includes MTN withdrawal fees. The 50 FCFA app transfer fee is charged separately by MTN.')
+      : (order.fr ? 'Paiement en espèces : aucun frais de retrait MoMo.' : 'Cash payment: no MoMo withdrawal fee.');
+    order.withdrawalFee = withdrawalFee;
+    order.amountToSend = finalTotal;
+    order.waMsg = buildReceiptWhatsAppMessage(order);
+    const ready = Boolean(order.fulfillment && order.paymentMethod);
+    receiptWaBtn.disabled = !ready;
+    receiptWaBtn.style.opacity = ready ? '1' : '.5';
+    receiptWaBtn.style.cursor = ready ? 'pointer' : 'not-allowed';
+  };
+
   document.querySelectorAll('input[name="receiptFulfillment"]').forEach(input => {
     input.addEventListener('change', () => {
       const isDelivery = input.value === 'delivery';
       const fee = isDelivery ? DELIVERY_FEE : 0;
       order.fulfillment = isDelivery ? 'delivery' : 'pickup';
       order.deliveryFee = fee;
-      order.waMsg = buildReceiptWhatsAppMessage(order);
-      document.getElementById('receiptDeliveryFee').textContent = fmt(fee);
-      document.getElementById('receiptGrandTotal').textContent = fmt(order.subtotal + fee);
       document.getElementById('receiptFulfillmentHint').textContent = isDelivery
         ? (order.fr ? 'Livraison sélectionnée : 1 000 FCFA seront ajoutés.' : 'Delivery selected: 1,000 FCFA will be added.')
         : (order.fr ? 'Retrait sélectionné : aucun frais de livraison.' : 'Pickup selected: no delivery fee.');
-      receiptWaBtn.disabled = false;
-      receiptWaBtn.style.opacity = '1';
-      receiptWaBtn.style.cursor = 'pointer';
+      updateReceiptTotals();
+    });
+  });
+
+  document.querySelectorAll('input[name="receiptPayment"]').forEach(input => {
+    input.addEventListener('change', () => {
+      order.paymentMethod = input.value;
+      document.getElementById('receiptPaymentHint').textContent = input.value === 'momo'
+        ? (order.fr ? 'Frais de retrait MTN calculés selon le montant de la commande.' : 'MTN withdrawal fee calculated from the order amount.')
+        : (order.fr ? 'Aucun frais MoMo ne sera ajouté.' : 'No MoMo fee will be added.');
+      updateReceiptTotals();
     });
   });
 
