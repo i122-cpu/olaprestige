@@ -1,5 +1,5 @@
 # OlaPrestige — robots.txt
-# Restaurant livraison bio Cotonou, Bénin
+# Site officiel OlaPrestige — Cotonou, Bénin
 
 User-agent: *
 Allow: /
