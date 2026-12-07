@@ -36,14 +36,14 @@ function json(body, status = 200) {
 
 function normalizeOrderText(value) {
   return String(value || "").toLocaleLowerCase("fr").normalize("NFD")
-    .replace(/[\\u0300-\\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+    .replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
 }
 
 function detectExplicitCartRequest(messages) {
   const lastUser = [...messages].reverse().find(m => m.role === "user");
   if (!lastUser) return null;
   const text = normalizeOrderText(lastUser.content);
-  const intent = /\\b(je voudrais|je veux|je prends|je vais prendre|je commande|commander|ajoute|ajouter|mets|mettre|donne moi|i want|i would like|id like|i ll take|add|order)\\b/.test(text);
+  const intent = /\b(je voudrais|je veux|je prends|je vais prendre|je commande|commander|ajoute|ajouter|mets|mettre|donne moi|i want|i would like|id like|i ll take|add|order)\b/.test(text);
   if (!intent) return null;
 
   const aliases = {
@@ -63,8 +63,8 @@ function detectExplicitCartRequest(messages) {
   if (matches.length !== 1) return null;
 
   const quantityWords = {un:1,une:1,deux:2,trois:3,quatre:4,cinq:5,six:6,sept:7,huit:8,neuf:9,dix:10};
-  const numberMatch = text.match(/\\b(10|[1-9])\\b/);
-  const wordMatch = text.match(/\\b(un|une|deux|trois|quatre|cinq|six|sept|huit|neuf|dix)\\b/);
+  const numberMatch = text.match(/\b(10|[1-9])\b/);
+  const wordMatch = text.match(/\b(un|une|deux|trois|quatre|cinq|six|sept|huit|neuf|dix)\b/);
   const qty = numberMatch ? Number(numberMatch[1]) : (wordMatch ? quantityWords[wordMatch[1]] : 1);
   if (!Number.isInteger(qty) || qty < 1 || qty > 10) return null;
 
