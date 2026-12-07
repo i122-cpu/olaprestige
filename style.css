@@ -3319,4 +3319,6 @@ body {
 @keyframes cart-float-bump{0%{transform:translateY(0) scale(1)}35%{transform:translateY(-7px) scale(1.07)}65%{transform:translateY(1px) scale(.98)}100%{transform:translateY(0) scale(1)}}
 .cart-fly-item{position:fixed;z-index:10010;width:18px;height:18px;border-radius:50%;pointer-events:none;background:radial-gradient(circle at 35% 30%,#fff0bf,var(--or) 68%,#9b7628);border:2px solid #fff1c9;box-shadow:0 2px 12px rgba(201,168,76,.55);transition:transform .48s cubic-bezier(.22,1,.36,1),opacity .48s ease}
 @media(max-width:480px){.cart-float{right:14px;bottom:max(14px,env(safe-area-inset-bottom));min-width:158px;padding:8px 10px 8px 8px;gap:9px}.cart-float-icon{width:35px;height:35px;flex-basis:35px}}
+/* Sur mobile, centrer le panier entre OlaBot et WhatsApp pour éviter tout chevauchement. */
+@media(max-width:640px){.cart-float{left:50%;right:auto;bottom:max(14px,env(safe-area-inset-bottom));transform:translate(-50%,16px) scale(.94)}.cart-float.is-visible{transform:translate(-50%,0) scale(1)}}
 @media(prefers-reduced-motion:reduce){.cart-float,.cart-float.bump,.cart-fly-item{animation:none!important;transition:none!important}}
