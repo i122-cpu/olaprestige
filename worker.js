@@ -73,8 +73,14 @@ async function handleChat(request, env) {
       choicesIsArray: Array.isArray(data?.choices),
       messageKeys: data?.choices?.[0]?.message && typeof data.choices[0].message === "object" ? Object.keys(data.choices[0].message) : [],
       choiceContentType: typeof choiceContent,
+      choiceContentIsNull: choiceContent === null,
       choiceContentIsArray: Array.isArray(choiceContent),
       choiceContentKeys: choiceContent && typeof choiceContent === "object" && !Array.isArray(choiceContent) ? Object.keys(choiceContent) : [],
+      finishReason: data?.choices?.[0]?.finish_reason ?? null,
+      reasoningContentType: typeof data?.choices?.[0]?.message?.reasoning_content,
+      reasoningContentLength: typeof data?.choices?.[0]?.message?.reasoning_content === "string" ? data.choices[0].message.reasoning_content.length : null,
+      refusalType: typeof data?.choices?.[0]?.message?.refusal,
+      choiceTextType: typeof data?.choices?.[0]?.text,
       firstBlockType: typeof firstContentBlock,
       firstBlockKeys: firstContentBlock && typeof firstContentBlock === "object" ? Object.keys(firstContentBlock) : []
     }));
@@ -94,6 +100,8 @@ async function handleChat(request, env) {
     let parsed;
     const generatedText = extractText(data?.response)
       || extractText(choiceContent)
+      || extractText(data?.choices?.[0]?.message?.reasoning_content)
+      || extractText(data?.choices?.[0]?.text)
       || extractText(data?.result?.response);
     try {
       parsed = JSON.parse(generatedText || "{}");
