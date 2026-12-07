@@ -57,7 +57,8 @@ async function handleChat(request, env) {
       data = await env.AI.run("@cf/zai-org/glm-4.7-flash", {
         messages:[{role:"system",content:SYSTEM_PROMPT}, ...messages],
         response_format:{type:"json_object"},
-        max_completion_tokens:650,
+        chat_template_kwargs:{enable_thinking:false},
+        max_completion_tokens:900,
         temperature:0.25
       });
     } catch (error) {
