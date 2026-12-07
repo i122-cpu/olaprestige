@@ -47,32 +47,24 @@ async function handleChat(request, env) {
     if (!messages.length || messages[messages.length - 1].role !== "user") {
       return json({error:"A user message is required"}, 400);
     }
-    if (!env.MISTRAL_API_KEY) {
-      console.error("MISTRAL_API_KEY is not configured");
+    if (!env.AI) {
+      console.error("Workers AI binding is not configured");
       return json({error:"Assistant temporarily unavailable"}, 503);
     }
 
-    const upstream = await fetch("https://api.mistral.ai/v1/chat/completions", {
-      method:"POST",
-      headers: {
-        "Content-Type":"application/json",
-        "Authorization":"Bearer " + env.MISTRAL_API_KEY
-      },
-      body:JSON.stringify({
-        model:"mistral-large-latest",
+    let data;
+    try {
+      data = await env.AI.run("@cf/zai-org/glm-4.7-flash", {
         messages:[{role:"system",content:SYSTEM_PROMPT}, ...messages],
         response_format:{type:"json_object"},
-        max_tokens:650,
+        max_completion_tokens:650,
         temperature:0.25
-      })
-    });
-
-    if (!upstream.ok) {
-      console.error("Mistral API status:", upstream.status);
+      });
+    } catch (error) {
+      console.error("Workers AI inference error:", error?.message || "Unknown error");
       return json({error:"Assistant temporarily unavailable"}, 502);
     }
 
-    const data = await upstream.json();
     let parsed;
     try {
       parsed = JSON.parse(data.choices?.[0]?.message?.content || "{}");
