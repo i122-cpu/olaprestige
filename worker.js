@@ -49,7 +49,7 @@ function detectExplicitCartRequest(messages) {
   const aliases = {
     pizza1:["mini pizzas","mini pizza"],
     chaw1:["chawarma simple","chawarmas simples","shawarma simple","shawarmas simple"],
-    chaw2:["chawarma special","chawarmas specials","shawarma special","shawarmas special"],
+    chaw2:["chawarma special","chawarmas special","chawarmas speciaux","chawarma speciaux","shawarma special","shawarmas special","shawarmas speciaux"],
     sal1:["salade garnie","salades garnies"],
     sal2:["salade prestige","salades prestige"],
     pain1:["pain farci","pains farcis"],
