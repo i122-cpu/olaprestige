@@ -66,8 +66,13 @@ async function handleChat(request, env) {
     }
 
     let parsed;
+    const generatedText = typeof data?.response === "string"
+      ? data.response
+      : typeof data?.choices?.[0]?.message?.content === "string"
+        ? data.choices[0].message.content
+        : "";
     try {
-      parsed = JSON.parse(data.choices?.[0]?.message?.content || "{}");
+      parsed = JSON.parse(generatedText || "{}");
     } catch {
       parsed = {reply:"Je n’ai pas bien compris. Pouvez-vous reformuler ?",addItems:[]};
     }
