@@ -389,7 +389,7 @@ function buildReceiptWhatsAppMessage(order) {
     msg += `\n* ${fr ? 'Frais de retrait MTN' : 'MTN withdrawal fee'} :* ${fmt(withdrawalFee)}`;
     msg += `\n📲 *${fr ? 'Montant à envoyer' : 'Amount to send'} :* ${fmt(amountToSend)}`;
     msg += `\n*MTN MoMo : 01 52 37 22 75*`;
-    msg += `\n_${fr ? 'Les frais de retrait sont ajoutés au montant de la commande. Les frais d’envoi via l’application MTN MoMo/MyMTN (50 FCFA) sont facturés séparément par MTN.' : 'Withdrawal fees are added to the order amount. MTN MoMo/MyMTN app transfer fees (50 FCFA) are charged separately by MTN.'_}`;
+    msg += `\n_${fr ? 'Les frais de retrait sont ajoutés au montant de la commande. Les frais d’envoi via l’application MTN MoMo/MyMTN (50 FCFA) sont facturés séparément par MTN.' : 'Withdrawal fees are added to the order amount. MTN MoMo/MyMTN app transfer fees (50 FCFA) are charged separately by MTN.'}_`;
   } else {
     msg += `\n💳 *${fr ? 'Total à payer' : 'Amount due'} :* ${fmt(orderTotal)}`;
   }
