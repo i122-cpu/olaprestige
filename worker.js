@@ -65,25 +65,36 @@ async function handleChat(request, env) {
       return json({error:"Assistant temporarily unavailable"}, 502);
     }
 
-    // Diagnostic sans enregistrer le contenu des conversations.
+    // Workers AI peut renvoyer le contenu sous forme de blocs de texte.
     const choiceContent = data?.choices?.[0]?.message?.content;
+    const firstContentBlock = Array.isArray(choiceContent) ? choiceContent[0] : null;
     console.log("Workers AI response shape:", JSON.stringify({
-      topLevelType: typeof data,
       topLevelKeys: data && typeof data === "object" ? Object.keys(data) : [],
-      responseType: typeof data?.response,
-      responseKeys: data?.response && typeof data.response === "object" ? Object.keys(data.response) : [],
-      choicesType: typeof data?.choices,
-      choiceContentType: typeof choiceContent
+      choicesIsArray: Array.isArray(data?.choices),
+      messageKeys: data?.choices?.[0]?.message && typeof data.choices[0].message === "object" ? Object.keys(data.choices[0].message) : [],
+      choiceContentType: typeof choiceContent,
+      choiceContentIsArray: Array.isArray(choiceContent),
+      choiceContentKeys: choiceContent && typeof choiceContent === "object" && !Array.isArray(choiceContent) ? Object.keys(choiceContent) : [],
+      firstBlockType: typeof firstContentBlock,
+      firstBlockKeys: firstContentBlock && typeof firstContentBlock === "object" ? Object.keys(firstContentBlock) : []
     }));
 
+    function extractText(value, depth = 0) {
+      if (depth > 5 || value == null) return "";
+      if (typeof value === "string") return value;
+      if (Array.isArray(value)) return value.map(part => extractText(part, depth + 1)).filter(Boolean).join("\\n");
+      if (typeof value === "object") {
+        if (typeof value.text === "string") return value.text;
+        if (typeof value.output_text === "string") return value.output_text;
+        if (typeof value.content === "string" || Array.isArray(value.content)) return extractText(value.content, depth + 1);
+      }
+      return "";
+    }
+
     let parsed;
-    const generatedText = typeof data?.response === "string"
-      ? data.response
-      : typeof choiceContent === "string"
-        ? choiceContent
-        : typeof data?.result?.response === "string"
-          ? data.result.response
-          : "";
+    const generatedText = extractText(data?.response)
+      || extractText(choiceContent)
+      || extractText(data?.result?.response);
     try {
       parsed = JSON.parse(generatedText || "{}");
     } catch {
