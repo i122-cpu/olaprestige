@@ -153,7 +153,7 @@ $('loginForm').addEventListener('submit',async e=>{
 $('registerForm').addEventListener('submit',async e=>{
  e.preventDefault();const button=$('registerSubmit');button.disabled=true;message('registerMessage','Création du compte en cours…');
  try{const data=await request('register',{name:$('registerName').value.trim(),email:$('registerEmail').value.trim(),phone:$('registerPhone').value.trim(),password:$('registerPassword').value,consent:$('accountConsent').checked});showProfile(data.customer)}
- catch(err){message('registerMessage',errorText(err.message,err.diagnostic),true)}
+ catch(err){message('registerMessage',errorText(err.message,err.diagnostic,err.diagnosticError),true)}
  finally{button.disabled=false}
 });
 $('logoutButton').addEventListener('click',async()=>{
