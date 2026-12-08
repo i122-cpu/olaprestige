@@ -29,17 +29,141 @@ document.addEventListener('DOMContentLoaded', () => {
   updateCartUI();
 });
 
-/* ═══ AVIS CLIENTS — MESSAGE WHATSAPP ═══ */
-function openReviewWhatsApp(event) {
-  if (event) event.preventDefault();
-  const isEn = lang === 'en';
-  const message = isEn
-    ? 'Hello OlaPrestige,\\n\\nI would like to share feedback about my experience.\\n\\nOrder reference (if available):\\nRating (out of 5):\\nProduct(s) ordered:\\nWhat I enjoyed:\\nWhat we could improve:\\n\\nThank you for taking my feedback into account.'
-    : 'Bonjour OlaPrestige,\\n\\nJe souhaite partager mon retour sur mon expérience.\\n\\nRéférence de commande (si disponible) :\\nNote sur 5 :\\nProduit(s) commandé(s) :\\nCe que j’ai apprécié :\\nCe que nous pourrions améliorer :\\n\\nMerci de prendre en compte mon avis.';
-  const url = 'https://wa.me/2290152372275?text=' + encodeURIComponent(message);
-  window.open(url, '_blank', 'noopener,noreferrer');
-  return false;
+/* ═══ AVIS CLIENTS — FORMULAIRE ET AFFICHAGE ═══ */
+let selectedReviewRating = 0;
+
+function escapeReviewHtml(value) {
+  return String(value ?? '').replace(/[&<>"']/g, char => ({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  }[char]));
 }
+
+function setReviewRating(value) {
+  selectedReviewRating = Number(value);
+  const hidden = document.getElementById('reviewRating');
+  if (hidden) hidden.value = String(selectedReviewRating);
+  document.querySelectorAll('.review-star').forEach(button => {
+    const active = Number(button.dataset.rating) <= selectedReviewRating;
+    button.classList.toggle('is-selected', active);
+    button.textContent = active ? '★' : '☆';
+    button.setAttribute('aria-pressed', Number(button.dataset.rating) === selectedReviewRating ? 'true' : 'false');
+  });
+}
+
+function showReviewStatus(message, isError = false) {
+  const status = document.getElementById('reviewFormStatus');
+  if (!status) return;
+  status.textContent = message;
+  status.classList.toggle('is-error', isError);
+}
+
+function renderPublicReviews(reviews, summary) {
+  const list = document.getElementById('reviewsList');
+  if (!list) return;
+  const isEn = lang === 'en';
+  const average = Number(summary?.average || 0);
+  const count = Number(summary?.count || 0);
+  const averageEl = document.getElementById('reviewsAverage');
+  const starsEl = document.getElementById('reviewsAverageStars');
+  const countEl = document.getElementById('reviewsCount');
+  if (averageEl) averageEl.textContent = count ? average.toFixed(1) + ' / 5' : '—';
+  if (starsEl) {
+    const rounded = Math.round(average);
+    starsEl.textContent = '★'.repeat(count ? rounded : 0) + '☆'.repeat(5 - (count ? rounded : 0));
+  }
+  if (countEl) countEl.textContent = count
+    ? (isEn ? count + (count > 1 ? ' published reviews' : ' published review') : count + (count > 1 ? ' avis publiés' : ' avis publié'))
+    : (isEn ? 'No reviews published yet' : 'Aucun avis publié pour le moment');
+
+  if (!Array.isArray(reviews) || !reviews.length) {
+    list.innerHTML = '<p class="reviews-empty">' + (isEn
+      ? 'Be the first to share your experience with OlaPrestige.'
+      : 'Soyez le premier à partager votre expérience avec OlaPrestige.') + '</p>';
+    return;
+  }
+  list.innerHTML = reviews.map(review => {
+    const rating = Math.max(0, Math.min(5, Number(review.rating) || 0));
+    const name = escapeReviewHtml(review.customer_name || (isEn ? 'Customer' : 'Client'));
+    const product = escapeReviewHtml(review.product || '');
+    const comment = escapeReviewHtml(review.comment || '');
+    const date = new Date(review.created_at);
+    const dateText = Number.isNaN(date.getTime()) ? '' : new Intl.DateTimeFormat(isEn ? 'en-US' : 'fr-FR', {day:'numeric',month:'short',year:'numeric'}).format(date);
+    const stars = '★'.repeat(rating) + '☆'.repeat(5-rating);
+    return '<article class="avis-card vis">' +
+      '<div class="avis-stars" aria-label="' + rating + ' / 5">' + stars + '</div>' +
+      '<span class="review-product-tag">' + product + '</span>' +
+      '<p class="avis-txt">' + comment + '</p>' +
+      '<div class="avis-auth"><div class="avis-av">' + escapeReviewHtml(name.trim().charAt(0).toUpperCase()) + '</div>' +
+      '<div><strong>' + name + '</strong><small>' + (isEn ? 'Verified by OlaPrestige' : 'Avis vérifié par OlaPrestige') + (dateText ? ' · ' + escapeReviewHtml(dateText) : '') + '</small></div></div>' +
+      '</article>';
+  }).join('');
+}
+
+async function loadPublicReviews() {
+  const list = document.getElementById('reviewsList');
+  if (!list) return;
+  try {
+    const response = await fetch('/api/reviews', {headers:{'Accept':'application/json'}});
+    if (!response.ok) throw new Error('reviews_unavailable');
+    const data = await response.json();
+    renderPublicReviews(data.reviews || [], data.summary || {});
+  } catch (error) {
+    list.innerHTML = '<p class="reviews-empty">' + (lang === 'en'
+      ? 'Reviews are temporarily unavailable. Please try again later.'
+      : 'Les avis sont momentanément indisponibles. Réessayez plus tard.') + '</p>';
+  }
+}
+
+function initCustomerReviews() {
+  const form = document.getElementById('reviewForm');
+  if (!form) return;
+  document.querySelectorAll('.review-star').forEach(button => {
+    button.addEventListener('click', () => setReviewRating(button.dataset.rating));
+  });
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    const isEn = lang === 'en';
+    if (!selectedReviewRating) {
+      showReviewStatus(isEn ? 'Please select a star rating.' : 'Veuillez sélectionner une note en étoiles.', true);
+      return;
+    }
+    const submit = document.getElementById('reviewSubmit');
+    const payload = {
+      name:document.getElementById('reviewName').value.trim(),
+      product:document.getElementById('reviewProduct').value.trim(),
+      rating:selectedReviewRating,
+      comment:document.getElementById('reviewComment').value.trim(),
+      orderReference:document.getElementById('reviewOrder').value.trim(),
+      website:document.getElementById('reviewWebsite').value.trim()
+    };
+    if (submit) submit.disabled = true;
+    showReviewStatus(isEn ? 'Sending your review…' : 'Envoi de votre avis…');
+    try {
+      const response = await fetch('/api/reviews', {
+        method:'POST',
+        headers:{'Content-Type':'application/json','Accept':'application/json'},
+        body:JSON.stringify(payload)
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || 'submit_failed');
+      form.reset();
+      setReviewRating(0);
+      showReviewStatus(isEn
+        ? 'Thank you. Your review has been received and will appear after our team checks it.'
+        : 'Merci. Votre avis a bien été reçu et sera publié après vérification par notre équipe.');
+    } catch (error) {
+      const message = error.message === 'rate_limited'
+        ? (isEn ? 'You have already submitted a review recently. Please try again later.' : 'Vous avez déjà envoyé un avis récemment. Réessayez plus tard.')
+        : (isEn ? 'Your review could not be sent. Please try again.' : 'Votre avis n’a pas pu être envoyé. Veuillez réessayer.');
+      showReviewStatus(message, true);
+    } finally {
+      if (submit) submit.disabled = false;
+    }
+  });
+  loadPublicReviews();
+}
+
+document.addEventListener('DOMContentLoaded', initCustomerReviews);
 
 /* ═══ STATUS ═══ */
 function getStoreHoursState() {
