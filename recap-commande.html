@@ -233,29 +233,9 @@ function confirmRecapOrder() {
   const sub = cartSubtotal();
   const deliveryFee = fulfillment === 'delivery' ? DELIVERY_FEE : 0;
 
-  let msg = `✦ *${fr ? 'COMMANDE COMPLÈTE' : 'FULL ORDER'} — OlaPrestige*\\n\\n`;
-  msg += `👤 *${fr ? 'Client' : 'Customer'} :* ${name}\\n`;
-  msg += `📞 *${fr ? 'Téléphone' : 'Phone'} :* ${phone}\\n`;
-  if (fulfillment === 'delivery') {
-    msg += `📍 *${fr ? 'Quartier' : 'Area'} :* ${zone}\n`;
-    msg += `🏠 *${fr ? 'Adresse' : 'Address'} :* ${address}\n`;
-  }
-  msg += `🍽️ *${fr ? 'Commande' : 'Order'} :*\n`;
-  cart.forEach(item => {
-    const nm = fr ? item.nameFr : item.nameEn;
-    msg += `• ${nm} × ${item.qty} — ${fmt(item.price * item.qty)}\\n`;
-  });
-  msg += `\\n💰 *${fr ? 'Sous-total' : 'Subtotal'} :* ${fmt(sub)}`;
-  msg += `\\n${fulfillment === 'delivery' ? '🚚' : '🏪'} *${fr ? 'Mode de réception' : 'Fulfillment'} :* ${fulfillment === 'delivery' ? (fr ? 'Livraison' : 'Delivery') : (fr ? 'Retrait sur place' : 'Pickup')}`;
-  msg += `\\n* ${fr ? 'Frais de livraison' : 'Delivery fee'} :* ${fmt(deliveryFee)}`;
-  msg += `\\n* ${fr ? 'Total de la commande' : 'Order total'} :* ${fmt(sub + deliveryFee)}`;
-  if (fulfillment === 'delivery') msg += `\\n⏱️ *${fr ? 'Délai de préparation et de livraison' : 'Preparation and delivery time'} :* ${fr ? 'À confirmer par l’équipe sur WhatsApp après vérification de la disponibilité et de la charge de travail.' : 'To be confirmed by our team on WhatsApp after checking product availability and workload.'}`;
-  if (note) msg += `\\n📝 *Note :* ${note}`;
-  msg += '\\n\\n_olaprestige.rodrichchoco-24f.workers.dev/recap-commande_';
-
-  showReceipt({ name, zone: fulfillment === 'delivery' ? `${zone} — ${address}` : (fr ? 'Retrait sur place' : 'Pickup'), phone, address: fulfillment === 'delivery' ? address : '', note, items: [...cart], subtotal: sub, fr, fulfillment, deliveryFee, waMsg: msg });
-
-}
+  // Le message WhatsApp est centralisé dans buildReceiptWhatsAppMessage() de main.js.
+  // Cela garantit le même format depuis l’accueil et depuis cette page.
+  showReceipt({ name, zone: fulfillment === 'delivery' ? zone : '', phone, address: fulfillment === 'delivery' ? address : '', note, items: [...cart], subtotal: sub, fr, fulfillment, deliveryFee });}
 
 document.addEventListener('DOMContentLoaded', () => {
   document.querySelectorAll('input[name="recapFulfillment"]').forEach(input => {
