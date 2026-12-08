@@ -958,3 +958,59 @@ window.olabotAddItems=function(items){
  });
  saveCart();updateCartUI();playAddSound();openCart();toast(lang==='en'?'Items added to your cart':'Articles ajoutés au panier');return true;
 };
+
+
+/* ═══════════ CARROUSEL À LA UNE ═══════════ */
+(function initFeaturedCarousel() {
+  const slider = document.getElementById('featuredSlider');
+  if (!slider) return;
+  const slides = Array.from(slider.querySelectorAll('.featured-slide'));
+  const dots = Array.from(document.querySelectorAll('#featuredDots .featured-dot'));
+  const prev = document.getElementById('featuredPrev');
+  const next = document.getElementById('featuredNext');
+  if (slides.length < 2) return;
+  let index = 0;
+  let timer = null;
+  let touchStartX = 0;
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function showSlide(nextIndex) {
+    index = (nextIndex + slides.length) % slides.length;
+    slides.forEach((slide, i) => {
+      const active = i === index;
+      slide.classList.toggle('is-active', active);
+      slide.setAttribute('aria-hidden', String(!active));
+    });
+    dots.forEach((dot, i) => {
+      const active = i === index;
+      dot.classList.toggle('is-active', active);
+      if (active) dot.setAttribute('aria-current', 'true');
+      else dot.removeAttribute('aria-current');
+    });
+  }
+  function stop() { if (timer) window.clearInterval(timer); timer = null; }
+  function start() {
+    stop();
+    if (!reducedMotion && !document.hidden) timer = window.setInterval(() => showSlide(index + 1), 6000);
+  }
+  prev?.addEventListener('click', () => { showSlide(index - 1); start(); });
+  next?.addEventListener('click', () => { showSlide(index + 1); start(); });
+  dots.forEach((dot, i) => dot.addEventListener('click', () => { showSlide(i); start(); }));
+  slider.addEventListener('mouseenter', stop);
+  slider.addEventListener('mouseleave', start);
+  slider.addEventListener('focusin', stop);
+  slider.addEventListener('focusout', start);
+  slider.addEventListener('touchstart', e => { touchStartX = e.changedTouches[0].clientX; stop(); }, {passive:true});
+  slider.addEventListener('touchend', e => {
+    const delta = e.changedTouches[0].clientX - touchStartX;
+    if (Math.abs(delta) > 45) showSlide(index + (delta < 0 ? 1 : -1));
+    start();
+  }, {passive:true});
+  slider.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight') { showSlide(index + 1); start(); }
+    if (e.key === 'ArrowLeft') { showSlide(index - 1); start(); }
+  });
+  document.addEventListener('visibilitychange', () => document.hidden ? stop() : start());
+  showSlide(0);
+  start();
+})();
