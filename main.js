@@ -360,7 +360,8 @@ function buildReceiptWhatsAppMessage(order) {
   const isMomo = order.paymentMethod === 'momo';
   const withdrawalFee = isMomo ? getMomoWithdrawalFee(orderTotal) : 0;
   const amountToSend = orderTotal + withdrawalFee;
-  let msg = `✦ *${fr ? 'COMMANDE OLAPRESTIGE' : 'OLAPRESTIGE ORDER'}*\n\n`;
+  let msg = `Bonjour OlaPrestige,\n\n✦ *${fr ? 'COMMANDE OLAPRESTIGE' : 'OLAPRESTIGE ORDER'}*\n`;
+  if (order.reference) msg += `🔖 *${fr ? 'Référence' : 'Reference'} :* ${order.reference}\n`;
   msg += `👤 *${fr ? 'Client' : 'Customer'} :* ${order.name}\n`;
   if (isDelivery) msg += `📍 *${fr ? 'Zone' : 'Area'} :* ${order.zone}\n`;
   msg += `📞 *${fr ? 'Téléphone' : 'Phone'} :* ${order.phone}\n`;
@@ -373,7 +374,7 @@ function buildReceiptWhatsAppMessage(order) {
   msg += `\n💰 *${fr ? 'Sous-total' : 'Subtotal'} :* ${fmt(order.subtotal)}`;
   msg += `\n${isDelivery ? '🚚' : '🏪'} *${fr ? 'Mode de réception' : 'Fulfillment'} :* ${isDelivery ? (fr ? 'Livraison' : 'Delivery') : (fr ? 'Retrait sur place' : 'Pickup')}`;
   msg += `\n* ${fr ? 'Frais de livraison' : 'Delivery fee'} :* ${fmt(fee)}`;
-  msg += `\n💳 *${fr ? 'Mode de paiement' : 'Payment method'} :* ${isMomo ? 'MTN MoMo' : (fr ? 'Espèces' : 'Cash')}`;
+  msg += `\n💳 *${fr ? 'Mode de paiement' : 'Payment method'} :* ${isMomo ? 'MTN MoMo' : (fr ? 'Espèces (à la livraison ou au retrait)' : 'Cash (on delivery or pickup)')}`;
   msg += `\n* ${fr ? 'Total de la commande' : 'Order total'} :* ${fmt(orderTotal)}`;
   if (isMomo) {
     msg += `\n* ${fr ? 'Frais de retrait MTN' : 'MTN withdrawal fee'} :* ${fmt(withdrawalFee)}`;
@@ -384,6 +385,7 @@ function buildReceiptWhatsAppMessage(order) {
   }
   if (isDelivery) msg += `\n⏱️ *${fr ? 'Délai de préparation et de livraison' : 'Preparation and delivery time'} :* ${fr ? 'À confirmer par l’équipe sur WhatsApp après vérification de la disponibilité et de la charge de travail.' : 'To be confirmed by our team on WhatsApp after checking product availability and workload.'}`;
   if (order.note) msg += `\n📝 *${fr ? 'Note' : 'Note'} :* ${order.note}`;
+  msg += `\n\n${fr ? 'Merci de confirmer la disponibilité des articles et la prise en charge de cette commande.' : 'Please confirm item availability and acceptance of this order.'}`;
   msg += '\n\n_olaprestige.rodrichchoco-24f.workers.dev_';
   return msg;
 }
@@ -395,6 +397,7 @@ function showReceipt(order) {
   overlay.id = 'receiptOverlay';
 
   const orderNum = 'OP' + Date.now().toString().slice(-6);
+  order.reference = orderNum;
   const dateStr = new Date().toLocaleDateString(order.fr ? 'fr-FR' : 'en-US', { day:'2-digit', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit' });
 
   const itemsHtml = order.items.map(i => {
