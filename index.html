@@ -539,7 +539,13 @@
     <div class="modal-bd">
       <div class="m-sum" id="mSum"></div>
       <div class="fg"><label data-fr="Nom complet *" data-en="Full name *">Nom complet *</label><input type="text" id="cName" placeholder="Ex: Kofi Mensah"></div>
-      <div class="fg"><label data-fr="Quartier / Zone *" data-en="Neighborhood *">Quartier / Zone *</label><input type="text" id="cZone" placeholder="Ex: Akpakpa, Cadjehoun..."></div>
+      <div class="fg"><label data-fr="Mode de réception *" data-en="Fulfillment *">Mode de réception *</label>
+<div class="checkout-fulfillment">
+<label><input type="radio" name="checkoutFulfillment" value="delivery" checked> 🚚 Livraison (+1 000 FCFA)</label>
+<label><input type="radio" name="checkoutFulfillment" value="pickup"> 🏪 Retrait sur place (gratuit)</label>
+</div></div>
+<div class="fg" id="checkoutZoneGroup"><label data-fr="Quartier *" data-en="Neighborhood *">Quartier *</label><input type="text" id="cZone" placeholder="Ex: Akpakpa, Cadjehoun..."></div>
+<div class="fg" id="checkoutAddressGroup"><label data-fr="Adresse précise *" data-en="Full delivery address *">Adresse précise *</label><input type="text" id="cAddress" placeholder="Rue, repère, maison..."></div>
       <div class="fg"><label data-fr="Téléphone *" data-en="Phone *">Téléphone *</label><input type="tel" id="cPhone" placeholder="+229 01 XX XX XX XX"></div>
       <div class="fg"><label data-fr="Note (optionnel)" data-en="Note (optional)">Note (optionnel)</label><textarea id="cNote" placeholder="Instructions spéciales..."></textarea></div>
       <div class="m-info" data-fr="💳 Paiement à la livraison ou Mobile Money" data-en="💳 Pay on delivery or Mobile Money">💳 Paiement à la livraison ou Mobile Money</div>
