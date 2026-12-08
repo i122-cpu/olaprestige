@@ -4215,3 +4215,147 @@ button:disabled, button[disabled], .is-disabled {
     animation: none !important;
   }
 }
+
+
+/* OLAPRESTIGE — DESIGN SYSTEM 05 : PANIER & VALIDATION */
+/* Micro-interactions du panier et du reçu. Les calculs, événements et règles métier restent inchangés. */
+
+.cart-pn {
+  box-shadow: -18px 0 55px rgba(0,0,0,.2);
+  will-change: transform;
+}
+.cart-hd {
+  border-bottom: 1px solid rgba(201,168,76,.22);
+}
+.cart-x {
+  border: 1px solid rgba(201,168,76,.2);
+  transition: color .2s ease, background .2s ease, border-color .2s ease, transform .2s ease;
+}
+.cart-bd {
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(201,168,76,.42) transparent;
+}
+.c-item {
+  border-bottom-color: rgba(201,168,76,.14);
+  transition: background .2s ease, transform .2s ease;
+}
+.c-item-img {
+  border: 1px solid rgba(201,168,76,.2);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.qty-b {
+  min-width: 30px;
+  min-height: 30px;
+  border: 1px solid rgba(201,168,76,.3);
+  border-radius: 7px;
+  background: #fbf8f1;
+  color: #6e5628;
+  transition: background .18s ease, border-color .18s ease, transform .18s ease;
+}
+.qty-b:focus-visible,
+.cart-x:focus-visible,
+.btn-checkout:focus-visible,
+.receipt-wa-btn:focus-visible,
+.receipt-close-btn:focus-visible {
+  outline: 2px solid rgba(201,168,76,.62);
+  outline-offset: 3px;
+}
+.qty-n { font-variant-numeric: tabular-nums; }
+.cart-ft {
+  padding-bottom: max(18px, env(safe-area-inset-bottom));
+  border-top-color: rgba(201,168,76,.24);
+  background: linear-gradient(180deg,#fffefa 0%,#f8f4eb 100%);
+}
+.c-total {
+  border-top-color: rgba(201,168,76,.3);
+  font-variant-numeric: tabular-nums;
+}
+.btn-checkout {
+  min-height: 48px;
+  border: 1px solid rgba(201,168,76,.45);
+  border-radius: 8px;
+  box-shadow: 0 5px 16px rgba(10,10,10,.1);
+  transition: transform .2s ease, box-shadow .2s ease, background .2s ease, border-color .2s ease;
+}
+.receipt-overlay {
+  padding: max(14px, env(safe-area-inset-top)) 14px max(14px, env(safe-area-inset-bottom));
+  backdrop-filter: blur(5px);
+}
+.receipt-card {
+  border: 1px solid rgba(201,168,76,.32);
+  box-shadow: 0 25px 80px rgba(0,0,0,.38);
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(201,168,76,.42) transparent;
+}
+.receipt-fulfillment {
+  border-color: rgba(201,168,76,.38);
+}
+.receipt-fulfillment label {
+  min-height: 42px;
+  padding: 8px 10px;
+  border: 1px solid rgba(201,168,76,.16);
+  border-radius: 7px;
+  background: rgba(255,255,255,.62);
+  transition: border-color .18s ease, background .18s ease, box-shadow .18s ease;
+}
+.receipt-fulfillment label:has(input:checked) {
+  border-color: rgba(184,148,69,.75);
+  background: rgba(201,168,76,.1);
+  box-shadow: inset 0 0 0 1px rgba(201,168,76,.12);
+}
+.receipt-fulfillment input {
+  flex: 0 0 auto;
+}
+.receipt-wa-btn {
+  min-height: 47px;
+  border-radius: 8px;
+  transition: transform .2s ease, box-shadow .2s ease, filter .2s ease;
+}
+.receipt-close-btn {
+  min-height: 42px;
+  border-radius: 8px;
+  transition: background .2s ease, color .2s ease;
+}
+@media (hover:hover) and (pointer:fine) {
+  .cart-x:hover {
+    color: #f0d18a;
+    background: rgba(201,168,76,.12);
+    border-color: rgba(201,168,76,.5);
+  }
+  .c-item:hover { background: rgba(201,168,76,.035); }
+  .qty-b:hover {
+    background: #f2e8d2;
+    border-color: rgba(184,148,69,.65);
+  }
+  .btn-checkout:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 9px 22px rgba(10,10,10,.16);
+    border-color: rgba(232,201,122,.75);
+  }
+  .receipt-wa-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 7px 18px rgba(37,211,102,.2);
+  }
+}
+@media (hover:none) {
+  .qty-b:active,
+  .btn-checkout:active,
+  .receipt-wa-btn:active { transform: scale(.98); }
+}
+@media (max-width:420px) {
+  .cart-hd { padding: 15px 16px; }
+  .cart-ft { padding-left: 16px; padding-right: 16px; }
+  .receipt-card { max-height: calc(100dvh - 28px); padding: 20px 15px 18px; }
+  .receipt-fulfillment { padding: 10px; }
+  .receipt-fulfillment label { font-size: 12px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .cart-pn, .cart-x, .c-item, .qty-b, .btn-checkout,
+  .receipt-fulfillment label, .receipt-wa-btn, .receipt-close-btn {
+    transition: none !important;
+    animation: none !important;
+  }
+}
