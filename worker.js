@@ -241,7 +241,7 @@ async function handleAccount(request, env) {
     const password = String(body.password || "");
     const ip = request.headers.get("CF-Connecting-IP") || "";
     const ipHash = ip ? await accountDigest(ip + "|olaprestige-account-rate-limit") : null;
-    if (!/^[^\s@]+@[^\s@]+\\.[^\s@]{2,}$/.test(email) || email.length > 254 || password.length > 128) {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || email.length > 254 || password.length > 128) {
       return json({error:"invalid_credentials"},400);
     }
     if (!(await accountRateLimit(db,email,ipHash))) return json({error:"too_many_attempts"},429);
