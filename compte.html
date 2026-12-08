@@ -134,11 +134,12 @@ function showAuth(){profile.hidden=true;auth.hidden=false}
 async function request(path,body){
  const response=await fetch('/api/account/'+path,{method:body?'POST':'GET',credentials:'same-origin',headers:body?{'Content-Type':'application/json','Accept':'application/json'}:{'Accept':'application/json'},body:body?JSON.stringify(body):undefined});
  const data=await response.json().catch(()=>({}));
- if(!response.ok)throw new Error(data.error||'request_failed');
+ if(!response.ok){const err=new Error(data.error||'request_failed');err.diagnostic=data.diagnostic||'';throw err;}
  return data;
 }
-function errorText(code){
- const map={invalid_credentials:'E-mail ou mot de passe incorrect.',email_unavailable:'Cette adresse e-mail est déjà utilisée.',weak_password:'Le mot de passe doit contenir au moins 10 caractères, une lettre et un chiffre.',invalid_name:'Veuillez saisir un nom valide.',too_many_attempts:'Trop de tentatives. Réessayez dans quelques minutes.',consent_required:'Veuillez accepter les informations relatives à vos données.',account_unavailable:'Le service de compte est momentanément indisponible.'};
+function errorText(code,diagnostic){
+ if(code==='account_request_failed'&&diagnostic){const stages={request_parse:'lecture des données',rate_limit:'contrôle anti-abus',password_hash:'sécurisation du mot de passe',customer_insert:'enregistrement du compte',record_attempt:'journalisation',create_session:'création de la session'};return 'Erreur technique pendant '+(stages[diagnostic]||'le traitement du compte')+'. Réessayez plus tard.';}
+ const map={invalid_origin:'La page du compte a été ouverte depuis une adresse incompatible. Rechargez le site officiel.',invalid_credentials:'E-mail ou mot de passe incorrect.',email_unavailable:'Cette adresse e-mail est déjà utilisée.',weak_password:'Le mot de passe doit contenir au moins 10 caractères, une lettre et un chiffre.',invalid_name:'Veuillez saisir un nom valide.',too_many_attempts:'Trop de tentatives. Réessayez dans quelques minutes.',consent_required:'Veuillez accepter les informations relatives à vos données.',account_unavailable:'Le service de compte est momentanément indisponible.'};
  return map[code]||'Une erreur est survenue. Veuillez réessayer.';
 }
 $('tabLogin').addEventListener('click',()=>setTab('login'));
@@ -146,13 +147,13 @@ $('tabRegister').addEventListener('click',()=>setTab('register'));
 $('loginForm').addEventListener('submit',async e=>{
  e.preventDefault();const button=$('loginSubmit');button.disabled=true;message('loginMessage','Connexion en cours…');
  try{const data=await request('login',{email:$('loginEmail').value.trim(),password:$('loginPassword').value});showProfile(data.customer)}
- catch(err){message('loginMessage',errorText(err.message),true)}
+ catch(err){message('loginMessage',errorText(err.message,err.diagnostic),true)}
  finally{button.disabled=false}
 });
 $('registerForm').addEventListener('submit',async e=>{
  e.preventDefault();const button=$('registerSubmit');button.disabled=true;message('registerMessage','Création du compte en cours…');
  try{const data=await request('register',{name:$('registerName').value.trim(),email:$('registerEmail').value.trim(),phone:$('registerPhone').value.trim(),password:$('registerPassword').value,consent:$('accountConsent').checked});showProfile(data.customer)}
- catch(err){message('registerMessage',errorText(err.message),true)}
+ catch(err){message('registerMessage',errorText(err.message,err.diagnostic),true)}
  finally{button.disabled=false}
 });
 $('logoutButton').addEventListener('click',async()=>{
