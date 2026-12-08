@@ -3445,3 +3445,134 @@ body {
  .featured-controls{padding-top:10px}
 }
 @media(prefers-reduced-motion:reduce){.featured-info-track,.featured-hero-image img,.featured-info-card,.featured-dot{transition:none}}
+
+
+/* ═══════════════════════════════════════════════════════════════
+   OLAPRESTIGE — DESIGN SYSTEM 01
+   Finitions globales, boutons et états interactifs
+   Couche additive : ne modifie aucune logique métier.
+═══════════════════════════════════════════════════════════════ */
+:root {
+  --op-gold-soft: rgba(201,168,76,.16);
+  --op-gold-line: rgba(201,168,76,.34);
+  --op-shadow-gold: 0 8px 24px rgba(201,168,76,.18);
+  --op-shadow-dark: 0 8px 24px rgba(0,0,0,.22);
+  --op-focus: 0 0 0 3px rgba(201,168,76,.30);
+  --op-ease: cubic-bezier(.22,.8,.25,1);
+}
+
+/* Rendu plus net et cohérent sur les interactions */
+button, [role="button"], a.btn-gold, a.btn-ghost,
+a.btn-add, a.btn-ask, .cart-btn, .btn-checkout {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+button:focus-visible, [role="button"]:focus-visible,
+a:focus-visible, input:focus-visible, select:focus-visible,
+textarea:focus-visible {
+  outline: none;
+  box-shadow: var(--op-focus);
+}
+
+.btn-gold, .btn-ghost, .btn-add, .btn-ask,
+.btn-checkout, .btn-wa, .cart-btn {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  transition:
+    color .22s var(--op-ease),
+    background-color .22s var(--op-ease),
+    border-color .22s var(--op-ease),
+    box-shadow .22s var(--op-ease),
+    transform .22s var(--op-ease),
+    filter .22s var(--op-ease);
+}
+
+/* Bouton principal : or profond, relief discret */
+.btn-gold {
+  border: 1px solid rgba(232,201,122,.55);
+  background: linear-gradient(135deg, #D8B85F 0%, #C9A84C 52%, #B99235 100%);
+  box-shadow: 0 5px 16px rgba(201,168,76,.22), inset 0 1px 0 rgba(255,255,255,.28);
+  font-weight: 700;
+}
+.btn-gold:hover {
+  filter: brightness(1.07);
+  box-shadow: 0 9px 23px rgba(201,168,76,.28), inset 0 1px 0 rgba(255,255,255,.34);
+  transform: translateY(-2px);
+}
+.btn-gold:active { transform: translateY(0) scale(.985); }
+
+/* Bouton secondaire */
+.btn-ghost {
+  border-color: rgba(201,168,76,.34);
+  background: rgba(255,255,255,.025);
+}
+.btn-ghost:hover {
+  background: rgba(201,168,76,.09);
+  border-color: var(--or);
+  box-shadow: 0 5px 16px rgba(0,0,0,.14);
+  transform: translateY(-1px);
+}
+.btn-ghost:active { transform: scale(.985); }
+
+/* Actions produit */
+.btn-add, .btn-ask {
+  border: 1px solid rgba(232,201,122,.42);
+  box-shadow: 0 3px 10px rgba(201,168,76,.15), inset 0 1px 0 rgba(255,255,255,.2);
+}
+.btn-add:hover, .btn-ask:hover {
+  filter: brightness(1.06);
+  box-shadow: 0 6px 15px rgba(201,168,76,.23);
+  transform: translateY(-1px);
+}
+.btn-add:active, .btn-ask:active { transform: scale(.97); }
+
+/* Panier et validation */
+.cart-btn {
+  border: 1px solid rgba(255,255,255,.18);
+  box-shadow: 0 4px 13px rgba(201,168,76,.22), inset 0 1px 0 rgba(255,255,255,.24);
+}
+.cart-btn:hover { transform: translateY(-2px); box-shadow: var(--op-shadow-gold); }
+.cart-btn:active { transform: scale(.96); }
+.btn-checkout {
+  border: 1px solid rgba(201,168,76,.38);
+  box-shadow: 0 5px 16px rgba(0,0,0,.16), inset 0 1px 0 rgba(255,255,255,.06);
+}
+.btn-checkout:hover {
+  color: var(--or-lt);
+  border-color: var(--or);
+  box-shadow: 0 8px 20px rgba(0,0,0,.23), 0 0 0 1px rgba(201,168,76,.08);
+  transform: translateY(-1px);
+}
+.btn-checkout:active { transform: scale(.99); }
+
+/* WhatsApp conserve sa couleur fonctionnelle, avec le même niveau de finition */
+.btn-wa {
+  box-shadow: 0 4px 13px rgba(37,211,102,.16);
+}
+.btn-wa:hover {
+  filter: brightness(1.06);
+  box-shadow: 0 7px 18px rgba(37,211,102,.22);
+  transform: translateY(-1px);
+}
+.btn-wa:active { transform: scale(.985); }
+
+/* États inactifs : aucune animation ni faux retour visuel */
+button:disabled, button[disabled], .is-disabled {
+  cursor: not-allowed !important;
+  opacity: .52;
+  filter: saturate(.55);
+  transform: none !important;
+  box-shadow: none !important;
+}
+
+/* Mouvement réduit selon le réglage d'accessibilité du visiteur */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
