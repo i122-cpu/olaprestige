@@ -157,13 +157,17 @@ function accountRandomToken() {
   const bytes = crypto.getRandomValues(new Uint8Array(32));
   return Array.from(bytes).map(byte => byte.toString(16).padStart(2, "0")).join("");
 }
-async function accountPasswordHash(password, saltHex) {
+async function accountPasswordHash(password, saltHex, setStage = () => {}) {
+  setStage("password_salt");
   const salt = new Uint8Array(saltHex.match(/.{2}/g).map(byte => parseInt(byte, 16)));
+  setStage("password_import");
   const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveBits"]);
+  setStage("password_derive");
   const bits = await crypto.subtle.deriveBits(
     {name:"PBKDF2", salt, iterations:ACCOUNT_PASSWORD_ITERATIONS, hash:"SHA-256"},
     key, 256
   );
+  setStage("password_encode");
   return accountHex(bits);
 }
 async function accountRateLimit(db, email, ipHash) {
@@ -262,7 +266,7 @@ async function handleAccount(request, env) {
       }
       diagnosticStage = "password_hash";
       const salt = accountRandomToken().slice(0,32);
-      const passwordHash = await accountPasswordHash(password,salt);
+      const passwordHash = await accountPasswordHash(password,salt,stage => { diagnosticStage = stage; });
       const customerId = crypto.randomUUID();
       diagnosticStage = "customer_insert";
       await db.prepare(
