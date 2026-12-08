@@ -15,5 +15,12 @@
   },
   "ai": {
     "binding": "AI"
-  }
+  },
+  "d1_databases": [
+    {
+      "binding": "REVIEWS_DB",
+      "database_name": "olaprestige-reviews",
+      "database_id": "0d258cde-c666-40ae-827b-85fbd09bb6c1"
+    }
+  ]
 }
