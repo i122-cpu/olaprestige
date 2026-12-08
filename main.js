@@ -332,7 +332,7 @@ function sendOrder() {
   });
   msg += `\n💰 *${fr?'Sous-total':'Subtotal'} :* ${fmt(sub)}`;
   if (note) msg += `\n📝 *Note :* ${note}`;
-  msg += '\n\n_olaprestige.netlify.app_';
+  msg += '\n\n_olaprestige.rodrichchoco-24f.workers.dev_';
 
   // Afficher le reçu visuel stylé avant de rediriger vers WhatsApp
   showReceipt({ name, zone, phone, note, items: [...cart], subtotal: sub, fr, waMsg: msg });
@@ -385,7 +385,7 @@ function buildReceiptWhatsAppMessage(order) {
   }
   if (isDelivery) msg += `\n⏱️ *${fr ? 'Délai de préparation et de livraison' : 'Preparation and delivery time'} :* ${fr ? 'À confirmer par l’équipe sur WhatsApp après vérification de la disponibilité et de la charge de travail.' : 'To be confirmed by our team on WhatsApp after checking product availability and workload.'}`;
   if (order.note) msg += `\n📝 *${fr ? 'Note' : 'Note'} :* ${order.note}`;
-  msg += '\n\n_olaprestige.netlify.app_';
+  msg += '\n\n_olaprestige.rodrichchoco-24f.workers.dev_';
   return msg;
 }
 
@@ -678,7 +678,7 @@ function sendSuggestion() {
   msg += `🍽️ *${fr ? 'Plat proposé' : 'Suggested dish'} :* ${dish}\n`;
   if (desc)   msg += `📝 *${fr ? 'Description' : 'Description'} :* ${desc}\n`;
   if (budget) msg += `💰 *${fr ? 'Budget proposé' : 'Proposed budget'} :* ${budget} F\n`;
-  msg += `\n_olaprestige.netlify.app_`;
+  msg += `\n_olaprestige.rodrichchoco-24f.workers.dev_`;
 
   window.open('https://wa.me/2290152372275?text=' + encodeURIComponent(msg), '_blank');
 
@@ -848,8 +848,8 @@ function notifyFamilyLaunch() {
 
   // Notifier aussi OlaPrestige via WhatsApp pour suivi manuel
   const msg = isEn
-    ? `🔔 *FAMILY COMBO — Launch notification request*\\n\\nPhone: ${phone}\\n\\n_Sent automatically from olaprestige.netlify.app_`
-    : `🔔 *FORMULE FAMILLE — Demande d'avertissement*\\n\\nTéléphone : ${phone}\\n\\n_Envoyé automatiquement depuis olaprestige.netlify.app_`;
+    ? `🔔 *FAMILY COMBO — Launch notification request*\\n\\nPhone: ${phone}\\n\\n_Sent automatically from olaprestige.rodrichchoco-24f.workers.dev_`
+    : `🔔 *FORMULE FAMILLE — Demande d'avertissement*\\n\\nTéléphone : ${phone}\\n\\n_Envoyé automatiquement depuis olaprestige.rodrichchoco-24f.workers.dev_`;
 
   // On n'ouvre pas WhatsApp automatiquement pour ne pas interrompre l'utilisateur —
   // on affiche juste la confirmation. Le lien reste disponible si besoin plus tard.
