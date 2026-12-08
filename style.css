@@ -3692,3 +3692,290 @@ button:disabled, button[disabled], .is-disabled {
   .card-pr { font-size: 13px; }
   .btn-add, .btn-ask { min-height: 37px; padding: 8px 11px; }
 }
+
+
+/* OLAPRESTIGE — DESIGN SYSTEM 03 : PIZZAS & BOISSONS */
+/* Les pizzas gardent une présentation éditoriale : aucun visuel générique ne remplace
+   une vraie photo de recette. Les boissons utilisent un emplacement photo prêt à recevoir
+   les clichés définitifs. */
+
+.pizza-item {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: 224px;
+  padding: 19px 18px 16px;
+  border: 1px solid rgba(184,148,69,.24);
+  border-radius: 12px;
+  background:
+    radial-gradient(ellipse 95% 55% at 100% 0%, rgba(201,168,76,.11), transparent 72%),
+    linear-gradient(155deg,#fffefa 0%,#f8f4eb 100%);
+  box-shadow: 0 5px 20px rgba(30,26,18,.055);
+  transition: transform .28s cubic-bezier(.2,.8,.2,1), border-color .28s ease,
+    box-shadow .28s ease, background .28s ease;
+}
+.pizza-item::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  width: 112px;
+  height: 112px;
+  right: -52px;
+  top: -58px;
+  border: 1px solid rgba(184,148,69,.16);
+  border-radius: 50%;
+  box-shadow: 0 0 0 12px rgba(184,148,69,.035), 0 0 0 25px rgba(184,148,69,.025);
+  pointer-events: none;
+}
+.pizza-item-top {
+  position: relative;
+  z-index: 1;
+  min-height: 34px;
+  padding-bottom: 12px;
+  border-bottom-color: rgba(128,102,56,.16);
+}
+.pizza-number {
+  width: 30px;
+  height: 30px;
+  border-color: rgba(184,148,69,.38);
+  background: rgba(201,168,76,.075);
+  color: #8d713b;
+  font-variant-numeric: tabular-nums;
+}
+.pizza-label {
+  max-width: 68%;
+  padding: 6px 9px;
+  border: 1px solid rgba(184,148,69,.17);
+  border-radius: 999px;
+  background: rgba(201,168,76,.09);
+  color: #806638;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .045em;
+  text-align: center;
+}
+.pizza-item h3 {
+  position: relative;
+  z-index: 1;
+  margin: 17px 0 7px;
+  font: 650 clamp(14px,1.35vw,17px)/1.3 Inter,sans-serif;
+  letter-spacing: -.025em;
+}
+.pizza-item p {
+  position: relative;
+  z-index: 1;
+  min-height: 40px;
+  color: #716d63;
+  font-size: 12px;
+  line-height: 1.7;
+}
+.pizza-item-bottom {
+  position: relative;
+  z-index: 1;
+  align-items: center;
+  margin-top: auto;
+  padding-top: 14px;
+  border-top-color: rgba(128,102,56,.16);
+}
+.pizza-item-bottom strong {
+  color: #29271f;
+  font-size: 17px;
+  font-weight: 750;
+  letter-spacing: -.035em;
+  font-variant-numeric: tabular-nums;
+}
+.pizza-item-bottom strong small {
+  color: #8b713e;
+  font-size: 9px;
+  letter-spacing: .08em;
+}
+.pizza-item .btn-add {
+  min-width: 92px;
+  min-height: 39px;
+  border-radius: 7px;
+  font-size: 10px;
+}
+.pizza-item-featured {
+  border-color: rgba(201,168,76,.65);
+  background:
+    radial-gradient(ellipse 100% 65% at 100% 0%, rgba(232,201,122,.16), transparent 70%),
+    linear-gradient(150deg,#28251e 0%,#151411 100%);
+  box-shadow: 0 8px 25px rgba(20,17,10,.16), inset 0 0 0 1px rgba(232,201,122,.055);
+}
+.pizza-item-featured .pizza-number {
+  color: #f0d18a;
+  border-color: rgba(232,201,122,.48);
+  background: rgba(232,201,122,.1);
+}
+.pizza-item-featured .pizza-label {
+  color: #f0d18a;
+  border-color: rgba(232,201,122,.24);
+  background: rgba(232,201,122,.1);
+}
+.pizza-item-featured h3,
+.pizza-item-featured .pizza-item-bottom strong { color: #f0d18a; }
+.pizza-item-featured .pizza-item-bottom strong small { color: #d4b875; }
+.pizza-item-featured .pizza-item-top,
+.pizza-item-featured .pizza-item-bottom { border-color: rgba(212,184,117,.22); }
+
+.drinks-section { position: relative; }
+.drinks-section > .p-sec-hd {
+  align-items: center;
+  gap: 14px;
+  padding-bottom: 15px;
+  border-bottom: 1px solid rgba(201,168,76,.22);
+}
+.drinks-intro {
+  color: #8b713e;
+  font-size: 10px;
+  font-weight: 650;
+  letter-spacing: .055em;
+  text-align: right;
+}
+.drinks-grid { gap: 16px; }
+.drink-card {
+  position: relative;
+  border: 1px solid #e6dece;
+  border-radius: 12px;
+  background: #fffefa;
+  box-shadow: 0 5px 20px rgba(30,26,18,.055);
+  transition: transform .28s cubic-bezier(.2,.8,.2,1), border-color .28s ease,
+    box-shadow .28s ease;
+}
+.drink-photo-placeholder {
+  position: relative;
+  isolation: isolate;
+  min-height: 142px;
+  overflow: hidden;
+  border-bottom: 1px solid rgba(184,148,69,.22);
+  background:
+    radial-gradient(circle at 76% 24%, rgba(232,201,122,.36) 0 3%, transparent 3.5%),
+    radial-gradient(ellipse at 72% 30%, rgba(201,168,76,.24), transparent 48%),
+    linear-gradient(135deg,#27251f 0%,#51442b 54%,#211f1a 100%);
+  color: #f0dcae;
+  font-size: 9px;
+  font-weight: 650;
+  letter-spacing: .15em;
+}
+.drink-photo-placeholder::before,
+.drink-photo-placeholder::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  width: 118px;
+  height: 118px;
+  right: 12%;
+  top: 50%;
+  border: 1px solid rgba(240,220,174,.28);
+  border-radius: 50%;
+  transform: translateY(-50%);
+  box-shadow: 0 0 0 10px rgba(240,220,174,.035), 0 0 0 22px rgba(240,220,174,.025);
+}
+.drink-photo-placeholder::after {
+  width: 68px;
+  height: 68px;
+  right: calc(12% + 25px);
+  border-color: rgba(240,220,174,.18);
+  box-shadow: none;
+}
+.drink-photo-placeholder span {
+  position: relative;
+  z-index: 1;
+  padding: 7px 10px;
+  border: 1px solid rgba(240,220,174,.22);
+  border-radius: 999px;
+  background: rgba(20,18,14,.5);
+  backdrop-filter: blur(5px);
+}
+.drink-card-body {
+  gap: 0;
+  padding: 17px;
+}
+.drink-kicker {
+  margin-bottom: 7px;
+  color: #9a7834;
+  font-size: 9px;
+  letter-spacing: .16em;
+}
+.drink-card h3 {
+  min-height: 42px;
+  margin: 0 0 15px;
+  color: #29271f;
+  font: 650 15px/1.35 Inter,sans-serif;
+  letter-spacing: -.02em;
+}
+.drink-choice-label {
+  margin: auto 0 7px;
+  color: #777267;
+  font-size: 10px;
+  font-weight: 600;
+}
+.drink-price-select {
+  min-height: 43px;
+  margin-bottom: 11px;
+  border-color: #ded5c3;
+  border-radius: 7px;
+  background-color: #fbf8f1;
+  font-size: 12px;
+  transition: border-color .2s ease, box-shadow .2s ease;
+}
+.drink-price-select:focus-visible {
+  outline: 2px solid rgba(201,168,76,.45);
+  outline-offset: 2px;
+  border-color: #b89445;
+}
+.drink-card .btn-add {
+  min-height: 41px;
+  border-radius: 7px;
+  font-size: 10px;
+}
+.drink-card-featured {
+  border-color: rgba(184,148,69,.7);
+  background: linear-gradient(180deg,#fffefa 0%,#f5efdf 100%);
+  box-shadow: 0 8px 25px rgba(65,48,17,.09);
+}
+.drink-card-featured .drink-photo-placeholder {
+  background:
+    radial-gradient(ellipse at 72% 28%, rgba(232,201,122,.38), transparent 46%),
+    linear-gradient(135deg,#3c3423 0%,#171612 100%);
+}
+@media (hover:hover) and (pointer:fine) {
+  .pizza-item:hover,
+  .drink-card:hover {
+    transform: translateY(-5px);
+    border-color: rgba(184,148,69,.72);
+    box-shadow: 0 13px 30px rgba(30,26,18,.12);
+  }
+  .pizza-item-featured:hover {
+    box-shadow: 0 15px 32px rgba(20,17,10,.22), inset 0 0 0 1px rgba(232,201,122,.08);
+  }
+}
+@media (hover:none) {
+  .pizza-item:active,
+  .drink-card:active { transform: scale(.99); }
+}
+@media (max-width:640px) {
+  .pizza-grid { gap: 10px; }
+  .pizza-item { min-height: 220px; padding: 13px 12px 12px; border-radius: 10px; }
+  .pizza-item h3 { margin-top: 14px; font-size: 13px; }
+  .pizza-item p { min-height: 49px; font-size: 10px; line-height: 1.6; }
+  .pizza-item-bottom { gap: 8px; padding-top: 11px; }
+  .pizza-item-bottom strong { font-size: 14px; }
+  .pizza-item .btn-add { min-width: 0; min-height: 37px; padding: 8px 10px; }
+  .pizza-label { max-width: 72%; padding: 5px 7px; font-size: 8px; }
+  .drinks-grid { gap: 11px; }
+  .drink-photo-placeholder { min-height: 108px; }
+  .drink-photo-placeholder::before { width: 86px; height: 86px; }
+  .drink-photo-placeholder::after { width: 50px; height: 50px; right: calc(12% + 18px); }
+  .drink-card-body { padding: 12px 11px; }
+  .drink-card h3 { min-height: 36px; font-size: 12px; }
+  .drink-price-select { min-height: 39px; font-size: 10px; }
+  .drink-card .btn-add { min-height: 38px; padding: 8px 7px; font-size: 9px; }
+}
+@media (max-width:390px) {
+  .drinks-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .drinks-intro { max-width: 48%; font-size: 9px; line-height: 1.4; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .pizza-item, .drink-card, .drink-price-select { transition: none !important; }
+}
