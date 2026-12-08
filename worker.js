@@ -130,6 +130,173 @@ async function handleReviews(request, env) {
   }
 }
 
+
+
+const ACCOUNT_SESSION_COOKIE = "ola_session";
+const ACCOUNT_SESSION_SECONDS = 60 * 60 * 24 * 30;
+const ACCOUNT_PASSWORD_ITERATIONS = 120000;
+
+function accountCookie(token, maxAge = ACCOUNT_SESSION_SECONDS) {
+  return ACCOUNT_SESSION_COOKIE + "=" + token + "; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=" + maxAge;
+}
+function accountCookieClear() {
+  return ACCOUNT_SESSION_COOKIE + "=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0";
+}
+function accountCookieValue(request) {
+  const cookie = request.headers.get("Cookie") || "";
+  const match = cookie.split(";").map(part => part.trim()).find(part => part.startsWith(ACCOUNT_SESSION_COOKIE + "="));
+  return match ? match.slice(ACCOUNT_SESSION_COOKIE.length + 1) : "";
+}
+function accountHex(bytes) {
+  return Array.from(new Uint8Array(bytes)).map(byte => byte.toString(16).padStart(2, "0")).join("");
+}
+async function accountDigest(value) {
+  return accountHex(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value)));
+}
+function accountRandomToken() {
+  const bytes = crypto.getRandomValues(new Uint8Array(32));
+  return Array.from(bytes).map(byte => byte.toString(16).padStart(2, "0")).join("");
+}
+async function accountPasswordHash(password, saltHex) {
+  const salt = new Uint8Array(saltHex.match(/.{2}/g).map(byte => parseInt(byte, 16)));
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveBits"]);
+  const bits = await crypto.subtle.deriveBits(
+    {name:"PBKDF2", salt, iterations:ACCOUNT_PASSWORD_ITERATIONS, hash:"SHA-256"},
+    key, 256
+  );
+  return accountHex(bits);
+}
+async function accountRateLimit(db, email, ipHash) {
+  const row = await db.prepare(
+    "SELECT COUNT(*) AS total FROM customer_auth_attempts WHERE email_key = ? AND attempted_at >= strftime('%Y-%m-%dT%H:%M:%fZ','now','-15 minutes')"
+  ).bind(email).first();
+  if (Number(row?.total || 0) >= 8) return false;
+  if (ipHash) {
+    const ipRow = await db.prepare(
+      "SELECT COUNT(*) AS total FROM customer_auth_attempts WHERE ip_hash = ? AND attempted_at >= strftime('%Y-%m-%dT%H:%M:%fZ','now','-15 minutes')"
+    ).bind(ipHash).first();
+    if (Number(ipRow?.total || 0) >= 20) return false;
+  }
+  return true;
+}
+async function accountRecordAttempt(db, email, ipHash, succeeded) {
+  await db.prepare(
+    "INSERT INTO customer_auth_attempts (id,email_key,ip_hash,succeeded) VALUES (?,?,?,?)"
+  ).bind(crypto.randomUUID(), email, ipHash, succeeded ? 1 : 0).run();
+}
+async function accountCreateSession(db, customerId) {
+  const token = accountRandomToken();
+  const tokenHash = await accountDigest(token);
+  const expiresAt = new Date(Date.now() + ACCOUNT_SESSION_SECONDS * 1000).toISOString();
+  await db.prepare(
+    "INSERT INTO customer_sessions (id,customer_id,token_hash,expires_at) VALUES (?,?,?,?)"
+  ).bind(crypto.randomUUID(), customerId, tokenHash, expiresAt).run();
+  return token;
+}
+async function accountCurrentCustomer(request, db) {
+  const token = accountCookieValue(request);
+  if (!token || !/^[a-f0-9]{64}$/.test(token)) return null;
+  const tokenHash = await accountDigest(token);
+  const row = await db.prepare(
+    "SELECT c.id,c.email,c.display_name,c.phone,c.email_verified_at,c.status FROM customer_sessions s JOIN customers c ON c.id=s.customer_id WHERE s.token_hash=? AND s.expires_at > strftime('%Y-%m-%dT%H:%M:%fZ','now') LIMIT 1"
+  ).bind(tokenHash).first();
+  if (!row || row.status !== "active") return null;
+  await db.prepare(
+    "UPDATE customer_sessions SET last_seen_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE token_hash=?"
+  ).bind(tokenHash).run();
+  return row;
+}
+async function handleAccount(request, env) {
+  if (!env.REVIEWS_DB) return json({error:"account_unavailable"},503);
+  const url = new URL(request.url);
+  if (request.method === "POST") {
+    const origin = request.headers.get("Origin");
+    if (origin && origin !== url.origin) return json({error:"invalid_origin"},403);
+  }
+  const db = env.REVIEWS_DB;
+  const action = url.pathname.split("/").filter(Boolean).pop();
+  if (action === "me" && request.method === "GET") {
+    const customer = await accountCurrentCustomer(request, db);
+    if (!customer) return json({authenticated:false});
+    return json({authenticated:true,customer:{
+      id:customer.id,email:customer.email,name:customer.display_name,phone:customer.phone || "",
+      emailVerified:Boolean(customer.email_verified_at)
+    }});
+  }
+  if (action === "logout" && request.method === "POST") {
+    const token = accountCookieValue(request);
+    if (token && /^[a-f0-9]{64}$/.test(token)) {
+      await db.prepare("DELETE FROM customer_sessions WHERE token_hash=?").bind(await accountDigest(token)).run();
+    }
+    return new Response(JSON.stringify({success:true}),{
+      status:200,
+      headers:{"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store","Set-Cookie":accountCookieClear()}
+    });
+  }
+  if (action !== "register" && action !== "login") return json({error:"not_found"},404);
+  if (request.method !== "POST") return json({error:"method_not_allowed"},405);
+  try {
+    const body = await request.json();
+    const email = String(body.email || "").trim().toLowerCase();
+    const password = String(body.password || "");
+    const ip = request.headers.get("CF-Connecting-IP") || "";
+    const ipHash = ip ? await accountDigest(ip + "|olaprestige-account-rate-limit") : null;
+    if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$/.test(email) || email.length > 254 || password.length > 128) {
+      return json({error:"invalid_credentials"},400);
+    }
+    if (!(await accountRateLimit(db,email,ipHash))) return json({error:"too_many_attempts"},429);
+    if (action === "register") {
+      const name = String(body.name || "").trim().replace(/\\s+/g," ");
+      const phone = String(body.phone || "").trim().slice(0,24);
+      if (name.length < 2 || name.length > 80) return json({error:"invalid_name"},400);
+      if (password.length < 10 || !/[A-Za-z]/.test(password) || !/[0-9]/.test(password)) {
+        return json({error:"weak_password"},400);
+      }
+      const existing = await db.prepare("SELECT id FROM customers WHERE email=? LIMIT 1").bind(email).first();
+      if (existing) {
+        await accountRecordAttempt(db,email,ipHash,false);
+        return json({error:"email_unavailable"},409);
+      }
+      const salt = accountRandomToken().slice(0,32);
+      const passwordHash = await accountPasswordHash(password,salt);
+      const customerId = crypto.randomUUID();
+      await db.prepare(
+        "INSERT INTO customers (id,email,display_name,phone,password_hash,password_salt) VALUES (?,?,?,?,?,?)"
+      ).bind(customerId,email,name,phone || null,passwordHash,salt).run();
+      await accountRecordAttempt(db,email,ipHash,true);
+      const token = await accountCreateSession(db,customerId);
+      return new Response(JSON.stringify({
+        success:true,customer:{id:customerId,email,name,phone,emailVerified:false},
+        notice:"email_verification_not_configured"
+      }),{
+        status:201,
+        headers:{"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store","Set-Cookie":accountCookie(token)}
+      });
+    }
+    const customer = await db.prepare(
+      "SELECT id,email,display_name,phone,password_hash,password_salt,status,email_verified_at FROM customers WHERE email=? LIMIT 1"
+    ).bind(email).first();
+    let valid = false;
+    if (customer && customer.status === "active") {
+      const candidate = await accountPasswordHash(password,customer.password_salt);
+      valid = candidate === customer.password_hash;
+    }
+    await accountRecordAttempt(db,email,ipHash,valid);
+    if (!valid) return json({error:"invalid_credentials"},401);
+    const token = await accountCreateSession(db,customer.id);
+    return new Response(JSON.stringify({
+      success:true,customer:{id:customer.id,email:customer.email,name:customer.display_name,phone:customer.phone || "",emailVerified:Boolean(customer.email_verified_at)}
+    }),{
+      status:200,
+      headers:{"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store","Set-Cookie":accountCookie(token)}
+    });
+  } catch (error) {
+    console.error("Account API error:",error?.message || "Unknown error");
+    return json({error:"account_request_failed"},500);
+  }
+}
+
+
 async function handleChat(request, env) {
   if (request.method !== "POST") return json({error:"Method not allowed"}, 405);
   try {
@@ -234,6 +401,7 @@ export default {
     const url = new URL(request.url);
     if (url.pathname === "/api/chat") return handleChat(request, env);
     if (url.pathname === "/api/reviews") return handleReviews(request, env);
+    if (url.pathname.startsWith("/api/account/")) return handleAccount(request, env);
     return env.ASSETS.fetch(request);
   }
 };
