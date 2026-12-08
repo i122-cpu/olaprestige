@@ -432,13 +432,16 @@ function showReceipt(order) {
 
       <div class="receipt-divider"></div>
 
-      <div class="receipt-fulfillment">
+      ${order.fulfillment ? `<div class="receipt-fulfillment">
+        <strong>${order.fr ? 'Mode de réception choisi' : 'Selected fulfillment'}</strong>
+        <p>${order.fulfillment === 'delivery' ? '🚚 ' + (order.fr ? 'Livraison' : 'Delivery') : '🏪 ' + (order.fr ? 'Retrait sur place' : 'Pickup')}</p>
+      </div>` : `<div class="receipt-fulfillment">
         <strong>${order.fr ? 'Comment souhaitez-vous recevoir votre commande ?' : 'How would you like to receive your order?'}</strong>
         <label><input type="radio" name="receiptFulfillment" value="delivery"> 🚚 ${order.fr ? 'Livraison' : 'Delivery'} (+1 000 FCFA)</label>
         <label><input type="radio" name="receiptFulfillment" value="pickup"> 🏪 ${order.fr ? 'Retrait sur place' : 'Pickup'} (0 FCFA)</label>
         <small id="receiptFulfillmentHint">${order.fr ? 'Sélectionnez une option pour calculer le total.' : 'Choose an option to calculate the total.'}</small>
-      </div>
-
+      </div>`}
+      
       <div class="receipt-divider"></div>
 
       <div class="receipt-fulfillment">
@@ -532,6 +535,8 @@ function showReceipt(order) {
       updateReceiptTotals();
     });
   });
+
+  if (order.fulfillment) updateReceiptTotals();
 
   receiptWaBtn.addEventListener('click', () => {
     if (!guardStoreOpen()) return;
