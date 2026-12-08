@@ -4384,3 +4384,36 @@ button:disabled, button[disabled], .is-disabled {
   box-shadow: 0 2px 7px rgba(0,0,0,.35);
   pointer-events: none;
 }
+
+
+/* OPTIMISATION MOBILE — zones tactiles confortables */
+@media (max-width: 640px) {
+  .qty-b {
+    min-width: 44px;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .cart-x {
+    width: 44px;
+    min-width: 44px;
+    height: 44px;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .btn-add,
+  .btn-ask,
+  .pizza-item .btn-add,
+  .drink-card .btn-add {
+    min-height: 44px;
+  }
+
+  .receipt-fulfillment label {
+    min-height: 44px;
+  }
+}
