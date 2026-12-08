@@ -3576,3 +3576,119 @@ button:disabled, button[disabled], .is-disabled {
     transition-duration: .01ms !important;
   }
 }
+
+
+/* ═══════════════════════════════════════════════════════════════
+   OLAPRESTIGE — DESIGN SYSTEM 02
+   Cartes produits : profondeur, lisibilité et interactions raffinées
+   Couche visuelle uniquement — aucun changement HTML ou JavaScript.
+═══════════════════════════════════════════════════════════════ */
+
+/* Cartes catalogue avec photographie */
+.p-card:not(.pizza-item):not(.drink-card) {
+  border: 1px solid rgba(125, 101, 52, .14);
+  border-radius: 13px;
+  background: linear-gradient(180deg, #fff 0%, #fdfcf9 100%);
+  box-shadow: 0 4px 18px rgba(25, 22, 16, .075);
+  transition:
+    transform .32s cubic-bezier(.22,.8,.25,1),
+    border-color .32s ease,
+    box-shadow .32s ease;
+}
+
+.p-card:not(.pizza-item):not(.drink-card):focus-within {
+  border-color: rgba(201,168,76,.58);
+  box-shadow: 0 0 0 3px rgba(201,168,76,.12), 0 10px 28px rgba(25,22,16,.10);
+}
+
+.card-img {
+  height: clamp(176px, 19vw, 218px);
+  background: #e9e4da;
+  overflow: hidden;
+}
+
+.card-img img {
+  transform: scale(1.001);
+  transition: transform .65s cubic-bezier(.22,.8,.25,1), filter .4s ease;
+}
+
+.card-bd {
+  display: flex;
+  flex-direction: column;
+  min-height: 174px;
+}
+
+.card-nm {
+  min-height: 2.7em;
+  line-height: 1.35;
+  letter-spacing: -.015em;
+}
+
+.card-ds {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  min-height: 4.65em;
+}
+
+.card-ft {
+  margin-top: auto;
+  padding-top: 12px;
+  align-items: center;
+  gap: 10px;
+}
+
+.card-pr {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 5px 10px;
+  border: 1px solid rgba(201,168,76,.24);
+  border-radius: 7px;
+  background: rgba(201,168,76,.075);
+  color: #29271f;
+  font-size: 14px;
+  letter-spacing: -.01em;
+}
+
+.btn-add, .btn-ask {
+  min-height: 39px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 7px;
+  padding: 9px 14px;
+  font-size: 11px;
+  letter-spacing: .035em;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .p-card:not(.pizza-item):not(.drink-card):hover {
+    transform: translateY(-5px);
+    border-color: rgba(201,168,76,.42);
+    box-shadow: 0 15px 34px rgba(25,22,16,.13);
+  }
+
+  .p-card:not(.pizza-item):not(.drink-card):hover .card-img img {
+    transform: scale(1.055);
+    filter: saturate(1.06);
+  }
+}
+
+@media (hover: none) {
+  .p-card:not(.pizza-item):not(.drink-card):active {
+    transform: scale(.99);
+    border-color: rgba(201,168,76,.45);
+  }
+}
+
+@media (max-width: 600px) {
+  .card-img { height: clamp(158px, 47vw, 190px); }
+  .card-bd { min-height: 166px; padding: 15px 14px 16px; }
+  .card-nm { font-size: 13px; }
+  .card-ds { font-size: 11px; line-height: 1.55; }
+  .card-ft { gap: 8px; }
+  .card-pr { font-size: 13px; }
+  .btn-add, .btn-ask { min-height: 37px; padding: 8px 11px; }
+}
