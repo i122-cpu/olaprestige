@@ -4486,3 +4486,10 @@ button:disabled, button[disabled], .is-disabled {
 .reviews-empty{grid-column:1/-1;text-align:center;padding:34px 20px;background:var(--ivoire);border:1px dashed #d8cdb9;border-radius:var(--r);font-size:13px;color:var(--gris)}
 @media(max-width:900px){.reviews-layout{grid-template-columns:1fr}.review-form{max-width:none}#reviewsList{grid-template-columns:1fr 1fr}}
 @media(max-width:560px){.avis-sec{padding:48px 15px}.review-form{padding:21px 17px}#reviewsList{grid-template-columns:1fr}.reviews-summary{gap:8px}.reviews-summary strong{font-size:30px}}
+
+/* Accès à l'espace client dans l'en-tête */
+.account-link-header{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:0 12px;border:1px solid rgba(201,168,76,.38);border-radius:8px;color:#e8c97a;text-decoration:none;font-size:11px;font-weight:600;white-space:nowrap;transition:background .2s,border-color .2s,transform .2s}
+.account-link-header:hover{background:rgba(201,168,76,.1);border-color:rgba(232,201,122,.75);transform:translateY(-1px)}
+.account-link-header svg{flex:0 0 auto}
+@media(max-width:520px){.account-link-header{width:38px;min-width:38px;padding:0;gap:0}.account-link-header span{display:none}}
+@media(prefers-reduced-motion:reduce){.account-link-header{transition:none}}
