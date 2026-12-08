@@ -244,25 +244,25 @@
 <script src="olabot.js"></script>
 <script>
 function sendEvtQuote() {
-  const name    = document.getElementById('evtName').value.trim();
-  const phone   = document.getElementById('evtPhone').value.trim();
-  const type    = document.getElementById('evtType').value;
-  const date    = document.getElementById('evtDate').value;
-  const guests  = document.getElementById('evtGuests').value.trim();
+  const name = document.getElementById('evtName').value.trim();
+  const phone = document.getElementById('evtPhone').value.trim();
+  const type = document.getElementById('evtType').value;
+  const date = document.getElementById('evtDate').value;
+  const guests = document.getElementById('evtGuests').value.trim();
   const details = document.getElementById('evtDetails').value.trim();
 
-  if (!name)   { alert('Merci d\\'indiquer votre nom'); return; }
-  if (!phone)  { alert('Merci d\\'indiquer votre téléphone'); return; }
-  if (!guests) { alert('Merci d\\'indiquer le nombre d\\'invités'); return; }
+  if (!name) { alert('Merci d’indiquer votre nom.'); return; }
+  if (!phone) { alert('Merci d’indiquer votre téléphone.'); return; }
+  if (!guests) { alert('Merci d’indiquer le nombre d’invités.'); return; }
 
-  let msg = '🎉 *DEMANDE DE DEVIS ÉVÉNEMENT — OlaPrestige*\\n\\n';
-  msg += `👤 *Nom :* ${name}\\n`;
-  msg += `📞 *Téléphone :* ${phone}\\n`;
-  msg += `🎊 *Type d'événement :* ${type}\\n`;
-  if (date) msg += `📅 *Date prévue :* ${date}\\n`;
-  msg += `👥 *Nombre d'invités :* ${guests}\\n`;
-  if (details) msg += `\\n📝 *Détails :* ${details}\\n`;
-  msg += '\\n_Demande envoyée via olaprestige.netlify.app/evenements_';
+  let msg = 'Bonjour OlaPrestige,\\n\\n🎉 *DEMANDE DE DEVIS ÉVÉNEMENT*\\n';
+  msg += '👤 *Nom :* ' + name + '\\n';
+  msg += '📞 *Téléphone :* ' + phone + '\\n';
+  msg += '🎊 *Type d’événement :* ' + type + '\\n';
+  if (date) msg += '📅 *Date prévue :* ' + date + '\\n';
+  msg += '👥 *Nombre d’invités :* ' + guests + '\\n';
+  if (details) msg += '\\n📝 *Précisions :* ' + details + '\\n';
+  msg += '\\nMerci de me contacter afin d’étudier ma demande et de préparer un devis.';
 
   window.open('https://wa.me/2290152372275?text=' + encodeURIComponent(msg), '_blank');
 }
