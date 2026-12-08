@@ -962,46 +962,39 @@ window.olabotAddItems=function(items){
 
 /* ═══════════ CARROUSEL À LA UNE ═══════════ */
 (function initFeaturedCarousel() {
-  const slider = document.getElementById('featuredSlider');
-  if (!slider) return;
-  const slides = Array.from(slider.querySelectorAll('.featured-slide'));
-  const dots = Array.from(document.querySelectorAll('#featuredDots .featured-dot'));
-  const prev = document.getElementById('featuredPrev');
-  const next = document.getElementById('featuredNext');
-  if (slides.length < 2) return;
-  let index = 0, timer = null, touchStartX = 0;
-  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  function showSlide(target) {
-    const old = index;
-    index = (target + slides.length) % slides.length;
-    slides.forEach((slide, i) => {
-      slide.classList.remove('is-active','is-before','is-after');
-      if (i === index) slide.classList.add('is-active');
-      else if (i === (index - 1 + slides.length) % slides.length) slide.classList.add('is-before');
-      else slide.classList.add('is-after');
-      slide.setAttribute('aria-hidden', String(i !== index));
-    });
-    dots.forEach((dot,i) => {
-      const active = i === index;
-      dot.classList.toggle('is-active',active);
-      if(active) dot.setAttribute('aria-current','true'); else dot.removeAttribute('aria-current');
-    });
-  }
-  function stop(){ if(timer) clearInterval(timer); timer=null; }
-  function start(){ stop(); if(!reducedMotion && !document.hidden) timer=setInterval(()=>showSlide(index+1),5000); }
-  prev?.addEventListener('click',()=>{showSlide(index-1);start();});
-  next?.addEventListener('click',()=>{showSlide(index+1);start();});
-  dots.forEach((dot,i)=>dot.addEventListener('click',()=>{showSlide(i);start();}));
-  slider.addEventListener('mouseenter',stop);
-  slider.addEventListener('mouseleave',start);
-  slider.addEventListener('focusin',stop);
-  slider.addEventListener('focusout',start);
-  slider.addEventListener('touchstart',e=>{touchStartX=e.changedTouches[0].clientX;stop();},{passive:true});
-  slider.addEventListener('touchend',e=>{
-    const delta=e.changedTouches[0].clientX-touchStartX;
-    if(Math.abs(delta)>45) showSlide(index+(delta<0?1:-1));
-    start();
-  },{passive:true});
-  document.addEventListener('visibilitychange',()=>document.hidden?stop():start());
-  showSlide(0); start();
-})();;
+ const stage=document.getElementById('featuredSlider');
+ if(!stage)return;
+ const hero=document.getElementById('featuredHeroPhoto');
+ const cards=Array.from(stage.querySelectorAll('.featured-info-card'));
+ const dots=Array.from(stage.querySelectorAll('.featured-dot'));
+ const track=document.getElementById('featuredInfoTrack');
+ const prev=document.getElementById('featuredPrev'),next=document.getElementById('featuredNext');
+ if(!hero||!cards.length)return;
+ let active=0,timer=null,touchX=0;
+ const reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ function render(i){
+  active=(i+cards.length)%cards.length;
+  const card=cards[active],src=card.dataset.image;
+  hero.style.opacity='0.25';
+  window.setTimeout(()=>{hero.src=src;hero.alt=card.dataset.alt||'';hero.style.opacity='1';},140);
+  cards.forEach((c,n)=>c.classList.toggle('is-active',n===active));
+  dots.forEach((d,n)=>d.classList.toggle('is-active',n===active));
+  const cardWidth=cards[0].getBoundingClientRect().width;
+  const gap=parseFloat(getComputedStyle(track).gap)||0;
+  const viewport=stage.querySelector('.featured-info-viewport').clientWidth;
+  let x=active*(cardWidth+gap)-Math.max(0,(viewport-cardWidth)*0.08);
+  x=Math.min(x,track.scrollWidth-viewport);
+  track.style.transform='translateX('+(-Math.max(0,x))+'px)';
+ }
+ function stop(){if(timer)clearInterval(timer);timer=null}
+ function start(){stop();if(!reduce&&!document.hidden)timer=setInterval(()=>render(active+1),5000)}
+ prev?.addEventListener('click',()=>{render(active-1);start()});
+ next?.addEventListener('click',()=>{render(active+1);start()});
+ dots.forEach((d,i)=>d.addEventListener('click',()=>{render(i);start()}));
+ stage.addEventListener('mouseenter',stop);stage.addEventListener('mouseleave',start);
+ stage.addEventListener('touchstart',e=>{touchX=e.changedTouches[0].clientX;stop()},{passive:true});
+ stage.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-touchX;if(Math.abs(dx)>45)render(active+(dx<0?1:-1));start()},{passive:true});
+ document.addEventListener('visibilitychange',()=>document.hidden?stop():start());
+ window.addEventListener('resize',()=>render(active));
+ render(0);start();
+})();;;
