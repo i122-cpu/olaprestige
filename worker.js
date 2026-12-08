@@ -246,6 +246,7 @@ async function handleAccount(request, env) {
     }
     if (!(await accountRateLimit(db,email,ipHash))) return json({error:"too_many_attempts"},429);
     if (action === "register") {
+      if (body.consent !== true) return json({error:"consent_required"},400);
       const name = String(body.name || "").trim().replace(/\s+/g," ");
       const phone = String(body.phone || "").trim().slice(0,24);
       if (name.length < 2 || name.length > 80) return json({error:"invalid_name"},400);
