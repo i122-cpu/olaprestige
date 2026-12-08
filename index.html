@@ -8,14 +8,14 @@
 <meta name="keywords" content="livraison nourriture Cotonou, restaurant Cotonou, pizza Cotonou, chawarma Cotonou, atièkè Cotonou, traiteur Bénin, OlaPrestige">
 <meta name="author" content="OlaPrestige">
 <meta name="robots" content="index, follow">
-<link rel="canonical" href="https://olaprestige.netlify.app/">
+<link rel="canonical" href="https://olaprestige.rodrichchoco-24f.workers.dev/">
 
 <!-- Open Graph -->
 <meta property="og:title" content="OlaPrestige — Cuisine & livraison à Cotonou">
 <meta property="og:description" content="Parcourez notre carte : pizzas, chawarma, plats, pâtisseries et boissons maison. Commandez simplement avec OlaPrestige sur WhatsApp.">
-<meta property="og:image" content="https://olaprestige.netlify.app/assets/img/cuisses-braisees/IMG-20260605-WA0001.jpg">
+<meta property="og:image" content="https://olaprestige.rodrichchoco-24f.workers.dev/assets/img/cuisses-braisees/IMG-20260605-WA0001.jpg">
 <meta property="og:image:alt" content="Plat braisé présenté par OlaPrestige à Cotonou">
-<meta property="og:url" content="https://olaprestige.netlify.app/">
+<meta property="og:url" content="https://olaprestige.rodrichchoco-24f.workers.dev/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="fr_BJ">
 
@@ -23,7 +23,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="OlaPrestige — Le Goût en Abondance">
 <meta name="twitter:description" content="Pizzas, chawarma, plats béninois, pâtisseries et boissons maison à Cotonou. Commandez sur WhatsApp.">
-<meta name="twitter:image" content="https://olaprestige.netlify.app/assets/img/cuisses-braisees/IMG-20260605-WA0001.jpg">
+<meta name="twitter:image" content="https://olaprestige.rodrichchoco-24f.workers.dev/assets/img/cuisses-braisees/IMG-20260605-WA0001.jpg">
 
 <link rel="icon" href="logo.png">
 
@@ -33,8 +33,8 @@
   "@context": "https://schema.org",
   "@type": "Restaurant",
   "name": "OlaPrestige",
-  "image": "https://olaprestige.netlify.app/logo.png",
-  "url": "https://olaprestige.netlify.app/",
+  "image": "https://olaprestige.rodrichchoco-24f.workers.dev/logo.png",
+  "url": "https://olaprestige.rodrichchoco-24f.workers.dev/",
   "telephone": "+2290152372275",
   "servesCuisine": ["Africaine", "Béninoise", "Fast food", "Pâtisserie"],
   "priceRange": "900 FCFA - 25000 FCFA",
@@ -58,7 +58,7 @@
       "closes": "00:00"
     }
   ],
-  "menu": "https://olaprestige.netlify.app/#catalogue",
+  "menu": "https://olaprestige.rodrichchoco-24f.workers.dev/#catalogue",
   "acceptsReservations": "False",
   "slogan": "Le goût en abondance"
 }
@@ -423,16 +423,56 @@
 </section>
 
 
-<!-- AVIS CLIENTS : retours authentiques collectés via WhatsApp -->
-<section class="avis-sec" aria-labelledby="avis-title">
+<!-- AVIS CLIENTS — formulaire intégré et avis modérés -->
+<section class="avis-sec" id="avis" aria-labelledby="avis-title">
   <div class="avis-in">
     <p class="cat-ey" data-fr="Votre expérience compte" data-en="Your experience matters">Votre expérience compte</p>
-    <h2 class="cat-ttl" id="avis-title" data-fr="Vous avez déjà commandé ?" data-en="Have you ordered before?">Vous avez déjà commandé ?</h2>
+    <h2 class="cat-ttl" id="avis-title" data-fr="Les avis de notre communauté" data-en="Our customers' reviews">Les avis de notre communauté</h2>
     <div class="cat-div"><span>✦</span></div>
-    <div class="avis-grid">
-      <div class="avis-card" style="max-width:620px;margin:0 auto;width:100%;">
-        <p class="avis-txt" data-fr="Votre avis compte. Après votre commande, dites-nous ce que vous avez apprécié et ce que nous pouvons améliorer. Les retours authentiques aident les prochains clients à choisir." data-en="Your feedback matters. After your order, tell us what you enjoyed and what we can improve. Genuine feedback helps future customers choose.">Votre avis compte. Après votre commande, dites-nous ce que vous avez apprécié et ce que nous pouvons améliorer. Les retours authentiques aident les prochains clients à choisir.</p>
-        <a href="https://wa.me/2290152372275" onclick="return openReviewWhatsApp(event)" target="_blank" rel="noopener noreferrer" class="btn-add" data-fr="Partager mon avis sur WhatsApp" data-en="Share my feedback on WhatsApp">Partager mon avis sur WhatsApp</a>
+    <div class="reviews-summary" aria-live="polite">
+      <strong id="reviewsAverage">—</strong>
+      <span class="reviews-summary-stars" id="reviewsAverageStars">☆☆☆☆☆</span>
+      <span id="reviewsCount" data-fr="Aucun avis publié pour le moment" data-en="No reviews published yet">Aucun avis publié pour le moment</span>
+    </div>
+    <div class="reviews-layout">
+      <form class="review-form" id="reviewForm">
+        <h3 data-fr="Partagez votre expérience" data-en="Share your experience">Partagez votre expérience</h3>
+        <p class="review-form-intro" data-fr="Votre retour nous aide à améliorer chaque commande." data-en="Your feedback helps us improve every order.">Votre retour nous aide à améliorer chaque commande.</p>
+        <label for="reviewName" data-fr="Votre nom" data-en="Your name">Votre nom</label>
+        <input id="reviewName" name="name" type="text" minlength="2" maxlength="60" autocomplete="name" required placeholder="Ex. : Aïcha">
+        <label for="reviewProduct" data-fr="Produit commandé" data-en="Product ordered">Produit commandé</label>
+        <input id="reviewProduct" name="product" type="text" minlength="2" maxlength="100" required placeholder="Ex. : Pizza Reine">
+        <fieldset class="review-rating">
+          <legend data-fr="Votre note" data-en="Your rating">Votre note</legend>
+          <div class="review-rating-buttons" role="group" aria-label="Note sur cinq étoiles">
+            <button type="button" class="review-star" data-rating="1" aria-label="1 étoile">☆</button>
+            <button type="button" class="review-star" data-rating="2" aria-label="2 étoiles">☆</button>
+            <button type="button" class="review-star" data-rating="3" aria-label="3 étoiles">☆</button>
+            <button type="button" class="review-star" data-rating="4" aria-label="4 étoiles">☆</button>
+            <button type="button" class="review-star" data-rating="5" aria-label="5 étoiles">☆</button>
+          </div>
+          <input type="hidden" id="reviewRating" name="rating" value="0">
+        </fieldset>
+        <label for="reviewComment" data-fr="Votre commentaire" data-en="Your review">Votre commentaire</label>
+        <textarea id="reviewComment" name="comment" minlength="10" maxlength="1200" rows="5" required data-placeholder-fr="Qu'avez-vous apprécié ? Que pouvons-nous améliorer ?" data-placeholder-en="What did you enjoy? What could we improve?" placeholder="Qu'avez-vous apprécié ? Que pouvons-nous améliorer ?"></textarea>
+        <label for="reviewOrder" data-fr="Référence de commande (facultatif)" data-en="Order reference (optional)">Référence de commande (facultatif)</label>
+        <input id="reviewOrder" name="orderReference" type="text" maxlength="40" placeholder="Ex. : OP123456">
+        <div class="review-honeypot" aria-hidden="true">
+          <label for="reviewWebsite">Ne pas remplir</label>
+          <input id="reviewWebsite" name="website" type="text" tabindex="-1" autocomplete="off">
+        </div>
+        <button class="review-submit" id="reviewSubmit" type="submit" data-fr="Envoyer mon avis" data-en="Submit my review">Envoyer mon avis</button>
+        <p class="review-privacy" data-fr="Votre avis sera vérifié par notre équipe avant sa publication. Vos coordonnées ne sont pas affichées." data-en="Our team will review your feedback before publication. Your contact details are not displayed.">Votre avis sera vérifié par notre équipe avant sa publication. Vos coordonnées ne sont pas affichées.</p>
+        <p class="review-form-status" id="reviewFormStatus" role="status" aria-live="polite"></p>
+      </form>
+      <div class="reviews-list-wrap">
+        <div class="reviews-list-heading">
+          <h3 data-fr="Expériences partagées" data-en="Shared experiences">Expériences partagées</h3>
+          <span data-fr="Avis vérifiés par OlaPrestige" data-en="Reviews checked by OlaPrestige">Avis vérifiés par OlaPrestige</span>
+        </div>
+        <div class="avis-grid" id="reviewsList" aria-live="polite">
+          <p class="reviews-empty" data-fr="Chargement des avis…" data-en="Loading reviews…">Chargement des avis…</p>
+        </div>
       </div>
     </div>
   </div>
