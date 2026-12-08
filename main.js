@@ -306,38 +306,37 @@ function openCheckout() {
 function closeCheckout() {
   document.getElementById('modalOv').classList.remove('on');
 }
+function getCheckoutFulfillment() {
+  return document.querySelector('input[name="checkoutFulfillment"]:checked')?.value || 'delivery';
+}
+function updateCheckoutFulfillmentFields() {
+  const delivery = getCheckoutFulfillment() === 'delivery';
+  document.getElementById('checkoutZoneGroup').style.display = delivery ? '' : 'none';
+  document.getElementById('checkoutAddressGroup').style.display = delivery ? '' : 'none';
+  document.getElementById('cZone').required = delivery;
+  document.getElementById('cAddress').required = delivery;
+}
+document.querySelectorAll('input[name="checkoutFulfillment"]').forEach(input => input.addEventListener('change', updateCheckoutFulfillmentFields));
+updateCheckoutFulfillmentFields();
 document.getElementById('modalOv').addEventListener('click', e => {
   if (e.target === document.getElementById('modalOv')) closeCheckout();
 });
 
 function sendOrder() {
   if (!guardStoreOpen()) return;
-  const name  = document.getElementById('cName').value.trim();
-  const zone  = document.getElementById('cZone').value.trim();
+  const name = document.getElementById('cName').value.trim();
+  const fulfillment = getCheckoutFulfillment();
+  const zone = document.getElementById('cZone').value.trim();
+  const address = document.getElementById('cAddress').value.trim();
   const phone = document.getElementById('cPhone').value.trim();
-  const note  = document.getElementById('cNote').value.trim();
+  const note = document.getElementById('cNote').value.trim();
   const fr = lang === 'fr';
-  if (!name)  { toast(fr ? '⚠️ Entrez votre nom' : '⚠️ Enter your name'); return; }
-  if (!zone)  { toast(fr ? '⚠️ Entrez votre quartier' : '⚠️ Enter your area'); return; }
+  if (!name) { toast(fr ? '⚠️ Entrez votre nom' : '⚠️ Enter your name'); return; }
+  if (fulfillment === 'delivery' && !zone) { toast(fr ? '⚠️ Entrez votre quartier' : '⚠️ Enter your area'); return; }
+  if (fulfillment === 'delivery' && !address) { toast(fr ? '⚠️ Entrez votre adresse précise' : '⚠️ Enter your full delivery address'); return; }
   if (!phone) { toast(fr ? '⚠️ Entrez votre téléphone' : '⚠️ Enter your phone'); return; }
   const sub = cartSubtotal();
-  let msg = `✦ *COMMANDE OLAPRESTIGE*\n\n`;
-  msg += `👤 *${fr?'Client':'Customer'} :* ${name}\n`;
-  msg += `📍 *${fr?'Zone':'Area'} :* ${zone}\n`;
-  msg += `📞 *${fr?'Téléphone':'Phone'} :* ${phone}\n\n`;
-  msg += `🍽️ *${fr?'Commande':'Order'} :*\n`;
-  cart.forEach(i => {
-    const n = fr ? i.nameFr : i.nameEn;
-    msg += `• ${n} × ${i.qty} — ${fmt(i.price*i.qty)}\n`;
-  });
-  msg += `\n💰 *${fr?'Sous-total':'Subtotal'} :* ${fmt(sub)}`;
-  if (note) msg += `\n📝 *Note :* ${note}`;
-  msg += '\n\n_olaprestige.rodrichchoco-24f.workers.dev_';
-
-  // Afficher le reçu visuel stylé avant de rediriger vers WhatsApp
-  showReceipt({ name, zone, phone, note, items: [...cart], subtotal: sub, fr, waMsg: msg });
-
-  // Le panier est conservé tant que WhatsApp n'a pas été ouvert avec succès.
+  showReceipt({ name, zone, address, phone, note, items: [...cart], subtotal: sub, fr, fulfillment, deliveryFee: fulfillment === 'delivery' ? DELIVERY_FEE : 0 });
   closeCheckout();
 }
 
@@ -363,7 +362,7 @@ function buildReceiptWhatsAppMessage(order) {
   const amountToSend = orderTotal + withdrawalFee;
   let msg = `✦ *${fr ? 'COMMANDE OLAPRESTIGE' : 'OLAPRESTIGE ORDER'}*\n\n`;
   msg += `👤 *${fr ? 'Client' : 'Customer'} :* ${order.name}\n`;
-  msg += `📍 *${fr ? 'Zone' : 'Area'} :* ${order.zone}\n`;
+  if (isDelivery) msg += `📍 *${fr ? 'Zone' : 'Area'} :* ${order.zone}\n`;
   msg += `📞 *${fr ? 'Téléphone' : 'Phone'} :* ${order.phone}\n`;
   if (order.address) msg += `🏠 *${fr ? 'Adresse' : 'Address'} :* ${order.address}\n`;
   msg += `\n🍽️ *${fr ? 'Commande' : 'Order'} :*\n`;
@@ -426,7 +425,7 @@ function showReceipt(order) {
 
       <div class="receipt-client">
         <div><span>${order.fr ? 'Client' : 'Customer'}</span><strong>${order.name}</strong></div>
-        <div><span>${order.fr ? 'Zone' : 'Area'}</span><strong>${order.zone}</strong></div>
+        ${order.fulfillment === 'delivery' ? `<div><span>${order.fr ? 'Quartier' : 'Area'}</span><strong>${order.zone}</strong></div><div><span>${order.fr ? 'Adresse' : 'Address'}</span><strong>${order.address}</strong></div>` : ''}
         <div><span>${order.fr ? 'Téléphone' : 'Phone'}</span><strong>${order.phone}</strong></div>
       </div>
 
