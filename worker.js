@@ -302,8 +302,9 @@ async function handleAccount(request, env) {
       headers:{"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store","Set-Cookie":accountCookie(token)}
     });
   } catch (error) {
-    console.error("Account API error:",diagnosticStage,error?.message || "Unknown error");
-    return json({error:"account_request_failed",diagnostic:diagnosticStage},500);
+    const diagnosticError = String(error?.name || "Error") + ": " + String(error?.message || "Unknown error");
+    console.error("Account API error:",diagnosticStage,diagnosticError);
+    return json({error:"account_request_failed",diagnostic:diagnosticStage,diagnosticError:diagnosticError.slice(0,220)},500);
   }
 }
 
