@@ -134,11 +134,11 @@ function showAuth(){profile.hidden=true;auth.hidden=false}
 async function request(path,body){
  const response=await fetch('/api/account/'+path,{method:body?'POST':'GET',credentials:'same-origin',headers:body?{'Content-Type':'application/json','Accept':'application/json'}:{'Accept':'application/json'},body:body?JSON.stringify(body):undefined});
  const data=await response.json().catch(()=>({}));
- if(!response.ok){const err=new Error(data.error||'request_failed');err.diagnostic=data.diagnostic||'';throw err;}
+ if(!response.ok){const err=new Error(data.error||'request_failed');err.diagnostic=data.diagnostic||'';err.diagnosticError=data.diagnosticError||'';throw err;}
  return data;
 }
 function errorText(code,diagnostic){
- if(code==='account_request_failed'&&diagnostic){const stages={request_parse:'lecture des données',rate_limit:'contrôle anti-abus',password_hash:'préparation de la sécurisation du mot de passe',password_salt:'génération du sel cryptographique',password_import:'préparation de la clé cryptographique',password_derive:'calcul du hash PBKDF2',password_encode:'conversion du hash',customer_insert:'enregistrement du compte',record_attempt:'journalisation',create_session:'création de la session'};return 'Erreur technique pendant '+(stages[diagnostic]||'le traitement du compte')+'. Réessayez plus tard.';}
+ if(code==='account_request_failed'&&diagnostic){const stages={request_parse:'lecture des données',rate_limit:'contrôle anti-abus',password_hash:'préparation de la sécurisation du mot de passe',password_salt:'génération du sel cryptographique',password_import:'préparation de la clé cryptographique',password_derive:'calcul du hash PBKDF2',password_encode:'conversion du hash',customer_insert:'enregistrement du compte',record_attempt:'journalisation',create_session:'création de la session'};return 'Erreur technique pendant '+(stages[diagnostic]||'le traitement du compte')+'. Référence : '+(diagnostic||'inconnue')+'. '+(window.__accountDiagnosticError||'Réessayez plus tard.');}
  const map={invalid_origin:'La page du compte a été ouverte depuis une adresse incompatible. Rechargez le site officiel.',invalid_credentials:'E-mail ou mot de passe incorrect.',email_unavailable:'Cette adresse e-mail est déjà utilisée.',weak_password:'Le mot de passe doit contenir au moins 10 caractères, une lettre et un chiffre.',invalid_name:'Veuillez saisir un nom valide.',too_many_attempts:'Trop de tentatives. Réessayez dans quelques minutes.',consent_required:'Veuillez accepter les informations relatives à vos données.',account_unavailable:'Le service de compte est momentanément indisponible.'};
  return map[code]||'Une erreur est survenue. Veuillez réessayer.';
 }
