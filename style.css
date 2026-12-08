@@ -3368,3 +3368,41 @@ body {
 @media (prefers-reduced-motion:reduce) {
  .featured-slide,.featured-arrow,.featured-link,.featured-dot { transition:none; }
 }
+
+
+/* CORRECTION — vrai diaporama plein cadre */
+.featured-showcase { padding:34px max(14px,calc((100vw - 1180px)/2)) 30px!important; }
+.featured-head { margin-bottom:14px!important; }
+.featured-slider {
+  display:block!important; position:relative!important; height:clamp(300px,48vw,540px)!important;
+  min-height:0!important; overflow:hidden!important; border-radius:16px!important;
+  background:#15130f!important; isolation:isolate;
+}
+.featured-slide {
+  display:block!important; position:absolute!important; inset:0!important;
+  width:100%!important; height:100%!important; opacity:1!important; visibility:visible!important;
+  transform:translateX(100%); transition:transform .72s cubic-bezier(.22,.7,.25,1)!important;
+  z-index:1!important; overflow:hidden;
+}
+.featured-slide.is-active { transform:translateX(0)!important; z-index:2!important; }
+.featured-slide.is-before { transform:translateX(-100%)!important; z-index:1!important; }
+.featured-slide.is-after { transform:translateX(100%)!important; z-index:1!important; }
+.featured-slide img {
+  display:block!important; position:absolute!important; inset:0!important;
+  width:100%!important; height:100%!important; object-fit:cover!important;
+}
+.featured-shade {
+  position:absolute!important; inset:0!important;
+  background:linear-gradient(0deg,rgba(0,0,0,.82) 0%,rgba(0,0,0,.24) 42%,rgba(0,0,0,.02) 78%)!important;
+}
+.featured-copy { left:clamp(18px,4vw,52px)!important; right:20px!important; bottom:clamp(20px,4vw,42px)!important; width:min(560px,85%)!important; }
+.featured-copy h3 { font-size:clamp(30px,5vw,48px)!important; margin-bottom:8px!important; }
+.featured-copy p { max-width:470px!important; margin-bottom:13px!important; }
+.featured-tag { margin-bottom:8px!important; }
+@media(max-width:639px) {
+ .featured-showcase { padding:26px 12px 24px!important; }
+ .featured-slider { height:410px!important; border-radius:12px!important; }
+ .featured-copy { left:17px!important; right:17px!important; bottom:20px!important; width:auto!important; }
+ .featured-copy h3 { font-size:34px!important; }
+ .featured-copy p { font-size:12px!important; }
+}
