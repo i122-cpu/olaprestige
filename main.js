@@ -365,7 +365,7 @@ function buildReceiptWhatsAppMessage(order) {
   msg += `👤 *${fr ? 'Client' : 'Customer'} :* ${order.name}\n`;
   if (isDelivery) msg += `📍 *${fr ? 'Zone' : 'Area'} :* ${order.zone}\n`;
   msg += `📞 *${fr ? 'Téléphone' : 'Phone'} :* ${order.phone}\n`;
-  if (order.address) msg += `🏠 *${fr ? 'Adresse' : 'Address'} :* ${order.address}\n`;
+  if (isDelivery && order.address) msg += `🏠 *${fr ? 'Adresse' : 'Address'} :* ${order.address}\n`;
   msg += `\n🍽️ *${fr ? 'Commande' : 'Order'} :*\n`;
   order.items.forEach(item => {
     const name = fr ? item.nameFr : item.nameEn;
@@ -380,8 +380,6 @@ function buildReceiptWhatsAppMessage(order) {
     msg += `\n* ${fr ? 'Frais de retrait MTN' : 'MTN withdrawal fee'} :* ${fmt(withdrawalFee)}`;
     msg += `\n📲 *${fr ? 'Montant à envoyer' : 'Amount to send'} :* ${fmt(amountToSend)}`;
     msg += `\n*MTN MoMo : 01 52 37 22 75*`;
-  } else {
-    msg += `\n💳 *${fr ? 'Total à payer' : 'Amount due'} :* ${fmt(orderTotal)}`;
   }
   if (isDelivery) msg += `\n⏱️ *${fr ? 'Délai de préparation et de livraison' : 'Preparation and delivery time'} :* ${fr ? 'À confirmer par l’équipe sur WhatsApp après vérification de la disponibilité et de la charge de travail.' : 'To be confirmed by our team on WhatsApp after checking product availability and workload.'}`;
   if (order.note) msg += `\n📝 *${fr ? 'Note' : 'Note'} :* ${order.note}`;
@@ -675,12 +673,13 @@ function sendSuggestion() {
   if (!name) { toast(fr ? '⚠️ Entrez votre nom' : '⚠️ Enter your name'); return; }
   if (!dish) { toast(fr ? '⚠️ Entrez le nom du plat' : '⚠️ Enter the dish name'); return; }
 
-  let msg = `✦ *${fr ? 'PROPOSITION DE PLAT' : 'DISH SUGGESTION'} — OlaPrestige*\n\n`;
+  let msg = `Bonjour OlaPrestige,\n\n✦ *${fr ? 'PROPOSITION DE PLAT' : 'DISH SUGGESTION'}*\n`;
   msg += `👤 *${fr ? 'Nom' : 'Name'} :* ${name}\n`;
   msg += `🍽️ *${fr ? 'Plat proposé' : 'Suggested dish'} :* ${dish}\n`;
   if (desc)   msg += `📝 *${fr ? 'Description' : 'Description'} :* ${desc}\n`;
-  if (budget) msg += `💰 *${fr ? 'Budget proposé' : 'Proposed budget'} :* ${budget} F\n`;
-  msg += `\n_olaprestige.rodrichchoco-24f.workers.dev_`;
+  if (budget) msg += `💰 *${fr ? 'Budget proposé' : 'Proposed budget'} :* ${budget} FCFA\n`;
+  msg += `\n\n${fr ? 'Merci d’étudier cette proposition et de me faire un retour.' : 'Please review this suggestion and let me know your feedback.'}`;
+  msg += `\n\n_olaprestige.rodrichchoco-24f.workers.dev_`;
 
   window.open('https://wa.me/2290152372275?text=' + encodeURIComponent(msg), '_blank');
 
