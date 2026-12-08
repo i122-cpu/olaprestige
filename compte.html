@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,follow">
+<title>Mon compte — OlaPrestige</title>
+<meta name="description" content="Accédez à votre espace client OlaPrestige.">
+<link rel="icon" href="logo.png">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+.account-page{min-height:100vh;background:radial-gradient(circle at 12% 0%,rgba(201,168,76,.13),transparent 35%),linear-gradient(145deg,#11110f,#242117 65%,#11110f);padding:34px 16px 70px;color:#f7f1e4;font-family:Inter,sans-serif}
+.account-wrap{width:min(100%,980px);margin:0 auto}
+.account-top{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:42px}
+.account-brand{display:flex;align-items:center;gap:12px;color:#f6edda;text-decoration:none}
+.account-brand img{width:48px;height:48px;object-fit:contain}
+.account-brand strong{display:block;font-family:'Cormorant Garamond',serif;font-size:25px;letter-spacing:.03em}
+.account-brand small{display:block;color:#c9a84c;font-size:10px;letter-spacing:.12em;text-transform:uppercase}
+.account-back{color:#e8c97a;text-decoration:none;font-size:12px;border:1px solid rgba(201,168,76,.35);padding:10px 14px;border-radius:30px}
+.account-back:hover{background:rgba(201,168,76,.1)}
+.account-heading{text-align:center;margin:0 auto 30px;max-width:560px}
+.account-kicker{font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:#c9a84c}
+.account-heading h1{font:600 clamp(34px,6vw,50px)/1.05 'Cormorant Garamond',serif;margin:10px 0;color:#f8f1e4}
+.account-heading p{font-size:13px;line-height:1.7;color:#bcb5a7;margin:0}
+.account-panel{display:grid;grid-template-columns: .9fr 1.1fr;background:#f8f5ed;color:#24221c;border-radius:18px;overflow:hidden;box-shadow:0 28px 80px rgba(0,0,0,.35);border:1px solid rgba(232,201,122,.3)}
+.account-aside{padding:42px 34px;background:linear-gradient(150deg,#30291c,#151512);color:#f5eedf;display:flex;flex-direction:column;justify-content:space-between;min-height:490px}
+.account-aside h2{font:600 32px/1.1 'Cormorant Garamond',serif;margin:18px 0 12px}
+.account-aside p{font-size:12px;line-height:1.8;color:#c6bdac}
+.account-benefits{list-style:none;padding:0;margin:30px 0 0;display:grid;gap:15px;font-size:12px;color:#e9dfca}
+.account-benefits li:before{content:'✦';color:#d9b65e;margin-right:10px}
+.account-aside-foot{font-size:10px;color:#a99e88;line-height:1.6}
+.account-main{padding:38px clamp(20px,5vw,48px);min-width:0}
+.account-tabs{display:flex;gap:8px;padding:5px;background:#eee8dc;border-radius:10px;margin-bottom:27px}
+.account-tab{flex:1;border:0;border-radius:7px;padding:12px 10px;background:transparent;color:#716a5d;font:600 12px Inter,sans-serif;cursor:pointer}
+.account-tab.is-active{background:#fff;color:#30291d;box-shadow:0 2px 8px rgba(0,0,0,.07)}
+.account-form h2,.account-profile h2{font:600 29px 'Cormorant Garamond',serif;margin:0 0 5px;color:#25221b}
+.account-form>p,.account-profile>p{font-size:11px;color:#777064;line-height:1.6;margin:0 0 20px}
+.account-field{display:block;margin:14px 0}
+.account-field span{display:block;font-size:11px;font-weight:600;color:#383329;margin-bottom:7px}
+.account-field input{width:100%;height:46px;border:1px solid #dcd4c5;border-radius:8px;background:#fff;padding:0 13px;font:400 13px Inter,sans-serif;color:#24221c;outline:none}
+.account-field input:focus{border-color:#b58b32;box-shadow:0 0 0 3px rgba(201,168,76,.13)}
+.account-consent{display:flex;align-items:flex-start;gap:9px;font-size:10px;line-height:1.6;color:#6f685b;margin:16px 0}
+.account-consent input{margin-top:2px;accent-color:#b58b32}
+.account-consent a{color:#856321}
+.account-submit{width:100%;min-height:48px;border:1px solid #a98336;border-radius:8px;background:linear-gradient(135deg,#2c281f,#11110f);color:#f1d48f;font:600 12px Inter,sans-serif;letter-spacing:.04em;cursor:pointer;transition:transform .2s,box-shadow .2s}
+.account-submit:hover{transform:translateY(-1px);box-shadow:0 8px 18px rgba(0,0,0,.16)}
+.account-submit:disabled{opacity:.6;cursor:wait;transform:none}
+.account-message{min-height:20px;margin:13px 0 0;font-size:11px;line-height:1.6;color:#356b45}
+.account-message.is-error{color:#a33b32}
+.account-note{background:#f2ead8;border-left:3px solid #c9a84c;padding:12px 13px;margin-top:18px;font-size:10px;line-height:1.65;color:#62563e}
+.account-profile-card{border:1px solid #e2d8c6;border-radius:12px;padding:18px;margin:18px 0;background:#fff}
+.account-profile-row{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #eee8de;font-size:12px}
+.account-profile-row:last-child{border:0}
+.account-profile-row span{color:#81796c}
+.account-logout{border:1px solid #c9a84c;background:transparent;color:#5b4720;border-radius:8px;padding:12px 18px;font:600 11px Inter,sans-serif;cursor:pointer}
+[hidden]{display:none!important}
+@media(max-width:760px){.account-panel{grid-template-columns:1fr}.account-aside{min-height:0;padding:27px 25px}.account-aside h2{font-size:27px}.account-benefits{grid-template-columns:1fr 1fr;margin:18px 0}.account-aside-foot{display:none}.account-main{padding:28px 22px}.account-top{margin-bottom:30px}}
+@media(max-width:420px){.account-page{padding:22px 12px 45px}.account-brand img{width:40px;height:40px}.account-brand strong{font-size:21px}.account-back{padding:9px 11px;font-size:10px}.account-benefits{grid-template-columns:1fr}.account-aside{padding:24px 20px}.account-main{padding:25px 17px}}
+@media(prefers-reduced-motion:reduce){.account-submit,.account-back{transition:none}}
+</style>
+</head>
+<body>
+<main class="account-page">
+<div class="account-wrap">
+<div class="account-top">
+<a class="account-brand" href="index.html"><img src="logo.png" alt=""><span><strong>OlaPrestige</strong><small>Le goût en abondance</small></span></a>
+<a class="account-back" href="index.html">← Retour au site</a>
+</div>
+<div class="account-heading"><span class="account-kicker">Espace client</span><h1>Votre expérience, à votre rythme.</h1><p>Retrouvez votre profil OlaPrestige dans un espace personnel, sécurisé et simple à utiliser.</p></div>
+<section class="account-panel" aria-label="Espace client OlaPrestige">
+<aside class="account-aside">
+<div><span class="account-kicker">Bienvenue chez OlaPrestige</span><h2>Un compte. Une expérience plus fluide.</h2><p>Créez votre espace client pour préparer les prochaines fonctionnalités de votre expérience culinaire.</p>
+<ul class="account-benefits"><li>Profil personnel</li><li>Coordonnées enregistrées</li><li>Favoris à venir</li><li>Suivi des commandes à venir</li></ul></div>
+<div class="account-aside-foot">Vos données de compte sont stockées de manière sécurisée. Ne partagez jamais votre mot de passe.</div>
+</aside>
+<div class="account-main">
+<div id="accountAuth">
+<div class="account-tabs" role="tablist"><button class="account-tab is-active" id="tabLogin" type="button" role="tab" aria-selected="true">Connexion</button><button class="account-tab" id="tabRegister" type="button" role="tab" aria-selected="false">Créer un compte</button></div>
+<form class="account-form" id="loginForm" autocomplete="on">
+<h2>Ravi de vous revoir.</h2><p>Connectez-vous à votre espace OlaPrestige.</p>
+<label class="account-field"><span>Adresse e-mail</span><input id="loginEmail" name="email" type="email" autocomplete="username" required maxlength="254" placeholder="exemple@email.com"></label>
+<label class="account-field"><span>Mot de passe</span><input id="loginPassword" name="password" type="password" autocomplete="current-password" required maxlength="128" placeholder="Votre mot de passe"></label>
+<button class="account-submit" id="loginSubmit" type="submit">Se connecter</button>
+<p class="account-message" id="loginMessage" role="status" aria-live="polite"></p>
+</form>
+<form class="account-form" id="registerForm" hidden autocomplete="on">
+<h2>Créer votre compte.</h2><p>Quelques informations suffisent pour commencer.</p>
+<label class="account-field"><span>Nom complet</span><input id="registerName" name="name" type="text" autocomplete="name" required minlength="2" maxlength="80" placeholder="Votre nom"></label>
+<label class="account-field"><span>Adresse e-mail</span><input id="registerEmail" name="email" type="email" autocomplete="email" required maxlength="254" placeholder="exemple@email.com"></label>
+<label class="account-field"><span>Téléphone (facultatif)</span><input id="registerPhone" name="phone" type="tel" autocomplete="tel" maxlength="24" placeholder="+229 ..."></label>
+<label class="account-field"><span>Mot de passe (10 caractères minimum, lettres et chiffres)</span><input id="registerPassword" name="password" type="password" autocomplete="new-password" required minlength="10" maxlength="128" placeholder="Créer un mot de passe"></label>
+<label class="account-consent"><input id="accountConsent" type="checkbox" required><span>J’accepte le traitement de mes données pour la gestion de mon compte et j’ai lu les <a href="legal.html" target="_blank" rel="noopener">informations légales</a>.</span></label>
+<button class="account-submit" id="registerSubmit" type="submit">Créer mon compte</button>
+<p class="account-message" id="registerMessage" role="status" aria-live="polite"></p>
+<div class="account-note">La connexion et la création du compte sont disponibles. La vérification de l’adresse e-mail et la récupération du mot de passe seront activées après configuration du service d’envoi d’e-mails OlaPrestige.</div>
+</form>
+</div>
+<section class="account-profile" id="accountProfile" hidden>
+<span class="account-kicker">Votre espace personnel</span><h2 id="profileGreeting">Bienvenue.</h2><p>Votre compte OlaPrestige est actif.</p>
+<div class="account-profile-card">
+<div class="account-profile-row"><span>Nom</span><strong id="profileName"></strong></div>
+<div class="account-profile-row"><span>E-mail</span><strong id="profileEmail"></strong></div>
+<div class="account-profile-row"><span>Téléphone</span><strong id="profilePhone">Non renseigné</strong></div>
+<div class="account-profile-row"><span>Adresse e-mail</span><strong id="profileVerified">Non vérifiée</strong></div>
+</div>
+<div class="account-note" id="profileNotice">La vérification de l’adresse e-mail sera activée après configuration du service d’envoi.</div>
+<button class="account-logout" id="logoutButton" type="button">Se déconnecter</button>
+</section>
+</div>
+</section>
+</div>
+</main>
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const auth=$('accountAuth'), profile=$('accountProfile');
+function message(id,text,error){const el=$(id);el.textContent=text;el.classList.toggle('is-error',!!error)}
+function setTab(which){
+ const login=which==='login';
+ $('loginForm').hidden=!login;$('registerForm').hidden=login;
+ $('tabLogin').classList.toggle('is-active',login);$('tabRegister').classList.toggle('is-active',!login);
+ $('tabLogin').setAttribute('aria-selected',String(login));$('tabRegister').setAttribute('aria-selected',String(!login));
+}
+function showProfile(customer){
+ auth.hidden=true;profile.hidden=false;
+ $('profileGreeting').textContent='Bonjour, '+customer.name+'.';
+ $('profileName').textContent=customer.name;$('profileEmail').textContent=customer.email;
+ $('profilePhone').textContent=customer.phone||'Non renseigné';
+ $('profileVerified').textContent=customer.emailVerified?'Vérifiée':'Non vérifiée';
+ $('profileNotice').hidden=!!customer.emailVerified;
+}
+function showAuth(){profile.hidden=true;auth.hidden=false}
+async function request(path,body){
+ const response=await fetch('/api/account/'+path,{method:body?'POST':'GET',credentials:'same-origin',headers:body?{'Content-Type':'application/json','Accept':'application/json'}:{'Accept':'application/json'},body:body?JSON.stringify(body):undefined});
+ const data=await response.json().catch(()=>({}));
+ if(!response.ok)throw new Error(data.error||'request_failed');
+ return data;
+}
+function errorText(code){
+ const map={invalid_credentials:'E-mail ou mot de passe incorrect.',email_unavailable:'Cette adresse e-mail est déjà utilisée.',weak_password:'Le mot de passe doit contenir au moins 10 caractères, une lettre et un chiffre.',invalid_name:'Veuillez saisir un nom valide.',too_many_attempts:'Trop de tentatives. Réessayez dans quelques minutes.',consent_required:'Veuillez accepter les informations relatives à vos données.',account_unavailable:'Le service de compte est momentanément indisponible.'};
+ return map[code]||'Une erreur est survenue. Veuillez réessayer.';
+}
+$('tabLogin').addEventListener('click',()=>setTab('login'));
+$('tabRegister').addEventListener('click',()=>setTab('register'));
+$('loginForm').addEventListener('submit',async e=>{
+ e.preventDefault();const button=$('loginSubmit');button.disabled=true;message('loginMessage','Connexion en cours…');
+ try{const data=await request('login',{email:$('loginEmail').value.trim(),password:$('loginPassword').value});showProfile(data.customer)}
+ catch(err){message('loginMessage',errorText(err.message),true)}
+ finally{button.disabled=false}
+});
+$('registerForm').addEventListener('submit',async e=>{
+ e.preventDefault();const button=$('registerSubmit');button.disabled=true;message('registerMessage','Création du compte en cours…');
+ try{const data=await request('register',{name:$('registerName').value.trim(),email:$('registerEmail').value.trim(),phone:$('registerPhone').value.trim(),password:$('registerPassword').value,consent:$('accountConsent').checked});showProfile(data.customer)}
+ catch(err){message('registerMessage',errorText(err.message),true)}
+ finally{button.disabled=false}
+});
+$('logoutButton').addEventListener('click',async()=>{
+ try{await request('logout',{});showAuth();setTab('login');$('loginPassword').value=''}
+ catch(err){alert('La déconnexion a échoué. Réessayez.')}
+});
+request('me').then(data=>{if(data.authenticated)showProfile(data.customer)}).catch(()=>{});
+})();
+</script>
+</body>
+</html>
