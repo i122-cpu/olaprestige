@@ -241,12 +241,12 @@ async function handleAccount(request, env) {
     const password = String(body.password || "");
     const ip = request.headers.get("CF-Connecting-IP") || "";
     const ipHash = ip ? await accountDigest(ip + "|olaprestige-account-rate-limit") : null;
-    if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$/.test(email) || email.length > 254 || password.length > 128) {
+    if (!/^[^\s@]+@[^\s@]+\\.[^\s@]{2,}$/.test(email) || email.length > 254 || password.length > 128) {
       return json({error:"invalid_credentials"},400);
     }
     if (!(await accountRateLimit(db,email,ipHash))) return json({error:"too_many_attempts"},429);
     if (action === "register") {
-      const name = String(body.name || "").trim().replace(/\\s+/g," ");
+      const name = String(body.name || "").trim().replace(/\s+/g," ");
       const phone = String(body.phone || "").trim().slice(0,24);
       if (name.length < 2 || name.length > 80) return json({error:"invalid_name"},400);
       if (password.length < 10 || !/[A-Za-z]/.test(password) || !/[0-9]/.test(password)) {
