@@ -255,14 +255,14 @@ function sendEvtQuote() {
   if (!phone) { alert('Merci d’indiquer votre téléphone.'); return; }
   if (!guests) { alert('Merci d’indiquer le nombre d’invités.'); return; }
 
-  let msg = 'Bonjour OlaPrestige,\\n\\n🎉 *DEMANDE DE DEVIS ÉVÉNEMENT*\\n';
-  msg += '👤 *Nom :* ' + name + '\\n';
-  msg += '📞 *Téléphone :* ' + phone + '\\n';
-  msg += '🎊 *Type d’événement :* ' + type + '\\n';
-  if (date) msg += '📅 *Date prévue :* ' + date + '\\n';
-  msg += '👥 *Nombre d’invités :* ' + guests + '\\n';
-  if (details) msg += '\\n📝 *Précisions :* ' + details + '\\n';
-  msg += '\\nMerci de me contacter afin d’étudier ma demande et de préparer un devis.';
+  let msg = 'Bonjour OlaPrestige,\n\n🎉 *DEMANDE DE DEVIS ÉVÉNEMENT*\n';
+  msg += '👤 *Nom :* ' + name + '\n';
+  msg += '📞 *Téléphone :* ' + phone + '\n';
+  msg += '🎊 *Type d’événement :* ' + type + '\n';
+  if (date) msg += '📅 *Date prévue :* ' + date + '\n';
+  msg += '👥 *Nombre d’invités :* ' + guests + '\n';
+  if (details) msg += '\n📝 *Précisions :* ' + details + '\n';
+  msg += '\nMerci de me contacter afin d’étudier ma demande et de préparer un devis.';
 
   window.open('https://wa.me/2290152372275?text=' + encodeURIComponent(msg), '_blank');
 }
