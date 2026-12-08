@@ -79,16 +79,22 @@
         <a href="menu.html" class="btn-gold" data-fr="Voir le menu" data-en="View menu">Voir le menu</a>
       </div>
 
+      <div class="recap-fulfillment" id="recapFulfillment">
+        <strong data-fr="Comment souhaitez-vous recevoir votre commande ?" data-en="How would you like to receive your order?">Comment souhaitez-vous recevoir votre commande ?</strong>
+        <label><input type="radio" name="recapFulfillment" value="delivery"> 🚚 <span data-fr="Livraison (+1 000 FCFA)" data-en="Delivery (+1,000 FCFA)">Livraison (+1 000 FCFA)</span></label>
+        <label><input type="radio" name="recapFulfillment" value="pickup"> 🏪 <span data-fr="Retrait sur place (0 FCFA)" data-en="Pickup (0 FCFA)">Retrait sur place (0 FCFA)</span></label>
+        <small id="recapFulfillmentHint" data-fr="Choisissez une option pour calculer le total." data-en="Choose an option to calculate the total.">Choisissez une option pour calculer le total.</small>
+      </div>
       <div class="recap-totals" id="recapTotals">
         <div class="recap-row"><span data-fr="Sous-total" data-en="Subtotal">Sous-total</span><span id="recapSub">0 FCFA</span></div>
-        <div class="recap-row"><span data-fr="Livraison" data-en="Delivery">Livraison</span><span data-fr="1 000 FCFA" data-en="1,000 FCFA">1 000 FCFA</span></div>
-        <div class="recap-row recap-row-total"><strong data-fr="Total estimé" data-en="Estimated total">Total estimé</strong><strong id="recapTotal">0 FCFA</strong></div>
+        <div class="recap-row"><span data-fr="Livraison" data-en="Delivery">Livraison</span><span id="recapDeliveryFee">À choisir</span></div>
+        <div class="recap-row recap-row-total"><strong data-fr="Total estimé" data-en="Estimated total">Total estimé</strong><strong id="recapTotal">À confirmer</strong></div>
       </div>
     </div>
 
     <!-- COLONNE FORMULAIRE -->
     <div class="recap-form-col" id="recapFormCol">
-      <h2 class="recap-h2" data-fr="Informations de livraison" data-en="Delivery information">Informations de livraison</h2>
+      <h2 class="recap-h2" id="recapFormTitle" data-fr="Informations de commande" data-en="Order information">Informations de commande</h2>
 
       <div class="fg">
         <label data-fr="Nom complet *" data-en="Full name *">Nom complet *</label>
@@ -99,11 +105,11 @@
         <input type="tel" id="recapPhone" placeholder="+229 01 XX XX XX XX">
       </div>
       <div class="fg">
-        <label data-fr="Quartier *" data-en="Neighborhood *">Quartier *</label>
+        <label id="recapZoneLabel" data-fr="Quartier * (livraison)" data-en="Neighborhood * (delivery)">Quartier * (livraison)</label>
         <input type="text" id="recapZone" data-placeholder-fr="Ex: Akpakpa, Cadjehoun..." data-placeholder-en="Ex: Akpakpa, Cadjehoun..." placeholder="Ex: Akpakpa, Cadjehoun...">
       </div>
       <div class="fg">
-        <label data-fr="Adresse de livraison précise *" data-en="Precise delivery address *">Adresse de livraison précise *</label>
+        <label id="recapAddressLabel" data-fr="Adresse de livraison précise *" data-en="Precise delivery address *">Adresse de livraison précise *</label>
         <textarea id="recapAddress" data-placeholder-fr="Rue, repère proche, indications utiles pour le livreur..." data-placeholder-en="Street, nearby landmark, useful hints for the delivery person..." placeholder="Rue, repère proche, indications utiles pour le livreur..."></textarea>
       </div>
       <div class="fg">
@@ -170,6 +176,8 @@ function renderRecapPage() {
   if (formCol) formCol.style.display = 'block';
 
   const sub = cartSubtotal();
+  const fulfillment = document.querySelector('input[name="recapFulfillment"]:checked')?.value || null;
+  const fee = fulfillment === 'delivery' ? DELIVERY_FEE : 0;
 
   list.innerHTML = cart.map(item => {
     const nm = lang === 'en' ? item.nameEn : item.nameFr;
@@ -187,8 +195,22 @@ function renderRecapPage() {
     </div>`;
   }).join('');
 
-  document.getElementById('recapSub').textContent   = fmt(sub);
-  document.getElementById('recapTotal').textContent = fmt(sub + DELIVERY_FEE);
+  document.getElementById('recapSub').textContent = fmt(sub);
+  document.getElementById('recapDeliveryFee').textContent = fulfillment ? fmt(fee) : (lang === 'fr' ? 'À choisir' : 'Choose an option');
+  document.getElementById('recapTotal').textContent = fulfillment ? fmt(sub + fee) : (lang === 'fr' ? 'À confirmer' : 'To be confirmed');
+
+  const addressField = document.getElementById('recapAddress').closest('.fg');
+  const zoneField = document.getElementById('recapZone').closest('.fg');
+  const deliverySelected = fulfillment === 'delivery';
+  addressField.style.display = deliverySelected ? '' : (fulfillment === 'pickup' ? 'none' : '');
+  zoneField.style.display = deliverySelected ? '' : (fulfillment === 'pickup' ? 'none' : '');
+  document.getElementById('recapAddress').required = deliverySelected;
+  document.getElementById('recapZone').required = deliverySelected;
+  document.getElementById('recapFulfillmentHint').textContent = !fulfillment
+    ? (lang === 'fr' ? 'Choisissez une option pour calculer le total.' : 'Choose an option to calculate the total.')
+    : deliverySelected
+      ? (lang === 'fr' ? 'Livraison sélectionnée : 1 000 FCFA seront ajoutés.' : 'Delivery selected: 1,000 FCFA will be added.')
+      : (lang === 'fr' ? 'Retrait sélectionné : aucun frais de livraison.' : 'Pickup selected: no delivery fee.');
 }
 
 function confirmRecapOrder() {
@@ -204,9 +226,13 @@ function confirmRecapOrder() {
   if (!name)    { toast(fr ? '⚠️ Entrez votre nom' : '⚠️ Enter your name'); return; }
   if (!phone)   { toast(fr ? '⚠️ Entrez votre téléphone' : '⚠️ Enter your phone'); return; }
   if (!zone)    { toast(fr ? '⚠️ Entrez votre quartier' : '⚠️ Enter your area'); return; }
-  if (!address) { toast(fr ? '⚠️ Entrez votre adresse précise' : '⚠️ Enter your precise address'); return; }
+  const fulfillment = document.querySelector('input[name="recapFulfillment"]:checked')?.value;
+  if (!fulfillment) { toast(fr ? '⚠️ Choisissez livraison ou retrait' : '⚠️ Choose delivery or pickup'); return; }
+  if (fulfillment === 'delivery' && !zone) { toast(fr ? '⚠️ Entrez votre quartier' : '⚠️ Enter your area'); return; }
+  if (fulfillment === 'delivery' && !address) { toast(fr ? '⚠️ Entrez votre adresse précise' : '⚠️ Enter your precise address'); return; }
 
   const sub = cartSubtotal();
+  const deliveryFee = fulfillment === 'delivery' ? DELIVERY_FEE : 0;
 
   let msg = `✦ *${fr ? 'COMMANDE COMPLÈTE' : 'FULL ORDER'} — OlaPrestige*\\n\\n`;
   msg += `👤 *${fr ? 'Client' : 'Customer'} :* ${name}\\n`;
@@ -219,16 +245,21 @@ function confirmRecapOrder() {
     msg += `• ${nm} × ${item.qty} — ${fmt(item.price * item.qty)}\\n`;
   });
   msg += `\\n💰 *${fr ? 'Sous-total' : 'Subtotal'} :* ${fmt(sub)}`;
-  msg += `\\n🚚 *${fr ? 'Livraison' : 'Delivery'} :* ${fmt(DELIVERY_FEE)}`;
-  msg += `\\n⏱️ *${fr ? 'Délai de préparation et de livraison' : 'Preparation and delivery time'} :* ${fr ? 'À confirmer par l’équipe sur WhatsApp après vérification de la disponibilité et de la charge de travail.' : 'To be confirmed by our team on WhatsApp after checking product availability and workload.'}`;
+  msg += `\\n${fulfillment === 'delivery' ? '🚚' : '🏪'} *${fr ? 'Mode de réception' : 'Fulfillment'} :* ${fulfillment === 'delivery' ? (fr ? 'Livraison' : 'Delivery') : (fr ? 'Retrait sur place' : 'Pickup')}`;
+  msg += `\\n* ${fr ? 'Frais de livraison' : 'Delivery fee'} :* ${fmt(deliveryFee)}`;
+  msg += `\\n* ${fr ? 'Total de la commande' : 'Order total'} :* ${fmt(sub + deliveryFee)}`;
+  if (fulfillment === 'delivery') msg += `\\n⏱️ *${fr ? 'Délai de préparation et de livraison' : 'Preparation and delivery time'} :* ${fr ? 'À confirmer par l’équipe sur WhatsApp après vérification de la disponibilité et de la charge de travail.' : 'To be confirmed by our team on WhatsApp after checking product availability and workload.'}`;
   if (note) msg += `\\n📝 *Note :* ${note}`;
   msg += '\\n\\n_olaprestige.netlify.app/recap-commande_';
 
-  showReceipt({ name, zone: `${zone} — ${address}`, phone, note, items: [...cart], subtotal: sub, fr, waMsg: msg });
+  showReceipt({ name, zone: fulfillment === 'delivery' ? `${zone} — ${address}` : (fr ? 'Retrait sur place' : 'Pickup'), phone, address: fulfillment === 'delivery' ? address : '', note, items: [...cart], subtotal: sub, fr, fulfillment, deliveryFee, waMsg: msg });
 
 }
 
 document.addEventListener('DOMContentLoaded', () => {
+  document.querySelectorAll('input[name="recapFulfillment"]').forEach(input => {
+    input.addEventListener('change', renderRecapPage);
+  });
   setTimeout(renderRecapPage, 60);
 });
 </script>
