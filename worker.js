@@ -235,6 +235,7 @@ async function handleAccount(request, env) {
   }
   if (action !== "register" && action !== "login") return json({error:"not_found"},404);
   if (request.method !== "POST") return json({error:"method_not_allowed"},405);
+  let diagnosticStage = "request_parse";
   try {
     const body = await request.json();
     const email = String(body.email || "").trim().toLowerCase();
@@ -244,6 +245,7 @@ async function handleAccount(request, env) {
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || email.length > 254 || password.length > 128) {
       return json({error:"invalid_credentials"},400);
     }
+    diagnosticStage = "rate_limit";
     if (!(await accountRateLimit(db,email,ipHash))) return json({error:"too_many_attempts"},429);
     if (action === "register") {
       if (body.consent !== true) return json({error:"consent_required"},400);
@@ -258,13 +260,17 @@ async function handleAccount(request, env) {
         await accountRecordAttempt(db,email,ipHash,false);
         return json({error:"email_unavailable"},409);
       }
+      diagnosticStage = "password_hash";
       const salt = accountRandomToken().slice(0,32);
       const passwordHash = await accountPasswordHash(password,salt);
       const customerId = crypto.randomUUID();
+      diagnosticStage = "customer_insert";
       await db.prepare(
         "INSERT INTO customers (id,email,display_name,phone,password_hash,password_salt) VALUES (?,?,?,?,?,?)"
       ).bind(customerId,email,name,phone || null,passwordHash,salt).run();
+      diagnosticStage = "record_attempt";
       await accountRecordAttempt(db,email,ipHash,true);
+      diagnosticStage = "create_session";
       const token = await accountCreateSession(db,customerId);
       return new Response(JSON.stringify({
         success:true,customer:{id:customerId,email,name,phone,emailVerified:false},
@@ -292,8 +298,8 @@ async function handleAccount(request, env) {
       headers:{"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store","Set-Cookie":accountCookie(token)}
     });
   } catch (error) {
-    console.error("Account API error:",error?.message || "Unknown error");
-    return json({error:"account_request_failed"},500);
+    console.error("Account API error:",diagnosticStage,error?.message || "Unknown error");
+    return json({error:"account_request_failed",diagnostic:diagnosticStage},500);
   }
 }
 
