@@ -29,6 +29,18 @@ document.addEventListener('DOMContentLoaded', () => {
   updateCartUI();
 });
 
+/* ═══ AVIS CLIENTS — MESSAGE WHATSAPP ═══ */
+function openReviewWhatsApp(event) {
+  if (event) event.preventDefault();
+  const isEn = lang === 'en';
+  const message = isEn
+    ? 'Hello OlaPrestige,\\n\\nI would like to share feedback about my experience.\\n\\nOrder reference (if available):\\nRating (out of 5):\\nProduct(s) ordered:\\nWhat I enjoyed:\\nWhat we could improve:\\n\\nThank you for taking my feedback into account.'
+    : 'Bonjour OlaPrestige,\\n\\nJe souhaite partager mon retour sur mon expérience.\\n\\nRéférence de commande (si disponible) :\\nNote sur 5 :\\nProduit(s) commandé(s) :\\nCe que j’ai apprécié :\\nCe que nous pourrions améliorer :\\n\\nMerci de prendre en compte mon avis.';
+  const url = 'https://wa.me/2290152372275?text=' + encodeURIComponent(message);
+  window.open(url, '_blank', 'noopener,noreferrer');
+  return false;
+}
+
 /* ═══ STATUS ═══ */
 function getStoreHoursState() {
   const parts = new Intl.DateTimeFormat('en-US', {
