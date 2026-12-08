@@ -134,7 +134,7 @@ async function handleReviews(request, env) {
 
 const ACCOUNT_SESSION_COOKIE = "ola_session";
 const ACCOUNT_SESSION_SECONDS = 60 * 60 * 24 * 30;
-const ACCOUNT_PASSWORD_ITERATIONS = 120000;
+const ACCOUNT_PASSWORD_ITERATIONS = 100000;
 
 function accountCookie(token, maxAge = ACCOUNT_SESSION_SECONDS) {
   return ACCOUNT_SESSION_COOKIE + "=" + token + "; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=" + maxAge;
