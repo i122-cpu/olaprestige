@@ -146,8 +146,8 @@ function checkFidelity() {
     return;
   }
   const msg = isEn
-    ? `🎁 *LOYALTY CHECK* — Please tell me my order count for: ${phone}\\n\\n_Sent from olaprestige.netlify.app/fidelite_`
-    : `🎁 *VÉRIFICATION FIDÉLITÉ* — Merci de me dire où j'en suis pour le numéro : ${phone}\\n\\n_Envoyé depuis olaprestige.netlify.app/fidelite_`;
+    ? 'Hello OlaPrestige,\\n\\n🎁 *LOYALTY PROGRAM CHECK*\\nPhone number: ' + phone + '\\n\\nPlease confirm my number of validated orders and my progress toward the reward. Thank you.'
+    : 'Bonjour OlaPrestige,\\n\\n🎁 *SUIVI DU PROGRAMME DE FIDÉLITÉ*\\nNuméro utilisé pour mes commandes : ' + phone + '\\n\\nPouvez-vous me confirmer le nombre de commandes validées et mon avancement vers la récompense ? Merci.';
   window.open('https://wa.me/2290152372275?text=' + encodeURIComponent(msg), '_blank');
 }
 </script>
