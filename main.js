@@ -310,16 +310,22 @@ function getCheckoutFulfillment() {
   return document.querySelector('input[name="checkoutFulfillment"]:checked')?.value || 'delivery';
 }
 function updateCheckoutFulfillmentFields() {
+  const zoneGroup = document.getElementById('checkoutZoneGroup');
+  const addressGroup = document.getElementById('checkoutAddressGroup');
+  const zoneInput = document.getElementById('cZone');
+  const addressInput = document.getElementById('cAddress');
+  if (!zoneGroup || !addressGroup || !zoneInput || !addressInput) return;
   const delivery = getCheckoutFulfillment() === 'delivery';
-  document.getElementById('checkoutZoneGroup').style.display = delivery ? '' : 'none';
-  document.getElementById('checkoutAddressGroup').style.display = delivery ? '' : 'none';
-  document.getElementById('cZone').required = delivery;
-  document.getElementById('cAddress').required = delivery;
+  zoneGroup.style.display = delivery ? '' : 'none';
+  addressGroup.style.display = delivery ? '' : 'none';
+  zoneInput.required = delivery;
+  addressInput.required = delivery;
 }
 document.querySelectorAll('input[name="checkoutFulfillment"]').forEach(input => input.addEventListener('change', updateCheckoutFulfillmentFields));
 updateCheckoutFulfillmentFields();
-document.getElementById('modalOv').addEventListener('click', e => {
-  if (e.target === document.getElementById('modalOv')) closeCheckout();
+const checkoutOverlay = document.getElementById('modalOv');
+if (checkoutOverlay) checkoutOverlay.addEventListener('click', e => {
+  if (e.target === checkoutOverlay) closeCheckout();
 });
 
 function sendOrder() {
@@ -600,7 +606,8 @@ function doSearch(presetQuery) {
   }
 }
 
-document.getElementById('srchIn').addEventListener('keypress', e => { if(e.key==='Enter') doSearch(); });
+const searchInput = document.getElementById('srchIn');
+if (searchInput) searchInput.addEventListener('keypress', e => { if(e.key==='Enter') doSearch(); });
 
 // Si on arrive sur menu.html avec ?q=..., lancer la recherche automatiquement
 (function autoSearchFromQuery() {
