@@ -79,6 +79,57 @@ function detectExplicitCartRequest(messages) {
   };
 }
 
+async function handleReviews(request, env) {
+  if (!env.REVIEWS_DB) return json({error:"Reviews are temporarily unavailable"}, 503);
+  if (request.method === "GET") {
+    try {
+      const summary = await env.REVIEWS_DB.prepare(
+        "SELECT COUNT(*) AS count, COALESCE(AVG(rating), 0) AS average FROM reviews WHERE status = 'approved'"
+      ).first();
+      const {results = []} = await env.REVIEWS_DB.prepare(
+        "SELECT id, customer_name, rating, product, comment, created_at FROM reviews WHERE status = 'approved' ORDER BY created_at DESC LIMIT 30"
+      ).all();
+      return json({summary:{count:Number(summary?.count || 0),average:Number(summary?.average || 0)},reviews:results});
+    } catch (error) {
+      console.error("Reviews read error:", error?.message || "Unknown error");
+      return json({error:"Unable to load reviews"}, 500);
+    }
+  }
+  if (request.method !== "POST") return json({error:"Method not allowed"}, 405);
+  try {
+    const body = await request.json();
+    if (typeof body.website === "string" && body.website.trim()) return json({error:"Invalid submission"}, 400);
+    const name = String(body.name || "").trim().replace(/\s+/g," ");
+    const product = String(body.product || "").trim().replace(/\s+/g," ");
+    const comment = String(body.comment || "").trim();
+    const rating = Number(body.rating);
+    const orderReference = String(body.orderReference || "").trim().slice(0,40);
+    if (name.length < 2 || name.length > 60) return json({error:"Invalid name"}, 400);
+    if (product.length < 2 || product.length > 100) return json({error:"Invalid product"}, 400);
+    if (!Number.isInteger(rating) || rating < 1 || rating > 5) return json({error:"Invalid rating"}, 400);
+    if (comment.length < 10 || comment.length > 1200) return json({error:"Invalid comment"}, 400);
+
+    const ip = request.headers.get("CF-Connecting-IP");
+    let ipHash = null;
+    if (ip) {
+      const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(ip + "|olaprestige-review-limit"));
+      ipHash = Array.from(new Uint8Array(digest)).map(byte => byte.toString(16).padStart(2,"0")).join("");
+      const recent = await env.REVIEWS_DB.prepare(
+        "SELECT COUNT(*) AS total FROM reviews WHERE ip_hash = ? AND created_at >= strftime('%Y-%m-%dT%H:%M:%fZ','now','-1 day')"
+      ).bind(ipHash).first();
+      if (Number(recent?.total || 0) >= 2) return json({error:"rate_limited"}, 429);
+    }
+
+    await env.REVIEWS_DB.prepare(
+      "INSERT INTO reviews (id, customer_name, rating, product, comment, order_reference, status, ip_hash) VALUES (?, ?, ?, ?, ?, ?, 'pending', ?)"
+    ).bind(crypto.randomUUID(),name,rating,product,comment,orderReference || null,ipHash).run();
+    return json({success:true,message:"Review received and awaiting moderation."}, 201);
+  } catch (error) {
+    console.error("Reviews submission error:", error?.message || "Unknown error");
+    return json({error:"Unable to submit review"}, 500);
+  }
+}
+
 async function handleChat(request, env) {
   if (request.method !== "POST") return json({error:"Method not allowed"}, 405);
   try {
@@ -182,6 +233,7 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (url.pathname === "/api/chat") return handleChat(request, env);
+    if (url.pathname === "/api/reviews") return handleReviews(request, env);
     return env.ASSETS.fetch(request);
   }
 };
