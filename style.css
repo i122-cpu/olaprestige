@@ -4359,3 +4359,28 @@ button:disabled, button[disabled], .is-disabled {
     animation: none !important;
   }
 }
+
+
+/* Correctif compteur du panier dans l'en-tête : badge entièrement visible */
+.cart-btn {
+  overflow: visible;
+  isolation: auto;
+}
+.cart-n {
+  z-index: 5;
+  top: -7px;
+  right: -7px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 4px;
+  border-radius: 999px;
+  font-size: 11px;
+  line-height: 1;
+  font-weight: 800;
+  white-space: nowrap;
+  color: #111;
+  background: #fff;
+  border: 2px solid #C9A84C;
+  box-shadow: 0 2px 7px rgba(0,0,0,.35);
+  pointer-events: none;
+}
