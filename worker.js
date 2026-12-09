@@ -304,7 +304,7 @@ async function handleAccount(request, env) {
   } catch (error) {
     const diagnosticError = String(error?.name || "Error") + ": " + String(error?.message || "Unknown error");
     console.error("Account API error:",diagnosticStage,diagnosticError);
-    return json({error:"account_request_failed",diagnostic:diagnosticStage,diagnosticError:diagnosticError.slice(0,220)},500);
+    return json({error:"account_request_failed"},500);
   }
 }
 
