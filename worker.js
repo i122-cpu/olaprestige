@@ -79,6 +79,49 @@ function detectExplicitCartRequest(messages) {
   };
 }
 
+async function handleReviewAdmin(request, env) {
+  const db = env.REVIEWS_DB;
+  if (!db) return json({error:"service_unavailable"},503);
+  const url = new URL(request.url);
+  if (request.method === "POST") {
+    const origin = request.headers.get("Origin");
+    if (!origin || origin !== url.origin) return json({error:"invalid_origin"},403);
+  }
+  const customer = await accountCurrentCustomer(request, db);
+  if (!customer) return json({error:"authentication_required"},401);
+  const admin = await db.prepare(
+    "SELECT 1 AS allowed FROM review_admins WHERE customer_id = ? LIMIT 1"
+  ).bind(customer.id).first();
+  if (!admin) return json({error:"forbidden"},403);
+
+  if (request.method === "GET") {
+    const status = url.searchParams.get("status") || "pending";
+    if (!["pending","approved","rejected"].includes(status)) return json({error:"invalid_status"},400);
+    const {results = []} = await db.prepare(
+      "SELECT id, customer_name, rating, product, comment, order_reference, status, created_at FROM reviews WHERE status = ? ORDER BY created_at ASC LIMIT 100"
+    ).bind(status).all();
+    return json({reviews:results,status});
+  }
+  if (request.method !== "POST") return json({error:"method_not_allowed"},405);
+  try {
+    const body = await request.json();
+    const id = String(body.id || "").trim();
+    const action = String(body.action || "");
+    if (!/^[a-f0-9-]{36}$/i.test(id) || !["approve","reject"].includes(action)) {
+      return json({error:"invalid_request"},400);
+    }
+    const nextStatus = action === "approve" ? "approved" : "rejected";
+    const result = await db.prepare(
+      "UPDATE reviews SET status = ?, approved_at = CASE WHEN ? = 'approved' THEN strftime('%Y-%m-%dT%H:%M:%fZ','now') ELSE NULL END WHERE id = ? AND status = 'pending'"
+    ).bind(nextStatus,nextStatus,id).run();
+    if (!Number(result?.meta?.changes || 0)) return json({error:"review_not_pending"},409);
+    return json({success:true,status:nextStatus});
+  } catch (error) {
+    console.error("Review moderation error:",error?.message || "Unknown error");
+    return json({error:"moderation_failed"},500);
+  }
+}
+
 async function handleReviews(request, env) {
   if (!env.REVIEWS_DB) return json({error:"Reviews are temporarily unavailable"}, 503);
   if (request.method === "GET") {
@@ -412,6 +455,7 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (url.pathname === "/api/chat") return handleChat(request, env);
+    if (url.pathname === "/api/reviews/admin") return handleReviewAdmin(request, env);
     if (url.pathname === "/api/reviews") return handleReviews(request, env);
     if (url.pathname.startsWith("/api/account/")) return handleAccount(request, env);
     return env.ASSETS.fetch(request);
