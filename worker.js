@@ -457,6 +457,19 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (url.pathname === "/avis-admin.html") return new Response(REVIEW_ADMIN_HTML,{headers:{"Content-Type":"text/html; charset=utf-8","Cache-Control":"no-store","X-Robots-Tag":"noindex, nofollow"}});
+    if (url.pathname === "/" || url.pathname === "/index.html") {
+      const response = await env.ASSETS.fetch(request);
+      if (!response.ok) return response;
+      const html = await response.text();
+      const updated = html
+        .replaceAll("Avis vérifiés par OlaPrestige","Avis publiés après modération")
+        .replaceAll("Reviews checked by OlaPrestige","Reviews published after moderation");
+      if (updated === html) return new Response(html,response);
+      const headers = new Headers(response.headers);
+      headers.set("Content-Type","text/html; charset=utf-8");
+      headers.set("Cache-Control","no-store");
+      return new Response(updated,{status:response.status,statusText:response.statusText,headers});
+    }
     if (url.pathname === "/api/chat") return handleChat(request, env);
     if (url.pathname === "/api/reviews/admin") return handleReviewAdmin(request, env);
     if (url.pathname === "/api/reviews") return handleReviews(request, env);
