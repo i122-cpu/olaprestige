@@ -39,7 +39,7 @@
 .account-field{display:block;margin:14px 0}
 .account-field span{display:block;font-size:11px;font-weight:600;color:#383329;margin-bottom:7px}
 .account-field input{width:100%;height:46px;border:1px solid #dcd4c5;border-radius:8px;background:#fff;padding:0 13px;font:400 13px Inter,sans-serif;color:#24221c;outline:none}
-.account-field input:focus{border-color:#b58b32;box-shadow:0 0 0 3px rgba(201,168,76,.13)}
+.password-visibility{margin-left:7px;border:1px solid #dcd4c5;background:#fff;border-radius:7px;padding:7px 9px;cursor:pointer;vertical-align:middle}.account-field input:focus{border-color:#b58b32;box-shadow:0 0 0 3px rgba(201,168,76,.13)}
 .account-consent{display:flex;align-items:flex-start;gap:9px;font-size:10px;line-height:1.6;color:#6f685b;margin:16px 0}
 .account-consent input{margin-top:2px;accent-color:#b58b32}
 .account-consent a{color:#856321}
@@ -110,7 +110,7 @@
 <form class="account-form" id="loginForm" autocomplete="on">
 <h2>Ravi de vous revoir.</h2><p>Connectez-vous à votre espace OlaPrestige.</p>
 <label class="account-field"><span>Adresse e-mail</span><input id="loginEmail" name="email" type="email" autocomplete="username" required maxlength="254" placeholder="exemple@email.com"></label>
-<label class="account-field"><span>Mot de passe</span><input id="loginPassword" name="password" type="password" autocomplete="current-password" required maxlength="128" placeholder="Votre mot de passe"></label>
+<label class="account-field"><span>Mot de passe</span><input id="loginPassword" name="password" type="password" autocomplete="current-password" required maxlength="128" placeholder="Votre mot de passe"><button class="password-visibility" type="button" data-password-target="loginPassword" aria-label="Afficher le mot de passe" aria-pressed="false">👁️</button></label>
 <button class="account-submit" id="loginSubmit" type="submit">Se connecter</button>
 <p class="account-message" id="loginMessage" role="status" aria-live="polite"></p>
 </form>
@@ -119,7 +119,7 @@
 <label class="account-field"><span>Nom complet</span><input id="registerName" name="name" type="text" autocomplete="name" required minlength="2" maxlength="80" placeholder="Votre nom"></label>
 <label class="account-field"><span>Adresse e-mail</span><input id="registerEmail" name="email" type="email" autocomplete="email" required maxlength="254" placeholder="exemple@email.com"></label>
 <label class="account-field"><span>Téléphone (facultatif)</span><input id="registerPhone" name="phone" type="tel" autocomplete="tel" maxlength="24" placeholder="+229 ..."></label>
-<label class="account-field"><span>Mot de passe (10 caractères minimum, lettres et chiffres)</span><input id="registerPassword" name="password" type="password" autocomplete="new-password" required minlength="10" maxlength="128" placeholder="Créer un mot de passe"></label>
+<label class="account-field"><span>Mot de passe (10 caractères minimum, lettres et chiffres)</span><input id="registerPassword" name="password" type="password" autocomplete="new-password" required minlength="10" maxlength="128" placeholder="Créer un mot de passe"><button class="password-visibility" type="button" data-password-target="registerPassword" aria-label="Afficher le mot de passe" aria-pressed="false">👁️</button></label>
 <label class="account-consent"><input id="accountConsent" type="checkbox" required><span>J’accepte le traitement de mes données pour la gestion de mon compte et j’ai lu les <a href="legal.html" target="_blank" rel="noopener">informations légales</a>.</span></label>
 <button class="account-submit" id="registerSubmit" type="submit">Créer mon compte</button>
 <p class="account-message" id="registerMessage" role="status" aria-live="polite"></p>
@@ -141,12 +141,25 @@
 <div class="admin-tool-card"><span class="admin-tool-label">Avis clients</span><strong class="admin-metric" id="pendingReviewsCount">—</strong><span class="admin-tool-caption">En attente de modération</span><a class="admin-action" href="/avis-admin.html">Gérer les avis <span aria-hidden="true">→</span></a></div>
 </div>
 </section>
+<section class="account-danger" style="border-color:#e2d8c6;background:#fff" aria-labelledby="passwordTitle">
+<h3 id="passwordTitle" style="color:#55451f">Sécurité du mot de passe</h3>
+<p>Modifiez votre mot de passe à tout moment. Votre mot de passe actuel sera demandé pour autoriser le changement.</p>
+<button class="account-danger-toggle" style="border-color:#a98336;color:#70551e" id="showPasswordForm" type="button" aria-expanded="false" aria-controls="changePasswordForm">Modifier mon mot de passe</button>
+<form class="account-danger-form" id="changePasswordForm" hidden>
+<label class="account-field"><span>Mot de passe actuel</span><input id="currentPassword" type="password" autocomplete="current-password" required maxlength="128><button class="password-visibility" type="button" data-password-target="currentPassword" aria-label="Afficher le mot de passe" aria-pressed="false">👁️</button></label>
+<label class="account-field"><span>Nouveau mot de passe (10 caractères minimum, lettres et chiffres)</span><input id="newPassword" type="password" autocomplete="new-password" required minlength="10" maxlength="128"><button class="password-visibility" type="button" data-password-target="newPassword" aria-label="Afficher le mot de passe" aria-pressed="false">👁️</button></label>
+<label class="account-field"><span>Confirmer le nouveau mot de passe</span><input id="confirmNewPassword" type="password" autocomplete="new-password" required minlength="10" maxlength="128"><button class="password-visibility" type="button" data-password-target="confirmNewPassword" aria-label="Afficher le mot de passe" aria-pressed="false">👁️</button></label>
+<button class="account-danger-submit" style="background:#5c4a25;border-color:#5c4a25" id="changePasswordSubmit" type="submit">Enregistrer le nouveau mot de passe</button>
+<button class="account-danger-cancel" id="cancelPasswordChange" type="button">Annuler</button>
+<p class="account-message" id="passwordChangeMessage" role="status" aria-live="polite"></p>
+</form>
+</section>
 <section class="account-danger" aria-labelledby="accountDangerTitle">
 <h3 id="accountDangerTitle">Gestion du compte</h3>
 <p>Vous pouvez demander la suppression de votre compte OlaPrestige. Cette action est définitive : votre profil sera désactivé, vos coordonnées seront anonymisées et vos sessions seront fermées.</p>
 <button class="account-danger-toggle" id="showDeleteForm" type="button" aria-expanded="false" aria-controls="deleteAccountForm">Supprimer mon compte</button>
 <form class="account-danger-form" id="deleteAccountForm" hidden>
-<label class="account-field"><span>Confirmez avec votre mot de passe actuel</span><input id="deletePassword" type="password" autocomplete="current-password" required maxlength="128"></label>
+<label class="account-field"><span>Confirmez avec votre mot de passe actuel</span><input id="deletePassword" type="password" autocomplete="current-password" required maxlength="128"><button class="password-visibility" type="button" data-password-target="deletePassword" aria-label="Afficher le mot de passe" aria-pressed="false">👁️</button></label>
 <label class="account-danger-confirm"><input id="deleteConfirm" type="checkbox" required><span>Je comprends que cette suppression est définitive et que je ne pourrai plus accéder à ce compte.</span></label>
 <button class="account-danger-submit" id="deleteSubmit" type="submit">Confirmer la suppression définitive</button>
 <button class="account-danger-cancel" id="cancelDelete" type="button">Annuler</button>
@@ -190,7 +203,7 @@ async function request(path,body){
  return data;
 }
 function errorText(code){
- const map={invalid_origin:'La page du compte a été ouverte depuis une adresse incompatible. Rechargez le site officiel.',invalid_credentials:'E-mail ou mot de passe incorrect.',email_unavailable:'Cette adresse e-mail est déjà utilisée.',weak_password:'Le mot de passe doit contenir au moins 10 caractères, une lettre et un chiffre.',invalid_name:'Veuillez saisir un nom valide.',too_many_attempts:'Trop de tentatives. Réessayez dans quelques minutes.',consent_required:'Veuillez accepter les informations relatives à vos données.',account_unavailable:'Le service de compte est momentanément indisponible.',confirmation_required:'Veuillez confirmer votre demande.',invalid_password:'Le mot de passe saisi est incorrect.',account_request_failed:'Une erreur technique est survenue. Réessayez plus tard.'};
+ const map={weak_password:'Le nouveau mot de passe doit contenir au moins 10 caractères, une lettre et un chiffre.',password_mismatch:'Les deux nouveaux mots de passe ne correspondent pas.',invalid_origin:'La page du compte a été ouverte depuis une adresse incompatible. Rechargez le site officiel.',invalid_credentials:'E-mail ou mot de passe incorrect.',email_unavailable:'Cette adresse e-mail est déjà utilisée.',weak_password:'Le mot de passe doit contenir au moins 10 caractères, une lettre et un chiffre.',invalid_name:'Veuillez saisir un nom valide.',too_many_attempts:'Trop de tentatives. Réessayez dans quelques minutes.',consent_required:'Veuillez accepter les informations relatives à vos données.',account_unavailable:'Le service de compte est momentanément indisponible.',confirmation_required:'Veuillez confirmer votre demande.',invalid_password:'Le mot de passe saisi est incorrect.',account_request_failed:'Une erreur technique est survenue. Réessayez plus tard.'};
  return map[code]||'Une erreur est survenue. Veuillez réessayer.';
 }
 $('tabLogin').addEventListener('click',()=>setTab('login'));
@@ -205,6 +218,21 @@ $('registerForm').addEventListener('submit',async e=>{
  e.preventDefault();const button=$('registerSubmit');button.disabled=true;message('registerMessage','Création du compte en cours…');
  try{const data=await request('register',{name:$('registerName').value.trim(),email:$('registerEmail').value.trim(),phone:$('registerPhone').value.trim(),password:$('registerPassword').value,consent:$('accountConsent').checked});showProfile(data.customer)}
  catch(err){message('registerMessage',errorText(err.message),true)}
+ finally{button.disabled=false}
+});
+document.querySelectorAll('.password-visibility').forEach(button=>button.addEventListener('click',()=>{
+ const input=$(button.dataset.passwordTarget);const visible=input.type==='password';input.type=visible?'text':'password';
+ button.textContent=visible?'🙈':'👁️';button.setAttribute('aria-label',visible?'Masquer le mot de passe':'Afficher le mot de passe');button.setAttribute('aria-pressed',String(visible));
+}));
+$('showPasswordForm').addEventListener('click',()=>{$('changePasswordForm').hidden=false;$('showPasswordForm').hidden=true;$('showPasswordForm').setAttribute('aria-expanded','true');$('currentPassword').focus()});
+$('cancelPasswordChange').addEventListener('click',()=>{$('changePasswordForm').hidden=true;$('showPasswordForm').hidden=false;$('showPasswordForm').setAttribute('aria-expanded','false');['currentPassword','newPassword','confirmNewPassword'].forEach(id=>$(id).value='');message('passwordChangeMessage','')});
+$('changePasswordForm').addEventListener('submit',async e=>{
+ e.preventDefault();const current=$('currentPassword').value,next=$('newPassword').value,confirm=$('confirmNewPassword').value;
+ if(next!==confirm){message('passwordChangeMessage',errorText('password_mismatch'),true);return}
+ if(next.length<10||!/[A-Za-z]/.test(next)||!/[0-9]/.test(next)){message('passwordChangeMessage',errorText('weak_password'),true);return}
+ const button=$('changePasswordSubmit');button.disabled=true;message('passwordChangeMessage','Modification sécurisée en cours…');
+ try{await request('password',{currentPassword:current,newPassword:next});['currentPassword','newPassword','confirmNewPassword'].forEach(id=>$(id).value='');message('passwordChangeMessage','Mot de passe modifié avec succès.');}
+ catch(err){message('passwordChangeMessage',errorText(err.message),true)}
  finally{button.disabled=false}
 });
 $('showDeleteForm').addEventListener('click',()=>{
