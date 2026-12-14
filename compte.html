@@ -146,7 +146,7 @@
 <p>Modifiez votre mot de passe à tout moment. Votre mot de passe actuel sera demandé pour autoriser le changement.</p>
 <button class="account-danger-toggle" style="border-color:#a98336;color:#70551e" id="showPasswordForm" type="button" aria-expanded="false" aria-controls="changePasswordForm">Modifier mon mot de passe</button>
 <form class="account-danger-form" id="changePasswordForm" hidden>
-<label class="account-field"><span>Mot de passe actuel</span><input id="currentPassword" type="password" autocomplete="current-password" required maxlength="128><button class="password-visibility" type="button" data-password-target="currentPassword" aria-label="Afficher le mot de passe" aria-pressed="false">👁️</button></label>
+<label class="account-field"><span>Mot de passe actuel</span><input id="currentPassword" type="password" autocomplete="current-password" required maxlength="128"><button class="password-visibility" type="button" data-password-target="currentPassword" aria-label="Afficher le mot de passe" aria-pressed="false">👁️</button></label>
 <label class="account-field"><span>Nouveau mot de passe (10 caractères minimum, lettres et chiffres)</span><input id="newPassword" type="password" autocomplete="new-password" required minlength="10" maxlength="128"><button class="password-visibility" type="button" data-password-target="newPassword" aria-label="Afficher le mot de passe" aria-pressed="false">👁️</button></label>
 <label class="account-field"><span>Confirmer le nouveau mot de passe</span><input id="confirmNewPassword" type="password" autocomplete="new-password" required minlength="10" maxlength="128"><button class="password-visibility" type="button" data-password-target="confirmNewPassword" aria-label="Afficher le mot de passe" aria-pressed="false">👁️</button></label>
 <button class="account-danger-submit" style="background:#5c4a25;border-color:#5c4a25" id="changePasswordSubmit" type="submit">Enregistrer le nouveau mot de passe</button>
@@ -159,12 +159,20 @@
 <p>Vous pouvez demander la suppression de votre compte OlaPrestige. Cette action est définitive : votre profil sera désactivé, vos coordonnées seront anonymisées et vos sessions seront fermées.</p>
 <button class="account-danger-toggle" id="showDeleteForm" type="button" aria-expanded="false" aria-controls="deleteAccountForm">Supprimer mon compte</button>
 <form class="account-danger-form" id="deleteAccountForm" hidden>
+<div id="deleteFirstStep">
+<div style="text-align:center;padding:12px 8px 18px"><div aria-hidden="true" style="font-size:54px;line-height:1.3">😢</div><strong style="display:block;color:#8b3029;font-size:14px;margin:5px 0">Vous souhaitez vraiment nous quitter ?</strong><p>Votre espace client ne sera plus accessible et vos coordonnées de compte seront anonymisées. Vos avis déjà publiés resteront visibles.</p></div>
+<button class="account-danger-toggle" id="stayWithUs" type="button" style="width:100%;margin-bottom:9px">😊 Je reste chez OlaPrestige !</button>
+<button class="account-danger-submit" id="continueDelete" type="button" style="background:#fff;color:#8b3029">Continuer la suppression</button>
+</div>
+<div id="deleteFinalStep" hidden>
+<p style="font-weight:600;color:#8b3029">Dernière confirmation : cette action est définitive.</p>
 <label class="account-field"><span>Confirmez avec votre mot de passe actuel</span><input id="deletePassword" type="password" autocomplete="current-password" required maxlength="128"><button class="password-visibility" type="button" data-password-target="deletePassword" aria-label="Afficher le mot de passe" aria-pressed="false">👁️</button></label>
-<label class="account-danger-confirm"><input id="deleteConfirm" type="checkbox" required><span>Je comprends que cette suppression est définitive et que je ne pourrai plus accéder à ce compte.</span></label>
-<button class="account-danger-submit" id="deleteSubmit" type="submit">Confirmer la suppression définitive</button>
-<button class="account-danger-cancel" id="cancelDelete" type="button">Annuler</button>
+<label class="account-danger-confirm"><input id="deleteConfirm" type="checkbox" required><span>Je confirme vouloir supprimer définitivement mon compte OlaPrestige.</span></label>
+<button class="account-danger-submit" id="deleteSubmit" type="submit">😢 Supprimer définitivement mon compte</button>
+<button class="account-danger-cancel" id="backDeleteStep" type="button">Retour</button>
 <p class="account-message" id="deleteMessage" role="status" aria-live="polite"></p>
 <p>Les avis déjà publiés ne sont pas techniquement rattachés au compte client ; ils ne seront donc pas automatiquement supprimés avec le profil.</p>
+</div>
 </form>
 </section>
 <button class="account-logout" id="logoutButton" type="button">Se déconnecter</button>
@@ -236,13 +244,14 @@ $('changePasswordForm').addEventListener('submit',async e=>{
  finally{button.disabled=false}
 });
 $('showDeleteForm').addEventListener('click',()=>{
- const form=$('deleteAccountForm');form.hidden=false;$('showDeleteForm').hidden=true;
- $('showDeleteForm').setAttribute('aria-expanded','true');$('deletePassword').focus();
+ $('deleteAccountForm').hidden=false;$('deleteFirstStep').hidden=false;$('deleteFinalStep').hidden=true;
+ $('showDeleteForm').hidden=true;$('showDeleteForm').setAttribute('aria-expanded','true');
 });
-$('cancelDelete').addEventListener('click',()=>{
- $('deleteAccountForm').hidden=true;$('showDeleteForm').hidden=false;
- $('showDeleteForm').setAttribute('aria-expanded','false');$('deletePassword').value='';$('deleteConfirm').checked=false;message('deleteMessage','');
+$('stayWithUs').addEventListener('click',()=>{
+ $('deleteAccountForm').hidden=true;$('showDeleteForm').hidden=false;$('showDeleteForm').setAttribute('aria-expanded','false');
 });
+$('continueDelete').addEventListener('click',()=>{$('deleteFirstStep').hidden=true;$('deleteFinalStep').hidden=false;$('deletePassword').focus()});
+$('backDeleteStep').addEventListener('click',()=>{$('deleteFinalStep').hidden=true;$('deleteFirstStep').hidden=false;$('deletePassword').value='';$('deleteConfirm').checked=false;message('deleteMessage','')});
 $('deleteAccountForm').addEventListener('submit',async e=>{
  e.preventDefault();
  if(!$('deleteConfirm').checked)return;
