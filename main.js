@@ -1,5 +1,6 @@
 /* ═══ LANGUE ═══ */
-let lang = localStorage.getItem('ola-lang') || 'fr';
+const savedLang = localStorage.getItem('ola-lang');
+let lang = savedLang === 'en' ? 'en' : 'fr';
 
 function setLang(l) {
   lang = l;
