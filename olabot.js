@@ -149,7 +149,7 @@ async function sendOlaBot() {
   addMsg(data.reply||'Comment puis-je vous aider ?','bot');olaBotHistory.push({role:'assistant',content:data.reply||''});
   if(Array.isArray(data.addItems)&&data.addItems.length)addOlaBotProposal(data.addItems);
   if(olaBotHistory.length>12)olaBotHistory=olaBotHistory.slice(-12);
- }catch(err){removeEl(typId);addMsg('Je rencontre un problème technique. Contactez OlaPrestige au +229 01 52 37 22 75 sur WhatsApp.','bot',true);}
+ }catch(err){removeEl(typId);addMsg(typeof lang!=='undefined'&&lang==='en'?'I’m having a technical issue. Contact OlaPrestige on WhatsApp at +229 01 52 37 22 75.':'Je rencontre un problème technique. Contactez OlaPrestige au +229 01 52 37 22 75 sur WhatsApp.','bot',true);}
  finally{input.disabled=false;if(status)status.innerHTML='<span class="status-dot"></span>'+(typeof lang!=='undefined'&&lang==='en'?'OlaPrestige Assistant':'Assistant OlaPrestige');input.focus();}
 }
 function addOlaBotProposal(items){
