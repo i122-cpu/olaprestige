@@ -145,6 +145,16 @@
 <h3 id="passwordTitle" style="color:#55451f">Sécurité du mot de passe</h3>
 <p>Modifiez votre mot de passe à tout moment. Votre mot de passe actuel sera demandé pour autoriser le changement.</p>
 <button class="account-danger-toggle" style="border-color:#a98336;color:#70551e" id="showPasswordForm" type="button" aria-expanded="false" aria-controls="changePasswordForm">Modifier mon mot de passe</button>
+<button class="account-danger-toggle" style="margin-left:6px;border-color:#a98336;color:#70551e" id="showRecoveryForm" type="button" aria-expanded="false" aria-controls="recoverPasswordForm">Mot de passe oublié ?</button>
+<form class="account-danger-form" id="recoverPasswordForm" hidden>
+<p>Cette récupération est autorisée uniquement depuis une session déjà connectée. Elle remplace le mot de passe et déconnecte les autres sessions.</p>
+<label class="account-field"><span>Confirmez l’adresse e-mail du compte</span><input id="recoverEmail" type="email" autocomplete="email" required maxlength="254"></label>
+<label class="account-field"><span>Nouveau mot de passe (10 caractères minimum, lettres et chiffres)</span><input id="recoverNewPassword" type="password" autocomplete="new-password" required minlength="10" maxlength="128"><button class="password-visibility" type="button" data-password-target="recoverNewPassword" aria-label="Afficher le mot de passe" aria-pressed="false">👁️</button></label>
+<label class="account-field"><span>Tapez REINITIALISER pour confirmer</span><input id="recoverConfirmation" type="text" required maxlength="20" autocomplete="off"></label>
+<button class="account-danger-submit" id="recoverSubmit" type="submit" style="background:#5c4a25;border-color:#5c4a25">Réinitialiser le mot de passe</button>
+<button class="account-danger-cancel" id="cancelRecovery" type="button">Annuler</button>
+<p class="account-message" id="recoverMessage" role="status" aria-live="polite"></p>
+</form>
 <form class="account-danger-form" id="changePasswordForm" hidden>
 <label class="account-field"><span>Mot de passe actuel</span><input id="currentPassword" type="password" autocomplete="current-password" required maxlength="128"><button class="password-visibility" type="button" data-password-target="currentPassword" aria-label="Afficher le mot de passe" aria-pressed="false">👁️</button></label>
 <label class="account-field"><span>Nouveau mot de passe (10 caractères minimum, lettres et chiffres)</span><input id="newPassword" type="password" autocomplete="new-password" required minlength="10" maxlength="128"><button class="password-visibility" type="button" data-password-target="newPassword" aria-label="Afficher le mot de passe" aria-pressed="false">👁️</button></label>
@@ -233,6 +243,14 @@ document.querySelectorAll('.password-visibility').forEach(button=>button.addEven
  button.textContent=visible?'🙈':'👁️';button.setAttribute('aria-label',visible?'Masquer le mot de passe':'Afficher le mot de passe');button.setAttribute('aria-pressed',String(visible));
 }));
 $('showPasswordForm').addEventListener('click',()=>{$('changePasswordForm').hidden=false;$('showPasswordForm').hidden=true;$('showPasswordForm').setAttribute('aria-expanded','true');$('currentPassword').focus()});
+$('showRecoveryForm').addEventListener('click',()=>{$('recoverPasswordForm').hidden=false;$('showRecoveryForm').hidden=true;$('showRecoveryForm').setAttribute('aria-expanded','true');$('recoverEmail').focus()});
+$('cancelRecovery').addEventListener('click',()=>{$('recoverPasswordForm').hidden=true;$('showRecoveryForm').hidden=false;$('showRecoveryForm').setAttribute('aria-expanded','false');['recoverEmail','recoverNewPassword','recoverConfirmation'].forEach(id=>$(id).value='');message('recoverMessage','')});
+$('recoverPasswordForm').addEventListener('submit',async e=>{
+ e.preventDefault();const button=$('recoverSubmit');button.disabled=true;message('recoverMessage','Réinitialisation sécurisée en cours…');
+ try{await request('recover',{email:$('recoverEmail').value.trim(),newPassword:$('recoverNewPassword').value,confirmation:$('recoverConfirmation').value});['recoverEmail','recoverNewPassword','recoverConfirmation'].forEach(id=>$(id).value='');message('recoverMessage','Mot de passe réinitialisé. Les autres sessions ont été déconnectées.');}
+ catch(err){message('recoverMessage',errorText(err.message),true)}
+ finally{button.disabled=false}
+});
 $('cancelPasswordChange').addEventListener('click',()=>{$('changePasswordForm').hidden=true;$('showPasswordForm').hidden=false;$('showPasswordForm').setAttribute('aria-expanded','false');['currentPassword','newPassword','confirmNewPassword'].forEach(id=>$(id).value='');message('passwordChangeMessage','')});
 $('changePasswordForm').addEventListener('submit',async e=>{
  e.preventDefault();const current=$('currentPassword').value,next=$('newPassword').value,confirm=$('confirmNewPassword').value;
