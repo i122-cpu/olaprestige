@@ -178,7 +178,10 @@ function getStoreHoursState() {
   const day = parts.find(part => part.type === 'weekday')?.value || '';
   const hour = Number(parts.find(part => part.type === 'hour')?.value || 0);
   const minute = Number(parts.find(part => part.type === 'minute')?.value || 0);
-  const open = day === 'Monday' ? hour >= 9 : (hour > 20 || (hour === 20 && minute >= 30));
+  const minuteOfDay = hour * 60 + minute;
+  const openingMinute = day === 'Monday' ? 9 * 60 : 20 * 60 + 30;
+  const closingMinute = 23 * 60 + 59;
+  const open = minuteOfDay >= openingMinute && minuteOfDay <= closingMinute;
   return { open, openingHour: day === 'Monday' ? 9 : 20.5, day };
 }
 
