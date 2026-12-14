@@ -217,7 +217,7 @@ function showAuth(){profile.hidden=true;auth.hidden=false;$('adminAccountNotice'
 async function request(path,body){
  const response=await fetch('/api/account/'+path,{method:body?'POST':'GET',credentials:'same-origin',headers:body?{'Content-Type':'application/json','Accept':'application/json'}:{'Accept':'application/json'},body:body?JSON.stringify(body):undefined});
  const data=await response.json().catch(()=>({}));
- if(!response.ok){throw new Error(data.error||'request_failed');}
+ if(!response.ok){const error=new Error(data.error||'request_failed');error.stage=data.stage||'';throw error;}
  return data;
 }
 function errorText(code){
@@ -248,7 +248,7 @@ $('cancelRecovery').addEventListener('click',()=>{$('recoverPasswordForm').hidde
 $('recoverPasswordForm').addEventListener('submit',async e=>{
  e.preventDefault();const button=$('recoverSubmit');button.disabled=true;message('recoverMessage','Réinitialisation sécurisée en cours…');
  try{await request('recover',{email:$('recoverEmail').value.trim(),newPassword:$('recoverNewPassword').value,confirmation:$('recoverConfirmation').value});['recoverEmail','recoverNewPassword','recoverConfirmation'].forEach(id=>$(id).value='');message('recoverMessage','Mot de passe réinitialisé. Les autres sessions ont été déconnectées.');}
- catch(err){message('recoverMessage',errorText(err.message),true)}
+ catch(err){const detail=err.stage?' (diagnostic : '+err.stage+')':'';message('recoverMessage',errorText(err.message)+detail,true)}
  finally{button.disabled=false}
 });
 $('cancelPasswordChange').addEventListener('click',()=>{$('changePasswordForm').hidden=true;$('showPasswordForm').hidden=false;$('showPasswordForm').setAttribute('aria-expanded','false');['currentPassword','newPassword','confirmNewPassword'].forEach(id=>$(id).value='');message('passwordChangeMessage','')});
