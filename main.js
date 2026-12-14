@@ -212,7 +212,7 @@ let cart = [];
 try {
   cart = JSON.parse(localStorage.getItem('ola-cart') || '[]');
   // Sécurité : nettoyer toute donnée corrompue (prix non numériques, quantités invalides)
-  cart = cart.filter(i => i && typeof i.price === 'number' && !isNaN(i.price) && i.price > 0 && typeof i.qty === 'number' && i.qty > 0);
+  cart = cart.filter(i => i && typeof i.id === 'string' && Number.isSafeInteger(i.price) && i.price > 0 && Number.isSafeInteger(i.qty) && i.qty > 0);
 } catch (e) {
   cart = [];
 }
