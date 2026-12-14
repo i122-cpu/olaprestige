@@ -467,21 +467,20 @@ export default {
       const response = await env.ASSETS.fetch(request);
       if (!response.ok) return response;
       let html = await response.text();
+      const adminNotice = '<div class="account-note" id="adminAccountNotice" style="border-left:3px solid #c9a84c;background:#f4edda;color:#493817;margin-top:14px"><strong>Administration OlaPrestige</strong><br><a href="/avis-admin.html" style="color:#73551d;font-weight:700">Ouvrir la modération des avis →</a></div>';
       if (!html.includes('id="adminAccountNotice"')) {
         html = html.replace(
           '<button class="account-logout" id="logoutButton" type="button">',
-          '<div class="account-note" id="adminAccountNotice" hidden style="border-left:3px solid #c9a84c;background:#f4edda;color:#493817;margin-top:14px"><strong>Accès administrateur OlaPrestige activé.</strong><br>Ton compte est reconnu comme administrateur. <a href="/avis-admin.html" style="color:#73551d;font-weight:700">Ouvrir la modération des avis →</a></div><button class="account-logout" id="logoutButton" type="button">'
+          adminNotice + '<button class="account-logout" id="logoutButton" type="button">'
         );
-      }
-      const accountCustomer = await accountCurrentCustomer(request, env.REVIEWS_DB);
-      if (accountCustomer) {
-        const adminAccess = await env.REVIEWS_DB.prepare("SELECT 1 AS allowed FROM review_admins WHERE customer_id = ? LIMIT 1").bind(accountCustomer.id).first();
-        if (adminAccess) html = html.replace('id="adminAccountNotice" hidden', 'id="adminAccountNotice"');
+      } else {
+        html = html.replace(/id="adminAccountNotice"[^>]*hidden[^>]*>/, adminNotice);
+        html = html.replace(/id="adminAccountNotice"[^>]*>/, adminNotice);
       }
       const headers = new Headers(response.headers);
-      headers.set("Content-Type","text/html; charset=utf-8");
-      headers.set("Cache-Control","no-store");
-      return new Response(html,{status:response.status,statusText:response.statusText,headers});
+      headers.set("Content-Type", "text/html; charset=utf-8");
+      headers.set("Cache-Control", "no-store, no-cache, must-revalidate");
+      return new Response(html, {status: response.status, statusText: response.statusText, headers});
     }
     if (url.pathname === "/" || url.pathname === "/index.html") {
       const response = await env.ASSETS.fetch(request);
