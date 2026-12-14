@@ -105,7 +105,7 @@
 <div class="account-profile-row"><span>Adresse e-mail</span><strong id="profileVerified">Non vérifiée</strong></div>
 </div>
 <div class="account-note" id="profileNotice">La vérification de l’adresse e-mail sera activée après configuration du service d’envoi.</div>
-<div class="account-note" id="adminAccountNotice" hidden style="border-left:3px solid #c9a84c;background:#f4edda;color:#493817;margin-top:14px"><strong>Accès administrateur OlaPrestige activé.</strong><br>Ton compte est reconnu comme administrateur. <a href="/avis-admin.html" style="color:#73551d;font-weight:700">Ouvrir la modération des avis →</a></div>
+<div class="account-note" id="adminAccountNotice" hidden style="border-left:3px solid #c9a84c;background:#f4edda;color:#493817;margin-top:14px"><strong>ESPACE ADMINISTRATEUR</strong><p style="margin:8px 0;color:#62563e">Ton compte dispose des droits d’administration OlaPrestige.</p><p style="margin:8px 0;color:#62563e"><strong id="pendingReviewsCount">Vérification des avis en attente…</strong></p><a href="/avis-admin.html" style="display:inline-block;margin-top:8px;color:#73551d;font-weight:700">Accéder à la modération des avis →</a></div>
 <button class="account-logout" id="logoutButton" type="button">Se déconnecter</button>
 </section>
 </div>
@@ -126,12 +126,15 @@ function setTab(which){
 function showProfile(customer){
  auth.hidden=true;profile.hidden=false;
  $('profileGreeting').textContent='Bonjour, '+customer.name+'.';
+ $('adminAccountNotice').hidden=!Boolean(customer.isAdmin);
+ document.querySelector('.account-profile .account-kicker').textContent=customer.isAdmin?'Espace administrateur':'Votre espace personnel';
+ if(customer.isAdmin){request('me').then(()=>fetch('/api/reviews/admin?status=count',{credentials:'same-origin',cache:'no-store'})).then(r=>r.ok?r.json():null).then(data=>{if(data&&Number.isFinite(Number(data.pendingCount))) $('pendingReviewsCount').textContent=Number(data.pendingCount)+' avis en attente de modération';else $('pendingReviewsCount').textContent='Modération des avis clients';}).catch(()=>{$('pendingReviewsCount').textContent='Modération des avis clients';});}
  $('profileName').textContent=customer.name;$('profileEmail').textContent=customer.email;
  $('profilePhone').textContent=customer.phone||'Non renseigné';
  $('profileVerified').textContent=customer.emailVerified?'Vérifiée':'Non vérifiée';
  $('profileNotice').hidden=!!customer.emailVerified;
 }
-function showAuth(){profile.hidden=true;auth.hidden=false}
+function showAuth(){profile.hidden=true;auth.hidden=false;$('adminAccountNotice').hidden=true}
 async function request(path,body){
  const response=await fetch('/api/account/'+path,{method:body?'POST':'GET',credentials:'same-origin',headers:body?{'Content-Type':'application/json','Accept':'application/json'}:{'Accept':'application/json'},body:body?JSON.stringify(body):undefined});
  const data=await response.json().catch(()=>({}));
