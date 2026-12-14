@@ -269,9 +269,10 @@ async function handleAccount(request, env) {
   if (action === "me" && request.method === "GET") {
     const customer = await accountCurrentCustomer(request, db);
     if (!customer) return json({authenticated:false});
+    const admin = await db.prepare("SELECT 1 AS allowed FROM review_admins WHERE customer_id = ? LIMIT 1").bind(customer.id).first();
     return json({authenticated:true,customer:{
       id:customer.id,email:customer.email,name:customer.display_name,phone:customer.phone || "",
-      emailVerified:Boolean(customer.email_verified_at)
+      emailVerified:Boolean(customer.email_verified_at),isAdmin:Boolean(admin)
     }});
   }
   if (action === "logout" && request.method === "POST") {
@@ -342,8 +343,9 @@ async function handleAccount(request, env) {
     await accountRecordAttempt(db,email,ipHash,valid);
     if (!valid) return json({error:"invalid_credentials"},401);
     const token = await accountCreateSession(db,customer.id);
+    const admin = await db.prepare("SELECT 1 AS allowed FROM review_admins WHERE customer_id = ? LIMIT 1").bind(customer.id).first();
     return new Response(JSON.stringify({
-      success:true,customer:{id:customer.id,email:customer.email,name:customer.display_name,phone:customer.phone || "",emailVerified:Boolean(customer.email_verified_at)}
+      success:true,customer:{id:customer.id,email:customer.email,name:customer.display_name,phone:customer.phone || "",emailVerified:Boolean(customer.email_verified_at),isAdmin:Boolean(admin)}
     }),{
       status:200,
       headers:{"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store","Set-Cookie":accountCookie(token)}
