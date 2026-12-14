@@ -96,7 +96,11 @@ async function handleReviewAdmin(request, env) {
 
   if (request.method === "GET") {
     const status = url.searchParams.get("status") || "pending";
-    if (!["pending","approved","rejected"].includes(status)) return json({error:"invalid_status"},400);
+    if (!["pending","approved","rejected","count"].includes(status)) return json({error:"invalid_status"},400);
+    if (status === "count") {
+      const row = await db.prepare("SELECT COUNT(*) AS pending_count FROM reviews WHERE status = 'pending'").first();
+      return json({pendingCount:Number(row?.pending_count || 0)});
+    }
     const {results = []} = await db.prepare(
       "SELECT id, customer_name, rating, product, comment, order_reference, status, created_at FROM reviews WHERE status = ? ORDER BY created_at ASC LIMIT 100"
     ).bind(status).all();
