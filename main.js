@@ -437,7 +437,7 @@ function openCheckout() {
   const sub = cartSubtotal();
   document.getElementById('mSum').innerHTML =
     cart.map(i => {
-      const n = lang === 'en' ? i.nameEn : i.nameFr;
+      const n = escapeReviewHtml(lang === 'en' ? i.nameEn : i.nameFr);
       return `<div class="m-row"><span>${n} × ${i.qty}</span><span>${fmt(i.price*i.qty)}</span></div>`;
     }).join('') +
     `<div class="m-tot"><span>${lang==='fr'?'Total des articles':'Items total'}</span><span>${fmt(sub)}</span></div>`;
