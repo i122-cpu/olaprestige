@@ -51,7 +51,7 @@ Tu es chaleureux, passionné, humain et naturel dans ta façon de parler. Tu ne 
 
 === INFOS PRATIQUES ===
 - Livraison : Tout Cotonou. Le délai de préparation et de livraison est confirmé par l’équipe sur WhatsApp après vérification de la disponibilité et de la charge de travail.
-- Horaires : lundi 10h00–00h00 ; mardi à dimanche 21h00–00h00 (heure du Bénin)
+- Horaires : lundi 09h00–23h59 ; mardi à dimanche 20h30–23h59 (heure du Bénin)
 - Frais de livraison : 1 000 FCFA partout à Cotonou
 - Paiement : à la livraison ou Mobile Money
 - Commander : WhatsApp +229 01 52 37 22 75
