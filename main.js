@@ -367,19 +367,21 @@ function updateCartUI() {
   empty.style.display = 'none';
   if (ft) ft.style.display = 'block';
   items.innerHTML = cart.map(item => {
-    const nm = lang === 'en' ? item.nameEn : item.nameFr;
+    const nm = escapeReviewHtml(lang === 'en' ? item.nameEn : item.nameFr);
+    const img = escapeReviewHtml(item.img || 'logo.png');
+    const safeId = encodeURIComponent(String(item.id || ''));
     return `<div class="c-item">
-      <img src="${item.img}" class="c-item-img" onerror="this.src='logo.png'" alt="${nm}">
+      <img src="${img}" class="c-item-img" onerror="this.src='logo.png'" alt="${nm}">
       <div class="c-item-inf">
         <div class="c-item-nm">${nm}</div>
         <div class="c-item-pr">${fmt(item.price * item.qty)}</div>
         <div class="c-item-qty">
-          <button class="qty-b" onclick="chQty('${item.id}',-1)">−</button>
+          <button class="qty-b" onclick="chQty(decodeURIComponent('${safeId}'),-1)">−</button>
           <span class="qty-n">${item.qty}</span>
-          <button class="qty-b" onclick="chQty('${item.id}',1)">+</button>
+          <button class="qty-b" onclick="chQty(decodeURIComponent('${safeId}'),1)">+</button>
         </div>
       </div>
-      <button class="c-item-rm" onclick="rmItem('${item.id}')">✕</button>
+      <button class="c-item-rm" onclick="rmItem(decodeURIComponent('${safeId}'))">✕</button>
     </div>`;
   }).join('');
 }
@@ -543,7 +545,7 @@ function showReceipt(order) {
   const dateStr = new Date().toLocaleDateString(order.fr ? 'fr-FR' : 'en-US', { day:'2-digit', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit' });
 
   const itemsHtml = order.items.map(i => {
-    const nm = order.fr ? i.nameFr : i.nameEn;
+    const nm = escapeReviewHtml(order.fr ? i.nameFr : i.nameEn);
     return `<div class="receipt-item">
       <span class="receipt-item-nm">${nm} <span class="receipt-item-qty">×${i.qty}</span></span>
       <span class="receipt-item-pr">${fmt(i.price * i.qty)}</span>
@@ -569,9 +571,9 @@ function showReceipt(order) {
       <div class="receipt-divider"></div>
 
       <div class="receipt-client">
-        <div><span>${order.fr ? 'Client' : 'Customer'}</span><strong>${order.name}</strong></div>
-        ${order.fulfillment === 'delivery' ? `<div><span>${order.fr ? 'Quartier' : 'Area'}</span><strong>${order.zone}</strong></div><div><span>${order.fr ? 'Adresse' : 'Address'}</span><strong>${order.address}</strong></div>` : ''}
-        <div><span>${order.fr ? 'Téléphone' : 'Phone'}</span><strong>${order.phone}</strong></div>
+        <div><span>${order.fr ? 'Client' : 'Customer'}</span><strong>${escapeReviewHtml(order.name)}</strong></div>
+        ${order.fulfillment === 'delivery' ? `<div><span>${order.fr ? 'Quartier' : 'Area'}</span><strong>${escapeReviewHtml(order.zone)}</strong></div><div><span>${order.fr ? 'Adresse' : 'Address'}</span><strong>${escapeReviewHtml(order.address)}</strong></div>` : ''}
+        <div><span>${order.fr ? 'Téléphone' : 'Phone'}</span><strong>${escapeReviewHtml(order.phone)}</strong></div>
       </div>
 
       <div class="receipt-divider"></div>
