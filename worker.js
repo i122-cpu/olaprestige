@@ -466,21 +466,9 @@ export default {
     if (url.pathname === "/compte.html") {
       const response = await env.ASSETS.fetch(request);
       if (!response.ok) return response;
-      let html = await response.text();
-      const adminNotice = '<div class="account-note" id="adminAccountNotice" style="border-left:3px solid #c9a84c;background:#f4edda;color:#493817;margin-top:14px"><strong>Administration OlaPrestige</strong><br><a href="/avis-admin.html" style="color:#73551d;font-weight:700">Ouvrir la modération des avis →</a></div>';
-      if (!html.includes('id="adminAccountNotice"')) {
-        html = html.replace(
-          '<button class="account-logout" id="logoutButton" type="button">',
-          adminNotice + '<button class="account-logout" id="logoutButton" type="button">'
-        );
-      } else {
-        html = html.replace(/id="adminAccountNotice"[^>]*hidden[^>]*>/, adminNotice);
-        html = html.replace(/id="adminAccountNotice"[^>]*>/, adminNotice);
-      }
       const headers = new Headers(response.headers);
-      headers.set("Content-Type", "text/html; charset=utf-8");
       headers.set("Cache-Control", "no-store, no-cache, must-revalidate");
-      return new Response(html, {status: response.status, statusText: response.statusText, headers});
+      return new Response(response.body, {status: response.status, statusText: response.statusText, headers});
     }
     if (url.pathname === "/" || url.pathname === "/index.html") {
       const response = await env.ASSETS.fetch(request);
@@ -490,11 +478,6 @@ export default {
         .replaceAll("Avis vérifiés par OlaPrestige","Avis publiés après modération")
         .replaceAll("Reviews checked by OlaPrestige","Reviews published after moderation");
       html = html.replace('id="adminReviewNotice"', 'id="legacyAdminReviewNotice"');
-      html = html.replace(
-        /(<a href="compte\.html" class="account-link-header"[\s\S]*?<\/a>)/,
-        '$1<a href="/avis-admin.html" id="adminModerationLink" hidden style="display:none;align-items:center;gap:6px;color:#9a7533;font-size:13px;font-weight:700;text-decoration:none;padding:7px 10px;border:1px solid rgba(201,168,76,.45);border-radius:20px;background:rgba(201,168,76,.08)" aria-label="Espace de modération OlaPrestige">Modération</a>'
-      );
-      html = html.replace("</body>", "<script>(()=>{const link=document.getElementById(\"adminModerationLink\");if(!link)return;fetch(\"/api/account/me\",{credentials:\"same-origin\",cache:\"no-store\"}).then(r=>r.ok?r.json():null).then(d=>{const show=Boolean(d&&d.authenticated&&d.customer&&d.customer.isAdmin);link.hidden=!show;link.style.display=show?\"inline-flex\":\"none\";}).catch(()=>{link.hidden=true;link.style.display=\"none\";});})();</script>" + "</body>");
       const headers = new Headers(response.headers);
       headers.set("Content-Type","text/html; charset=utf-8");
       headers.set("Cache-Control","no-store, no-cache, must-revalidate");
