@@ -287,6 +287,35 @@ async function handleAccount(request, env) {
       headers:{"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store","Set-Cookie":accountCookieClear()}
     });
   }
+  if (action === "password" && request.method === "POST") {
+    try {
+      const customer = await accountCurrentCustomer(request, db);
+      if (!customer) return json({error:"authentication_required"},401);
+      const body = await request.json();
+      const currentPassword = String(body.currentPassword || "");
+      const newPassword = String(body.newPassword || "");
+      if (!currentPassword || currentPassword.length > 128 || newPassword.length > 128) return json({error:"confirmation_required"},400);
+      if (newPassword.length < 10 || !/[A-Za-z]/.test(newPassword) || !/[0-9]/.test(newPassword)) return json({error:"weak_password"},400);
+      if (currentPassword === newPassword) return json({error:"weak_password"},400);
+      const ip = request.headers.get("CF-Connecting-IP") || "";
+      const ipHash = ip ? await accountDigest(ip + "|olaprestige-account-rate-limit") : null;
+      const emailKey = customer.email.toLowerCase();
+      if (!(await accountRateLimit(db,emailKey,ipHash))) return json({error:"too_many_attempts"},429);
+      const credentials = await db.prepare("SELECT password_hash,password_salt FROM customers WHERE id=? AND status='active' LIMIT 1").bind(customer.id).first();
+      if (!credentials) return json({error:"authentication_required"},401);
+      const candidate = await accountPasswordHash(currentPassword,credentials.password_salt);
+      const valid = candidate === credentials.password_hash;
+      await accountRecordAttempt(db,emailKey,ipHash,valid);
+      if (!valid) return json({error:"invalid_password"},401);
+      const salt = accountRandomToken().slice(0,32);
+      const passwordHash = await accountPasswordHash(newPassword,salt);
+      await db.prepare("UPDATE customers SET password_hash=?,password_salt=?,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=? AND status='active'").bind(passwordHash,salt,customer.id).run();
+      return json({success:true});
+    } catch (error) {
+      console.error("Password change error:",error?.message || "Unknown error");
+      return json({error:"account_request_failed"},500);
+    }
+  }
   if (action === "delete" && request.method === "POST") {
     try {
       const customer = await accountCurrentCustomer(request, db);
