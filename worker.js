@@ -294,7 +294,8 @@ async function handleAccount(request, env) {
       const body = await request.json();
       const email = String(body.email || "").trim().toLowerCase();
       const newPassword = String(body.newPassword || "");
-      if (email !== customer.email.toLowerCase() || body.confirmation !== "REINITIALISER") return json({error:"confirmation_required"},400);
+      if (email !== String(customer.email || "").trim().toLowerCase()) return json({error:"recovery_email_mismatch"},400);
+      if (body.confirmation !== "REINITIALISER") return json({error:"recovery_confirmation_mismatch"},400);
       if (newPassword.length < 10 || newPassword.length > 128 || !/[A-Za-z]/.test(newPassword) || !/[0-9]/.test(newPassword)) return json({error:"weak_password"},400);
       const ip = request.headers.get("CF-Connecting-IP") || "";
       const ipHash = ip ? await accountDigest(ip + "|olaprestige-account-rate-limit") : null;
