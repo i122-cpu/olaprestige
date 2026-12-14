@@ -473,9 +473,10 @@ export default {
           '<div class="account-note" id="adminAccountNotice" hidden style="border-left:3px solid #c9a84c;background:#f4edda;color:#493817;margin-top:14px"><strong>Accès administrateur OlaPrestige activé.</strong><br>Ton compte est reconnu comme administrateur. <a href="/avis-admin.html" style="color:#73551d;font-weight:700">Ouvrir la modération des avis →</a></div><button class="account-logout" id="logoutButton" type="button">'
         );
       }
-      html = html.replace("$('profileNotice').hidden=!!customer.emailVerified;", "$('profileNotice').hidden=!!customer.emailVerified;\n  $('adminAccountNotice').hidden=!customer.isAdmin;");
-      if (!html.includes("$('adminAccountNotice').hidden=!customer.isAdmin;")) {
-        html = html.replace("function showProfile(customer){", "function showProfile(customer){\n $('adminAccountNotice').hidden=!customer.isAdmin;");
+      const accountCustomer = await accountCurrentCustomer(request, env.REVIEWS_DB);
+      if (accountCustomer) {
+        const adminAccess = await env.REVIEWS_DB.prepare("SELECT 1 AS allowed FROM review_admins WHERE customer_id = ? LIMIT 1").bind(accountCustomer.id).first();
+        if (adminAccess) html = html.replace('id="adminAccountNotice" hidden', 'id="adminAccountNotice"');
       }
       const headers = new Headers(response.headers);
       headers.set("Content-Type","text/html; charset=utf-8");
