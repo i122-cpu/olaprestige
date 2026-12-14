@@ -54,6 +54,18 @@
 .account-profile-row:last-child{border:0}
 .account-profile-row span{color:#81796c}
 .account-logout{border:1px solid #c9a84c;background:transparent;color:#5b4720;border-radius:8px;padding:12px 18px;font:600 11px Inter,sans-serif;cursor:pointer}
+.account-danger{margin-top:22px;padding:18px;border:1px solid #e2c7c2;border-radius:12px;background:#fffafa}
+.account-danger h3{margin:0 0 7px;color:#8b3029;font:600 22px 'Cormorant Garamond',serif}
+.account-danger p{margin:0 0 13px;color:#76645f;font-size:11px;line-height:1.65}
+.account-danger-toggle{border:1px solid #a84a40;background:transparent;color:#963a32;border-radius:8px;padding:11px 14px;font:600 11px Inter,sans-serif;cursor:pointer}
+.account-danger-form{margin-top:16px;padding-top:15px;border-top:1px solid #ead8d4}
+.account-danger-form .account-field input{border-color:#d9c4c0}
+.account-danger-confirm{display:flex;align-items:flex-start;gap:9px;margin:13px 0;color:#6d514c;font-size:10px;line-height:1.6}
+.account-danger-confirm input{margin-top:2px;accent-color:#963a32}
+.account-danger-submit{width:100%;border:1px solid #8b3029;border-radius:8px;background:#8b3029;color:#fff;padding:12px;font:600 11px Inter,sans-serif;cursor:pointer}
+.account-danger-submit:disabled{opacity:.55;cursor:wait}
+.account-danger-cancel{margin-top:9px;border:0;background:transparent;color:#6f665c;padding:9px;font:600 11px Inter,sans-serif;cursor:pointer}
+
 /* Tableau de bord administrateur */
 .admin-dashboard{margin:20px 0 18px;padding:22px;border:1px solid rgba(181,139,50,.32);border-radius:14px;background:linear-gradient(145deg,#29251c,#171612);color:#f5eedf;box-shadow:0 12px 28px rgba(35,29,17,.12)}
 .admin-dashboard-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding-bottom:17px;border-bottom:1px solid rgba(232,201,122,.16)}
@@ -129,6 +141,19 @@
 <div class="admin-tool-card"><span class="admin-tool-label">Avis clients</span><strong class="admin-metric" id="pendingReviewsCount">—</strong><span class="admin-tool-caption">En attente de modération</span><a class="admin-action" href="/avis-admin.html">Gérer les avis <span aria-hidden="true">→</span></a></div>
 </div>
 </section>
+<section class="account-danger" aria-labelledby="accountDangerTitle">
+<h3 id="accountDangerTitle">Gestion du compte</h3>
+<p>Vous pouvez demander la suppression de votre compte OlaPrestige. Cette action est définitive : votre profil sera désactivé, vos coordonnées seront anonymisées et vos sessions seront fermées.</p>
+<button class="account-danger-toggle" id="showDeleteForm" type="button" aria-expanded="false" aria-controls="deleteAccountForm">Supprimer mon compte</button>
+<form class="account-danger-form" id="deleteAccountForm" hidden>
+<label class="account-field"><span>Confirmez avec votre mot de passe actuel</span><input id="deletePassword" type="password" autocomplete="current-password" required maxlength="128"></label>
+<label class="account-danger-confirm"><input id="deleteConfirm" type="checkbox" required><span>Je comprends que cette suppression est définitive et que je ne pourrai plus accéder à ce compte.</span></label>
+<button class="account-danger-submit" id="deleteSubmit" type="submit">Confirmer la suppression définitive</button>
+<button class="account-danger-cancel" id="cancelDelete" type="button">Annuler</button>
+<p class="account-message" id="deleteMessage" role="status" aria-live="polite"></p>
+<p>Les avis déjà publiés ne sont pas techniquement rattachés au compte client ; ils ne seront donc pas automatiquement supprimés avec le profil.</p>
+</form>
+</section>
 <button class="account-logout" id="logoutButton" type="button">Se déconnecter</button>
 </section>
 </div>
@@ -165,7 +190,7 @@ async function request(path,body){
  return data;
 }
 function errorText(code){
- const map={invalid_origin:'La page du compte a été ouverte depuis une adresse incompatible. Rechargez le site officiel.',invalid_credentials:'E-mail ou mot de passe incorrect.',email_unavailable:'Cette adresse e-mail est déjà utilisée.',weak_password:'Le mot de passe doit contenir au moins 10 caractères, une lettre et un chiffre.',invalid_name:'Veuillez saisir un nom valide.',too_many_attempts:'Trop de tentatives. Réessayez dans quelques minutes.',consent_required:'Veuillez accepter les informations relatives à vos données.',account_unavailable:'Le service de compte est momentanément indisponible.',account_request_failed:'Une erreur technique est survenue. Réessayez plus tard.'};
+ const map={invalid_origin:'La page du compte a été ouverte depuis une adresse incompatible. Rechargez le site officiel.',invalid_credentials:'E-mail ou mot de passe incorrect.',email_unavailable:'Cette adresse e-mail est déjà utilisée.',weak_password:'Le mot de passe doit contenir au moins 10 caractères, une lettre et un chiffre.',invalid_name:'Veuillez saisir un nom valide.',too_many_attempts:'Trop de tentatives. Réessayez dans quelques minutes.',consent_required:'Veuillez accepter les informations relatives à vos données.',account_unavailable:'Le service de compte est momentanément indisponible.',confirmation_required:'Veuillez confirmer votre demande.',invalid_password:'Le mot de passe saisi est incorrect.',account_request_failed:'Une erreur technique est survenue. Réessayez plus tard.'};
  return map[code]||'Une erreur est survenue. Veuillez réessayer.';
 }
 $('tabLogin').addEventListener('click',()=>setTab('login'));
@@ -181,6 +206,25 @@ $('registerForm').addEventListener('submit',async e=>{
  try{const data=await request('register',{name:$('registerName').value.trim(),email:$('registerEmail').value.trim(),phone:$('registerPhone').value.trim(),password:$('registerPassword').value,consent:$('accountConsent').checked});showProfile(data.customer)}
  catch(err){message('registerMessage',errorText(err.message),true)}
  finally{button.disabled=false}
+});
+$('showDeleteForm').addEventListener('click',()=>{
+ const form=$('deleteAccountForm');form.hidden=false;$('showDeleteForm').hidden=true;
+ $('showDeleteForm').setAttribute('aria-expanded','true');$('deletePassword').focus();
+});
+$('cancelDelete').addEventListener('click',()=>{
+ $('deleteAccountForm').hidden=true;$('showDeleteForm').hidden=false;
+ $('showDeleteForm').setAttribute('aria-expanded','false');$('deletePassword').value='';$('deleteConfirm').checked=false;message('deleteMessage','');
+});
+$('deleteAccountForm').addEventListener('submit',async e=>{
+ e.preventDefault();
+ if(!$('deleteConfirm').checked)return;
+ const button=$('deleteSubmit');button.disabled=true;message('deleteMessage','Suppression sécurisée en cours…');
+ try{
+  await request('delete',{password:$('deletePassword').value,confirm:true});
+  showAuth();setTab('login');$('loginPassword').value='';$('deletePassword').value='';
+  message('loginMessage','Votre compte a été supprimé. Vous êtes déconnecté.');
+ }catch(err){message('deleteMessage',errorText(err.message),true);}
+ finally{button.disabled=false;}
 });
 $('logoutButton').addEventListener('click',async()=>{
  try{await request('logout',{});showAuth();setTab('login');$('loginPassword').value=''}
