@@ -463,6 +463,21 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (url.pathname === "/avis-admin.html") return new Response(REVIEW_ADMIN_HTML,{headers:{"Content-Type":"text/html; charset=utf-8","Cache-Control":"no-store","X-Robots-Tag":"noindex, nofollow"}});
+    if (url.pathname === "/compte.html") {
+      const response = await env.ASSETS.fetch(request);
+      if (!response.ok) return response;
+      let html = await response.text();
+      if (!html.includes('id="adminAccountNotice"')) {
+        html = html.replace(
+          '<button class="account-logout" id="logoutButton" type="button">',
+          '<div class="account-note" id="adminAccountNotice" hidden style="border-left:3px solid #c9a84c;background:#f4edda;color:#493817;margin-top:14px"><strong>Accès administrateur OlaPrestige activé.</strong><br>Ton compte est reconnu comme administrateur. <a href="/avis-admin.html" style="color:#73551d;font-weight:700">Ouvrir la modération des avis →</a></div><button class="account-logout" id="logoutButton" type="button">'
+        );
+      }
+      const headers = new Headers(response.headers);
+      headers.set("Content-Type","text/html; charset=utf-8");
+      headers.set("Cache-Control","no-store");
+      return new Response(html,{status:response.status,statusText:response.statusText,headers});
+    }
     if (url.pathname === "/" || url.pathname === "/index.html") {
       const response = await env.ASSETS.fetch(request);
       if (!response.ok) return response;
