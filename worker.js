@@ -485,15 +485,20 @@ export default {
     if (url.pathname === "/" || url.pathname === "/index.html") {
       const response = await env.ASSETS.fetch(request);
       if (!response.ok) return response;
-      const html = await response.text();
-      const updated = html
+      let html = await response.text();
+      html = html
         .replaceAll("Avis vérifiés par OlaPrestige","Avis publiés après modération")
         .replaceAll("Reviews checked by OlaPrestige","Reviews published after moderation");
-      if (updated === html) return new Response(html,response);
+      html = html.replace('id="adminReviewNotice"', 'id="legacyAdminReviewNotice"');
+      html = html.replace(
+        /(<a href="compte\.html" class="account-link-header"[\s\S]*?<\/a>)/,
+        '$1<a href="/avis-admin.html" id="adminModerationLink" hidden style="display:none;align-items:center;gap:6px;color:#9a7533;font-size:13px;font-weight:700;text-decoration:none;padding:7px 10px;border:1px solid rgba(201,168,76,.45);border-radius:20px;background:rgba(201,168,76,.08)" aria-label="Espace de modération OlaPrestige">Modération</a>'
+      );
+      html = html.replace("</body>", "<script>(()=>{const link=document.getElementById(\"adminModerationLink\");if(!link)return;fetch(\"/api/account/me\",{credentials:\"same-origin\",cache:\"no-store\"}).then(r=>r.ok?r.json():null).then(d=>{const show=Boolean(d&&d.authenticated&&d.customer&&d.customer.isAdmin);link.hidden=!show;link.style.display=show?\"inline-flex\":\"none\";}).catch(()=>{link.hidden=true;link.style.display=\"none\";});})();</script>" + "</body>");
       const headers = new Headers(response.headers);
       headers.set("Content-Type","text/html; charset=utf-8");
-      headers.set("Cache-Control","no-store");
-      return new Response(updated,{status:response.status,statusText:response.statusText,headers});
+      headers.set("Cache-Control","no-store, no-cache, must-revalidate");
+      return new Response(html,{status:response.status,statusText:response.statusText,headers});
     }
     if (url.pathname === "/api/chat") return handleChat(request, env);
     if (url.pathname === "/api/reviews/admin") return handleReviewAdmin(request, env);
