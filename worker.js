@@ -264,7 +264,7 @@ async function handleAccount(request, env) {
   const action = url.pathname.split("/").filter(Boolean).pop();
   if (request.method === "POST") {
     const origin = request.headers.get("Origin");
-    if (action === "delete" ? origin !== url.origin : (origin && origin !== url.origin)) {
+    if (action === "delete" || action === "recover" ? origin !== url.origin : (origin && origin !== url.origin)) {
       return json({error:"invalid_origin"},403);
     }
   }
@@ -286,6 +286,32 @@ async function handleAccount(request, env) {
       status:200,
       headers:{"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store","Set-Cookie":accountCookieClear()}
     });
+  }
+  if (action === "recover" && request.method === "POST") {
+    try {
+      const customer = await accountCurrentCustomer(request, db);
+      if (!customer) return json({error:"authentication_required"},401);
+      const body = await request.json();
+      const email = String(body.email || "").trim().toLowerCase();
+      const newPassword = String(body.newPassword || "");
+      if (email !== customer.email.toLowerCase() || body.confirmation !== "REINITIALISER") return json({error:"confirmation_required"},400);
+      if (newPassword.length < 10 || newPassword.length > 128 || !/[A-Za-z]/.test(newPassword) || !/[0-9]/.test(newPassword)) return json({error:"weak_password"},400);
+      const ip = request.headers.get("CF-Connecting-IP") || "";
+      const ipHash = ip ? await accountDigest(ip + "|olaprestige-account-rate-limit") : null;
+      const emailKey = customer.email.toLowerCase();
+      if (!(await accountRateLimit(db,emailKey,ipHash))) return json({error:"too_many_attempts"},429);
+      await accountRecordAttempt(db,emailKey,ipHash,true);
+      const salt = accountRandomToken().slice(0,32);
+      const passwordHash = await accountPasswordHash(newPassword,salt);
+      const update = await db.prepare("UPDATE customers SET password_hash=?,password_salt=?,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=? AND email=? AND status='active'").bind(passwordHash,salt,customer.id,email).run();
+      if (!Number(update?.meta?.changes || 0)) return json({error:"authentication_required"},401);
+      await db.prepare("DELETE FROM customer_sessions WHERE customer_id=?").bind(customer.id).run();
+      const token = await accountCreateSession(db,customer.id);
+      return new Response(JSON.stringify({success:true}),{status:200,headers:{"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store","Set-Cookie":accountCookie(token)}});
+    } catch (error) {
+      console.error("Password recovery error:",error?.message || "Unknown error");
+      return json({error:"account_request_failed"},500);
+    }
   }
   if (action === "password" && request.method === "POST") {
     try {
