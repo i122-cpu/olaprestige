@@ -260,12 +260,14 @@ async function accountCurrentCustomer(request, db) {
 async function handleAccount(request, env) {
   if (!env.REVIEWS_DB) return json({error:"account_unavailable"},503);
   const url = new URL(request.url);
-  if (request.method === "POST") {
-    const origin = request.headers.get("Origin");
-    if (origin && origin !== url.origin) return json({error:"invalid_origin"},403);
-  }
   const db = env.REVIEWS_DB;
   const action = url.pathname.split("/").filter(Boolean).pop();
+  if (request.method === "POST") {
+    const origin = request.headers.get("Origin");
+    if (action === "delete" ? origin !== url.origin : (origin && origin !== url.origin)) {
+      return json({error:"invalid_origin"},403);
+    }
+  }
   if (action === "me" && request.method === "GET") {
     const customer = await accountCurrentCustomer(request, db);
     if (!customer) return json({authenticated:false});
@@ -284,6 +286,37 @@ async function handleAccount(request, env) {
       status:200,
       headers:{"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store","Set-Cookie":accountCookieClear()}
     });
+  }
+  if (action === "delete" && request.method === "POST") {
+    try {
+      const customer = await accountCurrentCustomer(request, db);
+      if (!customer) return json({error:"authentication_required"},401);
+      const body = await request.json();
+      const password = String(body.password || "");
+      if (!password || password.length > 128 || body.confirm !== true) return json({error:"confirmation_required"},400);
+      const ip = request.headers.get("CF-Connecting-IP") || "";
+      const ipHash = ip ? await accountDigest(ip + "|olaprestige-account-rate-limit") : null;
+      const emailKey = customer.email.toLowerCase();
+      if (!(await accountRateLimit(db,emailKey,ipHash))) return json({error:"too_many_attempts"},429);
+      const credentials = await db.prepare("SELECT password_hash,password_salt FROM customers WHERE id=? AND status='active' LIMIT 1").bind(customer.id).first();
+      if (!credentials) return json({error:"authentication_required"},401);
+      const candidate = await accountPasswordHash(password,credentials.password_salt);
+      const valid = candidate === credentials.password_hash;
+      await accountRecordAttempt(db,emailKey,ipHash,valid);
+      if (!valid) return json({error:"invalid_password"},401);
+      const tombstoneEmail = "deleted+" + crypto.randomUUID() + "@accounts.olaprestige.invalid";
+      const replacementHash = accountRandomToken();
+      const replacementSalt = accountRandomToken().slice(0,32);
+      await db.batch([
+        db.prepare("UPDATE customers SET email=?,display_name='Compte supprimé',phone=NULL,password_hash=?,password_salt=?,email_verified_at=NULL,status='deleted',updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=? AND status='active'").bind(tombstoneEmail,replacementHash,replacementSalt,customer.id),
+        db.prepare("DELETE FROM customer_sessions WHERE customer_id=?").bind(customer.id),
+        db.prepare("DELETE FROM review_admins WHERE customer_id=?").bind(customer.id)
+      ]);
+      return new Response(JSON.stringify({success:true}),{status:200,headers:{"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store","Set-Cookie":accountCookieClear()}});
+    } catch (error) {
+      console.error("Account deletion error:",error?.message || "Unknown error");
+      return json({error:"account_request_failed"},500);
+    }
   }
   if (action !== "register" && action !== "login") return json({error:"not_found"},404);
   if (request.method !== "POST") return json({error:"method_not_allowed"},405);
