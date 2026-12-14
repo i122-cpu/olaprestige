@@ -180,15 +180,17 @@ function renderRecapPage() {
   const fee = fulfillment === 'delivery' ? DELIVERY_FEE : 0;
 
   list.innerHTML = cart.map(item => {
-    const nm = lang === 'en' ? item.nameEn : item.nameFr;
+    const nm = escapeReviewHtml(lang === 'en' ? item.nameEn : item.nameFr);
+    const img = escapeReviewHtml(item.img || 'logo.png');
+    const safeId = encodeURIComponent(String(item.id || ''));
     return `<div class="recap-item">
-      <img src="${item.img}" alt="${nm}" class="recap-item-img" onerror="this.src='logo.png'">
+      <img src="${img}" alt="${nm}" class="recap-item-img" onerror="this.src='logo.png'">
       <div class="recap-item-info">
         <div class="recap-item-nm">${nm}</div>
         <div class="recap-item-qty-wrap">
-          <button class="qty-b" onclick="chQty('${item.id}',-1); renderRecapPage();">−</button>
+          <button class="qty-b" onclick="chQty(decodeURIComponent('${safeId}'),-1); renderRecapPage();">−</button>
           <span class="qty-n">${item.qty}</span>
-          <button class="qty-b" onclick="chQty('${item.id}',1); renderRecapPage();">+</button>
+          <button class="qty-b" onclick="chQty(decodeURIComponent('${safeId}'),1); renderRecapPage();">+</button>
         </div>
       </div>
       <div class="recap-item-price">${fmt(item.price * item.qty)}</div>
