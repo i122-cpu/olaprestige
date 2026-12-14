@@ -288,30 +288,41 @@ async function handleAccount(request, env) {
     });
   }
   if (action === "recover" && request.method === "POST") {
+    let recoveryStage = "session_lookup";
     try {
       const customer = await accountCurrentCustomer(request, db);
       if (!customer) return json({error:"authentication_required"},401);
+      recoveryStage = "request_parse";
       const body = await request.json();
       const email = String(body.email || "").trim().toLowerCase();
       const newPassword = String(body.newPassword || "");
+      recoveryStage = "input_validation";
       if (email !== String(customer.email || "").trim().toLowerCase()) return json({error:"recovery_email_mismatch"},400);
       if (body.confirmation !== "REINITIALISER") return json({error:"recovery_confirmation_mismatch"},400);
       if (newPassword.length < 10 || newPassword.length > 128 || !/[A-Za-z]/.test(newPassword) || !/[0-9]/.test(newPassword)) return json({error:"weak_password"},400);
+      recoveryStage = "rate_limit";
       const ip = request.headers.get("CF-Connecting-IP") || "";
       const ipHash = ip ? await accountDigest(ip + "|olaprestige-account-rate-limit") : null;
       const emailKey = customer.email.toLowerCase();
       if (!(await accountRateLimit(db,emailKey,ipHash))) return json({error:"too_many_attempts"},429);
+      recoveryStage = "record_attempt";
       await accountRecordAttempt(db,emailKey,ipHash,true);
+      recoveryStage = "password_hash";
       const salt = accountRandomToken().slice(0,32);
       const passwordHash = await accountPasswordHash(newPassword,salt);
+      recoveryStage = "update_password";
       const update = await db.prepare("UPDATE customers SET password_hash=?,password_salt=?,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=? AND email=? AND status='active'").bind(passwordHash,salt,customer.id,email).run();
       if (!Number(update?.meta?.changes || 0)) return json({error:"authentication_required"},401);
+      recoveryStage = "invalidate_sessions";
       await db.prepare("DELETE FROM customer_sessions WHERE customer_id=?").bind(customer.id).run();
+      recoveryStage = "create_session";
       const token = await accountCreateSession(db,customer.id);
+      recoveryStage = "complete";
       return new Response(JSON.stringify({success:true}),{status:200,headers:{"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store","Set-Cookie":accountCookie(token)}});
     } catch (error) {
-      console.error("Password recovery error:",error?.message || "Unknown error");
-      return json({error:"account_request_failed"},500);
+      const diagnosticError = String(error?.name || "Error") + ": " + String(error?.message || "Unknown error");
+      console.error("Password recovery error:",recoveryStage,diagnosticError);
+      return json({error:"recovery_failed",stage:recoveryStage},500);
     }
   }
   if (action === "password" && request.method === "POST") {
