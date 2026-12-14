@@ -294,7 +294,16 @@ function addFishToCart(btn) {
 
   // L'id inclut l'accompagnement pour que chaque variante soit une ligne distincte au panier
   const baseId = card.dataset.id;
-  const id = baseId + '-' + sideValue.toLowerCase().replace(/[^a-z0-9]/g, '');
+  const sideKeys = {
+    'Akassa': 'akassa',
+    'Couscous': 'couscous',
+    'Riz': 'riz',
+    'Pâte rouge': 'pterouge',
+    'Piron': 'piron'
+  };
+  const sideKey = sideKeys[sideValue];
+  if (!sideKey) return;
+  const id = baseId + '-' + sideKey;
 
   const nameFrBase = card.getAttribute('data-name-fr');
   const nameEnBase = card.getAttribute('data-name-en') || nameFrBase;
