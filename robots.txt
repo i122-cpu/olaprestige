@@ -17,4 +17,4 @@ Allow: /
 Crawl-delay: 1
 
 # Sitemap
-Sitemap: https://olaprestige.netlify.app/sitemap.xml
+Sitemap: https://olaprestige.rodrichchoco-24f.workers.dev/sitemap.xml
