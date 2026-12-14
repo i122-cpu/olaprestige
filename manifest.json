@@ -1,7 +1,7 @@
 {
-  "name": "OlaPrestige — Cuisine Bio Cotonou",
+  "name": "OlaPrestige — Cuisine à Cotonou",
   "short_name": "OlaPrestige",
-  "description": "Cuisine maison bio livrée à Cotonou en moins de 30 min. Commandez via WhatsApp !",
+  "description": "Cuisine maison et livraison à Cotonou. Commandez via WhatsApp !",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
