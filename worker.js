@@ -475,7 +475,7 @@ export default {
       }
       html = html.replace("$('profileNotice').hidden=!!customer.emailVerified;", "$('profileNotice').hidden=!!customer.emailVerified;\n  $('adminAccountNotice').hidden=!customer.isAdmin;");
       if (!html.includes("$('adminAccountNotice').hidden=!customer.isAdmin;")) {
-        html = html.replace("function showProfile(customer){", "function showProfile(customer){\\n $('adminAccountNotice').hidden=!customer.isAdmin;");
+        html = html.replace("function showProfile(customer){", "function showProfile(customer){\n $('adminAccountNotice').hidden=!customer.isAdmin;");
       }
       const headers = new Headers(response.headers);
       headers.set("Content-Type","text/html; charset=utf-8");
