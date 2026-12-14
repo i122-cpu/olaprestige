@@ -1,6 +1,6 @@
 /* ═══════════════════════════════════════════
    OLABOT v3 — Chef animé flottant
-   Powered by Mistral AI (via Netlify Function)
+   Powered by Cloudflare Workers AI (via Cloudflare Worker)
 ═══════════════════════════════════════════ */
 
 let olaBotOpen = false;
