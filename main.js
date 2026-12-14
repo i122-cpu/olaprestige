@@ -94,7 +94,7 @@ function renderPublicReviews(reviews, summary) {
       '<span class="review-product-tag">' + product + '</span>' +
       '<p class="avis-txt">' + comment + '</p>' +
       '<div class="avis-auth"><div class="avis-av">' + escapeReviewHtml(name.trim().charAt(0).toUpperCase()) + '</div>' +
-      '<div><strong>' + name + '</strong><small>' + (isEn ? 'Verified by OlaPrestige' : 'Avis vérifié par OlaPrestige') + (dateText ? ' · ' + escapeReviewHtml(dateText) : '') + '</small></div></div>' +
+      '<div><strong>' + name + '</strong><small>' + (isEn ? 'Moderated by OlaPrestige' : 'Avis modéré par OlaPrestige') + (dateText ? ' · ' + escapeReviewHtml(dateText) : '') + '</small></div></div>' +
       '</article>';
   }).join('');
 }
