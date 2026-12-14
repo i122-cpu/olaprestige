@@ -177,8 +177,8 @@ function getStoreHoursState() {
   const day = parts.find(part => part.type === 'weekday')?.value || '';
   const hour = Number(parts.find(part => part.type === 'hour')?.value || 0);
   const minute = Number(parts.find(part => part.type === 'minute')?.value || 0);
-  const open = day === 'Monday' || (hour > 20 || (hour === 20 && minute >= 30));
-  return { open, openingHour: day === 'Monday' ? 0 : 20.5, day };
+  const open = day === 'Monday' ? hour >= 9 : (hour > 20 || (hour === 20 && minute >= 30));
+  return { open, openingHour: day === 'Monday' ? 9 : 20.5, day };
 }
 
 function isStoreOpen() {
