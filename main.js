@@ -171,12 +171,14 @@ function getStoreHoursState() {
     timeZone: 'Africa/Porto-Novo',
     weekday: 'long',
     hour: '2-digit',
+    minute: '2-digit',
     hourCycle: 'h23'
   }).formatToParts(new Date());
   const day = parts.find(part => part.type === 'weekday')?.value || '';
   const hour = Number(parts.find(part => part.type === 'hour')?.value || 0);
-  const openingHour = day === 'Monday' ? 10 : 21;
-  return { open: hour >= openingHour, openingHour, day };
+  const minute = Number(parts.find(part => part.type === 'minute')?.value || 0);
+  const open = day === 'Monday' || (hour > 20 || (hour === 20 && minute >= 30));
+  return { open, openingHour: day === 'Monday' ? 0 : 20.5, day };
 }
 
 function isStoreOpen() {
