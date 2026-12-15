@@ -517,6 +517,170 @@ async function handleAccount(request, env) {
 }
 
 
+
+const ORDER_STATUSES = ["received","confirmed","preparing","out_for_delivery","completed","cancelled"];
+const ORDER_TRANSITIONS = {
+  received:["confirmed","cancelled"],
+  confirmed:["preparing","cancelled"],
+  preparing:["out_for_delivery","completed","cancelled"],
+  out_for_delivery:["completed","cancelled"],
+  completed:[],
+  cancelled:[]
+};
+
+async function orderAdminCustomer(request, db) {
+  const customer = await accountCurrentCustomer(request, db);
+  if (!customer) return {error:"authentication_required"};
+  const admin = await db.prepare("SELECT 1 AS allowed FROM review_admins WHERE customer_id = ? LIMIT 1").bind(customer.id).first();
+  return admin ? {customer} : {error:"forbidden"};
+}
+
+function orderCleanText(value, max) {
+  return String(value || "").trim().replace(/\\s+/g," ").slice(0,max);
+}
+
+async function handleOrders(request, env) {
+  const db = env.REVIEWS_DB;
+  if (!db) return json({error:"service_unavailable"},503);
+  const url = new URL(request.url);
+
+  if (request.method === "POST" && url.pathname === "/api/orders") {
+    if (request.headers.get("Origin") !== url.origin) return json({error:"invalid_origin"},403);
+    try {
+      const body = await request.json();
+      if (!body || typeof body !== "object" || !Array.isArray(body.items) || body.items.length < 1 || body.items.length > 30) {
+        return json({error:"invalid_order"},400);
+      }
+      const name = orderCleanText(body.name,100);
+      const phone = String(body.phone || "").trim().replace(/[\\s().-]/g,"");
+      const fulfillment = String(body.fulfillment || "");
+      const payment = String(body.paymentMethod || "");
+      const zone = orderCleanText(body.zone,100);
+      const address = orderCleanText(body.address,240);
+      const note = String(body.note || "").trim().slice(0,500);
+      if (name.length < 2 || !/^\\+?[0-9]{6,20}$/.test(phone)) return json({error:"invalid_customer"},400);
+      if (!["delivery","pickup"].includes(fulfillment) || !["cash","momo"].includes(payment)) return json({error:"invalid_checkout"},400);
+      if (fulfillment === "delivery" && (zone.length < 2 || address.length < 5)) return json({error:"delivery_details_required"},400);
+      if (fulfillment === "pickup" && (zone || address)) { /* Ignore delivery-only fields for pickup. */ }
+
+      const catalog = new Map(CATALOG.map(p => [p.id,p]));
+      const normalizedItems = [];
+      let subtotal = 0;
+      const seen = new Set();
+      for (const raw of body.items) {
+        const id = String(raw?.id || "");
+        const product = catalog.get(id);
+        const qty = Number(raw?.qty);
+        if (!product || !Number.isInteger(qty) || qty < 1 || qty > 99 || seen.has(id)) return json({error:"invalid_order_item"},400);
+        seen.add(id);
+        const lineTotal = product.price * qty;
+        subtotal += lineTotal;
+        if (!Number.isSafeInteger(subtotal) || subtotal > 100000000) return json({error:"order_total_invalid"},400);
+        normalizedItems.push({product,qty,lineTotal});
+      }
+
+      const customer = await accountCurrentCustomer(request,db);
+      const recent = await db.prepare(
+        "SELECT COUNT(*) AS total FROM customer_orders WHERE customer_phone = ? AND created_at >= strftime('%Y-%m-%dT%H:%M:%fZ','now','-10 minutes')"
+      ).bind(phone).first();
+      if (Number(recent?.total || 0) >= 5) return json({error:"order_rate_limited"},429);
+
+      const id = crypto.randomUUID();
+      const reference = "OP" + Date.now().toString(36).toUpperCase() + accountRandomToken().slice(0,5).toUpperCase();
+      const deliveryFee = fulfillment === "delivery" ? 1000 : 0;
+      const total = subtotal + deliveryFee;
+      const statements = [
+        db.prepare(
+          "INSERT INTO customer_orders (id,reference,customer_id,customer_name,customer_phone,fulfillment,delivery_zone,delivery_address,customer_note,payment_method,subtotal,delivery_fee,total,status) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,'received')"
+        ).bind(id,reference,customer?.id || null,name,phone,fulfillment,fulfillment === "delivery" ? zone : null,fulfillment === "delivery" ? address : null,note || null,payment,subtotal,deliveryFee,total),
+        ...normalizedItems.map(({product,qty,lineTotal}) => db.prepare(
+          "INSERT INTO customer_order_items (id,order_id,product_id,product_name_fr,product_name_en,unit_price,quantity,line_total) VALUES (?,?,?,?,?,?,?,?)"
+        ).bind(crypto.randomUUID(),id,product.id,product.nameFr,product.nameEn,product.price,qty,lineTotal)),
+        db.prepare(
+          "INSERT INTO customer_order_status_events (id,order_id,old_status,new_status,changed_by_customer_id,note) VALUES (?,?,NULL,'received',?,'Commande enregistrée depuis le site')"
+        ).bind(crypto.randomUUID(),id,customer?.id || null)
+      ];
+      await db.batch(statements);
+      return json({success:true,id,reference,status:"received",subtotal,deliveryFee,total,currency:"XOF"},201);
+    } catch (error) {
+      console.error("Order creation error:",error?.message || "Unknown error");
+      return json({error:"order_creation_failed"},500);
+    }
+  }
+
+  if (request.method === "GET" && url.pathname === "/api/orders") {
+    const customer = await accountCurrentCustomer(request,db);
+    if (!customer) return json({error:"authentication_required"},401);
+    try {
+      const {results=[]} = await db.prepare(
+        "SELECT id,reference,customer_name,fulfillment,delivery_zone,payment_method,subtotal,delivery_fee,total,status,created_at,updated_at FROM customer_orders WHERE customer_id=? ORDER BY created_at DESC LIMIT 50"
+      ).bind(customer.id).all();
+      for (const order of results) {
+        const {results:items=[]} = await db.prepare(
+          "SELECT product_name_fr,product_name_en,unit_price,quantity,line_total FROM customer_order_items WHERE order_id=? ORDER BY rowid"
+        ).bind(order.id).all();
+        order.items=items;
+      }
+      return json({orders:results});
+    } catch (error) {
+      console.error("Customer order history error:",error?.message || "Unknown error");
+      return json({error:"orders_unavailable"},500);
+    }
+  }
+
+  if (url.pathname.startsWith("/api/admin/orders")) {
+    const access = await orderAdminCustomer(request,db);
+    if (access.error) return json({error:access.error},access.error === "forbidden" ? 403 : 401);
+    if (request.method === "GET" && url.pathname === "/api/admin/orders") {
+      const status = url.searchParams.get("status") || "all";
+      if (status !== "all" && !ORDER_STATUSES.includes(status)) return json({error:"invalid_status"},400);
+      try {
+        const {results=[]} = status === "all"
+          ? await db.prepare("SELECT id,reference,customer_name,customer_phone,fulfillment,delivery_zone,delivery_address,payment_method,subtotal,delivery_fee,total,status,created_at FROM customer_orders ORDER BY created_at DESC LIMIT 100").all()
+          : await db.prepare("SELECT id,reference,customer_name,customer_phone,fulfillment,delivery_zone,delivery_address,payment_method,subtotal,delivery_fee,total,status,created_at FROM customer_orders WHERE status=? ORDER BY created_at DESC LIMIT 100").bind(status).all();
+        return json({orders:results});
+      } catch (error) {
+        console.error("Admin order list error:",error?.message || "Unknown error");
+        return json({error:"orders_unavailable"},500);
+      }
+    }
+    const match = url.pathname.match(/^\\/api\\/admin\\/orders\\/([a-f0-9-]{36})(?:\\/status)?$/i);
+    if (!match) return json({error:"not_found"},404);
+    const orderId = match[1];
+    if (request.method === "GET" && !url.pathname.endsWith("/status")) {
+      const order = await db.prepare("SELECT * FROM customer_orders WHERE id=?").bind(orderId).first();
+      if (!order) return json({error:"order_not_found"},404);
+      const [{results:items=[]},{results:events=[]}] = await Promise.all([
+        db.prepare("SELECT * FROM customer_order_items WHERE order_id=? ORDER BY rowid").bind(orderId).all(),
+        db.prepare("SELECT old_status,new_status,note,created_at FROM customer_order_status_events WHERE order_id=? ORDER BY created_at ASC").bind(orderId).all()
+      ]);
+      return json({order,items,events});
+    }
+    if (request.method === "PATCH" && url.pathname.endsWith("/status")) {
+      if (request.headers.get("Origin") !== url.origin) return json({error:"invalid_origin"},403);
+      try {
+        const body = await request.json();
+        const nextStatus = String(body.status || "");
+        const note = orderCleanText(body.note,300);
+        if (!ORDER_STATUSES.includes(nextStatus)) return json({error:"invalid_status"},400);
+        const current = await db.prepare("SELECT status FROM customer_orders WHERE id=?").bind(orderId).first();
+        if (!current) return json({error:"order_not_found"},404);
+        if (!ORDER_TRANSITIONS[current.status]?.includes(nextStatus)) return json({error:"invalid_status_transition"},409);
+        await db.batch([
+          db.prepare("UPDATE customer_orders SET status=?,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=? AND status=?").bind(nextStatus,orderId,current.status),
+          db.prepare("INSERT INTO customer_order_status_events (id,order_id,old_status,new_status,changed_by_customer_id,note) VALUES (?,?,?,?,?,?)").bind(crypto.randomUUID(),orderId,current.status,nextStatus,access.customer.id,note || null)
+        ]);
+        return json({success:true,status:nextStatus});
+      } catch (error) {
+        console.error("Order status update error:",error?.message || "Unknown error");
+        return json({error:"status_update_failed"},500);
+      }
+    }
+    return json({error:"method_not_allowed"},405);
+  }
+  return json({error:"not_found"},404);
+}
+
 async function handleChat(request, env) {
   if (request.method !== "POST") return json({error:"Method not allowed"}, 405);
   try {
@@ -642,6 +806,7 @@ export default {
       headers.set("Cache-Control","no-store, no-cache, must-revalidate");
       return new Response(html,{status:response.status,statusText:response.statusText,headers});
     }
+    if (url.pathname === "/api/orders" || url.pathname.startsWith("/api/admin/orders")) return handleOrders(request, env);
     if (url.pathname === "/api/chat") return handleChat(request, env);
     if (url.pathname === "/api/reviews/admin") return handleReviewAdmin(request, env);
     if (url.pathname === "/api/reviews") return handleReviews(request, env);
