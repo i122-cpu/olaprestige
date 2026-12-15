@@ -577,7 +577,7 @@ function showReceipt(order) {
         <span>✓</span>
       </div>
       <h3 class="receipt-title">${order.fr ? 'Commande prête à être envoyée' : 'Order ready to send'}</h3>
-      <p class="receipt-num">${order.fr ? 'Référence provisoire' : 'Temporary reference'} : <strong>${orderNum}</strong></p>
+      <p class="receipt-num">${order.fr ? 'Référence' : 'Reference'} : <strong id="receiptOrderReference">${orderNum}</strong></p>
       <p class="receipt-date">${dateStr}</p>
       <p class="receipt-footer-note">${order.fr ? 'Votre commande ne sera transmise qu’après ouverture de WhatsApp et envoi de votre message.' : 'Your order is submitted only after WhatsApp opens and you send the message.'}</p>
 
@@ -736,6 +736,9 @@ function showReceipt(order) {
         throw new Error(data.error || 'order_creation_failed');
       }
       order.reference = data.reference;
+      order.items = Array.isArray(data.items) ? data.items : order.items;
+      const referenceDisplay = document.getElementById('receiptOrderReference');
+      if (referenceDisplay) referenceDisplay.textContent = data.reference;
       order.subtotal = data.subtotal;
       order.deliveryFee = data.deliveryFee;
       order.waMsg = buildReceiptWhatsAppMessage(order);
