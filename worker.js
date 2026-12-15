@@ -601,7 +601,7 @@ async function handleOrders(request, env) {
         ).bind(crypto.randomUUID(),id,customer?.id || null)
       ];
       await db.batch(statements);
-      return json({success:true,id,reference,status:"received",subtotal,deliveryFee,total,currency:"XOF"},201);
+      return json({success:true,id,reference,status:"received",subtotal,deliveryFee,total,currency:"XOF",items:normalizedItems.map(({product,qty,lineTotal})=>({id:product.id,nameFr:product.nameFr,nameEn:product.nameEn,price:product.price,qty,lineTotal}))},201);
     } catch (error) {
       console.error("Order creation error:",error?.message || "Unknown error");
       return json({error:"order_creation_failed"},500);
