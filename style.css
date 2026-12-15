@@ -4493,3 +4493,10 @@ button:disabled, button[disabled], .is-disabled {
 .account-link-header svg{flex:0 0 auto}
 @media(max-width:520px){.account-link-header{width:38px;min-width:38px;padding:0;gap:0}.account-link-header span{display:none}}
 @media(prefers-reduced-motion:reduce){.account-link-header{transition:none}}
+
+/* PANIER DESKTOP — séparation nette du bouton WhatsApp */
+@media (min-width: 641px) {
+  .cart-float {
+    bottom: 88px;
+  }
+}
