@@ -697,24 +697,73 @@ function showReceipt(order) {
 
   if (order.fulfillment) updateReceiptTotals();
 
-  receiptWaBtn.addEventListener('click', () => {
+  receiptWaBtn.addEventListener('click', async () => {
     if (!guardStoreOpen()) return;
-    if (!order.fulfillment) {
-      toast(order.fr ? '⚠️ Choisissez livraison ou retrait' : '⚠️ Choose delivery or pickup');
+    if (!order.fulfillment || !order.paymentMethod) {
+      toast(order.fr ? '⚠️ Choisissez le mode de réception et de paiement.' : '⚠️ Choose fulfillment and payment.');
       return;
     }
-    const waWindow = window.open('https://wa.me/2290152372275?text=' + encodeURIComponent(order.waMsg), '_blank');
+    // Ouvrir immédiatement une fenêtre vide pour éviter le blocage des pop-ups
+    // pendant l'enregistrement réseau de la commande.
+    const waWindow = window.open('about:blank', '_blank');
     if (!waWindow) {
-      toast(order.fr ? 'WhatsApp n’a pas pu s’ouvrir. Votre panier est conservé.' : 'WhatsApp could not open. Your cart is preserved.');
+      toast(order.fr ? 'Autorisez les fenêtres contextuelles pour continuer. Votre panier est conservé.' : 'Allow pop-ups to continue. Your cart is preserved.');
       return;
     }
-    // Le panier n'est vidé qu'après ouverture réussie de WhatsApp.
-    cart = [];
-    saveCart();
-    updateCartUI();
-    if (typeof renderRecapPage === 'function') renderRecapPage();
-    closeCart();
-    closeReceipt();
+    receiptWaBtn.disabled = true;
+    const label = receiptWaBtn.querySelector('span');
+    const previousLabel = label ? label.textContent : '';
+    if (label) label.textContent = order.fr ? 'Enregistrement de la commande…' : 'Saving your order…';
+    try {
+      const response = await fetch('/api/orders', {
+        method: 'POST',
+        credentials: 'same-origin',
+        cache: 'no-store',
+        headers: {'Content-Type':'application/json','Accept':'application/json'},
+        body: JSON.stringify({
+          name: order.name,
+          phone: order.phone,
+          fulfillment: order.fulfillment,
+          zone: order.zone,
+          address: order.address,
+          note: order.note,
+          paymentMethod: order.paymentMethod,
+          items: order.items.map(item => ({id:item.id,qty:item.qty}))
+        })
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || !data.success || !data.reference) {
+        throw new Error(data.error || 'order_creation_failed');
+      }
+      order.reference = data.reference;
+      order.subtotal = data.subtotal;
+      order.deliveryFee = data.deliveryFee;
+      order.waMsg = buildReceiptWhatsAppMessage(order);
+      waWindow.location.href = 'https://wa.me/2290152372275?text=' + encodeURIComponent(order.waMsg);
+      cart = [];
+      saveCart();
+      updateCartUI();
+      if (typeof renderRecapPage === 'function') renderRecapPage();
+      closeCart();
+      closeReceipt();
+    } catch (error) {
+      waWindow.close();
+      const messages = {
+        invalid_origin: 'Rechargez la page OlaPrestige puis réessayez.',
+        invalid_order_item: 'Un article du panier n’est plus disponible. Actualisez le menu.',
+        invalid_customer: 'Vérifiez votre nom et votre numéro de téléphone.',
+        delivery_details_required: 'Vérifiez votre quartier et votre adresse de livraison.',
+        order_rate_limited: 'Plusieurs commandes récentes ont été détectées. Contactez-nous sur WhatsApp.',
+        service_unavailable: 'Le service de commande est momentanément indisponible.'
+      };
+      const message = messages[error.message] || (order.fr
+        ? 'Impossible d’enregistrer la commande. Votre panier est conservé. Réessayez.'
+        : 'Unable to save the order. Your cart is preserved. Please try again.');
+      toast(message);
+    } finally {
+      receiptWaBtn.disabled = false;
+      if (label && label.isConnected) label.textContent = previousLabel;
+    }
   });
 
   const closeReceipt = () => {
