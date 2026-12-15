@@ -66,6 +66,21 @@
 .account-danger-submit:disabled{opacity:.55;cursor:wait}
 .account-danger-cancel{margin-top:9px;border:0;background:transparent;color:#6f665c;padding:9px;font:600 11px Inter,sans-serif;cursor:pointer}
 
+/* Historique des commandes client */
+.order-history{margin:22px 0;padding:18px;border:1px solid #e7dfd0;border-radius:12px;background:#fff}
+.order-history-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.order-history-head h3{margin:2px 0 0;color:#44391f;font:600 23px 'Cormorant Garamond',serif}
+.order-refresh{border:1px solid #b58b32;border-radius:7px;background:#fff;color:#70551e;padding:9px 12px;font:600 10px Inter,sans-serif;cursor:pointer}
+.order-history-status{color:#776d5c;font-size:11px;line-height:1.5}
+.customer-order{margin:11px 0;padding:14px;border:1px solid #eee7db;border-radius:9px;background:#fffdfa}
+.customer-order-top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.customer-order-ref{color:#4b3d20;font-weight:700;font-size:12px}
+.customer-order-meta{display:flex;gap:12px;flex-wrap:wrap;margin:9px 0;color:#6e6557;font-size:10px}
+.customer-order-items{margin:8px 0;color:#5f574b;font-size:11px;line-height:1.7}
+.customer-order-total{display:flex;justify-content:space-between;gap:10px;padding-top:9px;border-top:1px solid #eee7db;color:#4b3d20;font-size:12px;font-weight:700}
+.order-status-pill{display:inline-flex;padding:5px 8px;border-radius:20px;background:#f1eadb;color:#70551e;font-size:9px;font-weight:700}
+.order-empty{padding:18px;text-align:center;border:1px dashed #ddd2bd;border-radius:8px;color:#857b6a;font-size:11px}
+@media(max-width:420px){.order-history{padding:14px}.order-history-head h3{font-size:20px}}
 /* Tableau de bord administrateur */
 .admin-dashboard{margin:20px 0 18px;padding:22px;border:1px solid rgba(181,139,50,.32);border-radius:14px;background:linear-gradient(145deg,#29251c,#171612);color:#f5eedf;box-shadow:0 12px 28px rgba(35,29,17,.12)}
 .admin-dashboard-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding-bottom:17px;border-bottom:1px solid rgba(232,201,122,.16)}
@@ -135,10 +150,15 @@
 <div class="account-profile-row"><span>Adresse e-mail</span><strong id="profileVerified">Non vérifiée</strong></div>
 </div>
 <div class="account-note" id="profileNotice">La vérification de l’adresse e-mail sera activée après configuration du service d’envoi.</div>
+<section class="order-history" aria-labelledby="orderHistoryTitle">
+<div class="order-history-head"><div><span class="account-kicker">Vos achats</span><h3 id="orderHistoryTitle">Historique des commandes</h3></div><button class="order-refresh" id="refreshCustomerOrders" type="button">Actualiser</button></div>
+<p class="order-history-status" id="customerOrdersStatus" role="status" aria-live="polite">Chargement de vos commandes…</p><div id="customerOrdersList"></div>
+</section>
 <section class="admin-dashboard" id="adminAccountNotice" hidden aria-label="Tableau de bord administrateur">
 <div class="admin-dashboard-head"><div><span class="admin-eyebrow">OlaPrestige · Administration</span><h3>Tableau de bord</h3><p>Les outils de gestion de votre établissement.</p></div><span class="admin-status">Administrateur</span></div>
 <div class="admin-tools">
 <div class="admin-tool-card"><span class="admin-tool-label">Avis clients</span><strong class="admin-metric" id="pendingReviewsCount">—</strong><span class="admin-tool-caption">En attente de modération</span><a class="admin-action" href="/avis-admin.html">Gérer les avis <span aria-hidden="true">→</span></a></div>
+<div class="admin-tool-card"><span class="admin-tool-label">Commandes</span><strong class="admin-metric">↗</strong><span class="admin-tool-caption">Consulter et gérer les commandes</span><a class="admin-action" href="/commandes-admin.html">Gérer les commandes <span aria-hidden="true">→</span></a></div>
 </div>
 </section>
 <section class="account-danger" style="border-color:#e2d8c6;background:#fff" aria-labelledby="passwordTitle">
@@ -202,6 +222,28 @@ function setTab(which){
  $('tabLogin').classList.toggle('is-active',login);$('tabRegister').classList.toggle('is-active',!login);
  $('tabLogin').setAttribute('aria-selected',String(login));$('tabRegister').setAttribute('aria-selected',String(!login));
 }
+function formatOrderMoney(value){return Number(value||0).toLocaleString('fr-FR')+' FCFA'}
+function orderStatusLabel(status){return ({received:'Reçue',confirmed:'Confirmée',preparing:'En préparation',out_for_delivery:'En livraison',completed:'Terminée',cancelled:'Annulée'})[status]||status}
+async function loadCustomerOrders(){
+ const status=$('customerOrdersStatus'),list=$('customerOrdersList');
+ if(!status||!list)return;
+ status.textContent='Chargement de vos commandes…';list.innerHTML='';
+ try{
+  const response=await fetch('/api/orders',{credentials:'same-origin',cache:'no-store',headers:{'Accept':'application/json'}});
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok)throw new Error(data.error||'orders_unavailable');
+  const orders=Array.isArray(data.orders)?data.orders:[];
+  status.textContent=orders.length?orders.length+' commande(s) enregistrée(s).':'';
+  if(!orders.length){list.innerHTML='<div class="order-empty">Aucune commande associée à ce compte pour le moment.</div>';return;}
+  list.innerHTML=orders.map(order=>{
+   const date=new Date(order.created_at);
+   const dateText=Number.isNaN(date.getTime())?'':date.toLocaleString('fr-FR',{dateStyle:'medium',timeStyle:'short'});
+   const items=(order.items||[]).map(item=>'<div>'+String(item.product_name_fr||'Article')+' × '+Number(item.quantity||0)+'</div>').join('');
+   return '<article class="customer-order"><div class="customer-order-top"><span class="customer-order-ref">'+String(order.reference||'')+'</span><span class="order-status-pill">'+orderStatusLabel(order.status)+'</span></div><div class="customer-order-meta"><span>'+dateText+'</span><span>'+(order.fulfillment==='delivery'?'Livraison':'Retrait')+'</span><span>'+(order.payment_method==='momo'?'MTN MoMo':'Espèces')+'</span></div><div class="customer-order-items">'+items+'</div><div class="customer-order-total"><span>Total</span><span>'+formatOrderMoney(order.total)+'</span></div></article>';
+  }).join('');
+ }catch(error){status.textContent=error.message==='authentication_required'?'Reconnectez-vous pour consulter votre historique.':'Impossible de charger votre historique. Réessayez.';list.innerHTML='';}
+}
+$('refreshCustomerOrders')?.addEventListener('click',loadCustomerOrders);
 function showProfile(customer){
  auth.hidden=true;profile.hidden=false;
  $('profileGreeting').textContent='Bonjour, '+customer.name+'.';
@@ -212,6 +254,7 @@ function showProfile(customer){
  $('profilePhone').textContent=customer.phone||'Non renseigné';
  $('profileVerified').textContent=customer.emailVerified?'Vérifiée':'Non vérifiée';
  $('profileNotice').hidden=!!customer.emailVerified;
+ loadCustomerOrders();
 }
 function showAuth(){profile.hidden=true;auth.hidden=false;$('adminAccountNotice').hidden=true}
 async function request(path,body){
