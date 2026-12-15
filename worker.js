@@ -536,7 +536,7 @@ async function orderAdminCustomer(request, db) {
 }
 
 function orderCleanText(value, max) {
-  return String(value || "").trim().replace(/\\s+/g," ").slice(0,max);
+  return String(value || "").trim().replace(/\s+/g," ").slice(0,max);
 }
 
 async function handleOrders(request, env) {
@@ -552,13 +552,13 @@ async function handleOrders(request, env) {
         return json({error:"invalid_order"},400);
       }
       const name = orderCleanText(body.name,100);
-      const phone = String(body.phone || "").trim().replace(/[\\s().-]/g,"");
+      const phone = String(body.phone || "").trim().replace(/[\s().-]/g,"");
       const fulfillment = String(body.fulfillment || "");
       const payment = String(body.paymentMethod || "");
       const zone = orderCleanText(body.zone,100);
       const address = orderCleanText(body.address,240);
       const note = String(body.note || "").trim().slice(0,500);
-      if (name.length < 2 || !/^\\+?[0-9]{6,20}$/.test(phone)) return json({error:"invalid_customer"},400);
+      if (name.length < 2 || ! /^\+?[0-9]{6,20}$/.test(phone)) return json({error:"invalid_customer"},400);
       if (!["delivery","pickup"].includes(fulfillment) || !["cash","momo"].includes(payment)) return json({error:"invalid_checkout"},400);
       if (fulfillment === "delivery" && (zone.length < 2 || address.length < 5)) return json({error:"delivery_details_required"},400);
       if (fulfillment === "pickup" && (zone || address)) { /* Ignore delivery-only fields for pickup. */ }
@@ -644,9 +644,10 @@ async function handleOrders(request, env) {
         return json({error:"orders_unavailable"},500);
       }
     }
-    const match = url.pathname.match(/^\\/api\\/admin\\/orders\\/([a-f0-9-]{36})(?:\\/status)?$/i);
-    if (!match) return json({error:"not_found"},404);
-    const orderId = match[1];
+    const routeParts = url.pathname.split("/").filter(Boolean);
+    const orderId = routeParts[3] || "";
+    const isStatusRoute = routeParts.length === 5 && routeParts[4] === "status";
+    if ((routeParts.length !== 4 && !isStatusRoute) || !/^[a-f0-9-]{36}$/i.test(orderId)) return json({error:"not_found"},404);
     if (request.method === "GET" && !url.pathname.endsWith("/status")) {
       const order = await db.prepare("SELECT * FROM customer_orders WHERE id=?").bind(orderId).first();
       if (!order) return json({error:"order_not_found"},404);
