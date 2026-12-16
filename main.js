@@ -443,6 +443,14 @@ function closeCart() {
   document.getElementById('cartOv').classList.remove('on');
 }
 
+/* GPS livraison */
+const deliveryGps={latitude:null,longitude:null,accuracy:null,map:null,marker:null};
+let leafletPromise;
+function loadLeaflet(){if(window.L)return Promise.resolve();if(leafletPromise)return leafletPromise;leafletPromise=new Promise((resolve,reject)=>{if(!document.querySelector('link[data-leaflet]')){const c=document.createElement('link');c.rel='stylesheet';c.href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';c.dataset.leaflet='1';document.head.appendChild(c);}const s=document.createElement('script');s.src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';s.onload=resolve;s.onerror=reject;document.head.appendChild(s);});return leafletPromise;}
+function setGpsPoint(lat,lon,accuracy){deliveryGps.latitude=Number(lat);deliveryGps.longitude=Number(lon);deliveryGps.accuracy=Number.isFinite(Number(accuracy))?Number(accuracy):null;[['cLatitude','cLongitude','cAccuracy'],['recapLatitude','recapLongitude','recapAccuracy']].forEach(a=>{const x=document.getElementById(a[0]),y=document.getElementById(a[1]),z=document.getElementById(a[2]);if(x)x.value=deliveryGps.latitude;if(y)y.value=deliveryGps.longitude;if(z)z.value=deliveryGps.accuracy??'';});if(deliveryGps.map){const p=[deliveryGps.latitude,deliveryGps.longitude];if(deliveryGps.marker)deliveryGps.marker.setLatLng(p);else deliveryGps.marker=window.L.marker(p,{draggable:true}).addTo(deliveryGps.map);deliveryGps.marker.off('dragend').on('dragend',e=>{const q=e.target.getLatLng();setGpsPoint(q.lat,q.lng,null);});deliveryGps.map.setView(p,17);}document.querySelectorAll('[data-gps-status]').forEach(e=>{e.textContent=lang==='en'?'Location selected. Drag the pin to adjust it.':'Position sélectionnée. Déplacez le repère pour l’ajuster.';e.classList.add('gps-success');});document.querySelectorAll('[data-gps-link]').forEach(e=>{e.href='https://www.google.com/maps?q='+deliveryGps.latitude+','+deliveryGps.longitude;e.hidden=false;});}
+async function initDeliveryMap(prefix){const id=prefix==='c'?'checkoutDeliveryMap':'recapDeliveryMap';if(!document.getElementById(id))return;await loadLeaflet();if(!deliveryGps.map){deliveryGps.map=window.L.map(id).setView([6.3703,2.3912],13);window.L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap'}).addTo(deliveryGps.map);deliveryGps.map.on('click',e=>setGpsPoint(e.latlng.lat,e.latlng.lng,null));if(deliveryGps.latitude!==null)setGpsPoint(deliveryGps.latitude,deliveryGps.longitude,deliveryGps.accuracy);}setTimeout(()=>deliveryGps.map.invalidateSize(),120);}
+function requestDeliveryLocation(prefix){const fr=lang==='fr',b=document.getElementById(prefix==='c'?'checkoutGpsButton':'recapGpsButton');if(!navigator.geolocation){toast(fr?'GPS indisponible sur cet appareil.':'GPS unavailable.');return;}if(b){b.disabled=true;b.textContent=fr?'Localisation…':'Locating…';}navigator.geolocation.getCurrentPosition(async p=>{try{await initDeliveryMap(prefix);}catch(e){}setGpsPoint(p.coords.latitude,p.coords.longitude,p.coords.accuracy);if(b){b.disabled=false;b.textContent=fr?'📍 Utiliser ma position GPS':'📍 Use my GPS location';}},e=>{toast(fr?(e.code===1?'Autorisez l’accès à votre position GPS.':e.code===2?'Position introuvable. Vérifiez le GPS.':'Délai dépassé. Réessayez.'):(e.code===1?'Allow GPS access.':e.code===2?'Location unavailable.':'Location timed out.'));if(b){b.disabled=false;b.textContent=fr?'📍 Utiliser ma position GPS':'📍 Use my GPS location';}},{enableHighAccuracy:true,timeout:20000,maximumAge:0});}
+document.addEventListener('DOMContentLoaded',()=>[['c','checkoutGpsButton'],['recap','recapGpsButton']].forEach(a=>{const b=document.getElementById(a[1]);if(b)b.addEventListener('click',()=>requestDeliveryLocation(a[0]));}));
 /* ═══ CHECKOUT ═══ */
 function openCheckout() {
   if (!guardStoreOpen()) return;
@@ -455,6 +463,7 @@ function openCheckout() {
     }).join('') +
     `<div class="m-tot"><span>${lang==='fr'?'Total des articles':'Items total'}</span><span>${fmt(sub)}</span></div>`;
   document.getElementById('modalOv').classList.add('on');
+  if(getCheckoutFulfillment()==='delivery')initDeliveryMap('c').catch(()=>{});
 }
 function closeCheckout() {
   document.getElementById('modalOv').classList.remove('on');
@@ -495,7 +504,7 @@ function sendOrder() {
   if (fulfillment === 'delivery' && !address) { toast(fr ? '⚠️ Entrez votre adresse précise' : '⚠️ Enter your full delivery address'); return; }
   if (!phone) { toast(fr ? '⚠️ Entrez votre téléphone' : '⚠️ Enter your phone'); return; }
   const sub = cartSubtotal();
-  showReceipt({ name, zone, address, phone, note, items: [...cart], subtotal: sub, fr, fulfillment, deliveryFee: fulfillment === 'delivery' ? DELIVERY_FEE : 0 });
+  showReceipt({ name, zone, address, phone, note, latitude:fulfillment==='delivery'?deliveryGps.latitude:null, longitude:fulfillment==='delivery'?deliveryGps.longitude:null, accuracy:fulfillment==='delivery'?deliveryGps.accuracy:null, items: [...cart], subtotal: sub, fr, fulfillment, deliveryFee: fulfillment === 'delivery' ? DELIVERY_FEE : 0 });
   closeCheckout();
 }
 
@@ -525,6 +534,7 @@ function buildReceiptWhatsAppMessage(order) {
   if (isDelivery) msg += `📍 *${fr ? 'Zone' : 'Area'} :* ${order.zone}\n`;
   msg += `📞 *${fr ? 'Téléphone' : 'Phone'} :* ${order.phone}\n`;
   if (isDelivery && order.address) msg += `🏠 *${fr ? 'Adresse' : 'Address'} :* ${order.address}\n`;
+  if (isDelivery && order.latitude !== null && order.latitude !== undefined && order.longitude !== null && order.longitude !== undefined) msg += `\n🗺️ *${fr ? 'Position GPS' : 'GPS location'} :* https://www.google.com/maps?q=${order.latitude},${order.longitude}\n`;
   msg += `\n🍽️ *${fr ? 'Commande' : 'Order'} :*\n`;
   order.items.forEach(item => {
     const name = fr ? item.nameFr : item.nameEn;
@@ -726,6 +736,9 @@ function showReceipt(order) {
           fulfillment: order.fulfillment,
           zone: order.zone,
           address: order.address,
+          latitude: order.latitude,
+          longitude: order.longitude,
+          accuracy: order.accuracy,
           note: order.note,
           paymentMethod: order.paymentMethod,
           items: order.items.map(item => ({id:item.id,qty:item.qty}))
