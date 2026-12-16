@@ -557,6 +557,11 @@ async function handleOrders(request, env) {
       const payment = String(body.paymentMethod || "");
       const zone = orderCleanText(body.zone,100);
       const address = orderCleanText(body.address,240);
+      const latitude = body.latitude == null || body.latitude === '' ? null : Number(body.latitude);
+      const longitude = body.longitude == null || body.longitude === '' ? null : Number(body.longitude);
+      const accuracy = body.accuracy == null || body.accuracy === '' ? null : Number(body.accuracy);
+      const hasGps = latitude !== null || longitude !== null;
+      if (hasGps && (!Number.isFinite(latitude) || !Number.isFinite(longitude) || latitude < -90 || latitude > 90 || longitude < -180 || longitude > 180 || (accuracy !== null && (!Number.isFinite(accuracy) || accuracy < 0 || accuracy > 100000)))) return json({error:'invalid_gps_coordinates'},400);
       const note = String(body.note || "").trim().slice(0,500);
       if (name.length < 2 || ! /^\+?[0-9]{6,20}$/.test(phone)) return json({error:"invalid_customer"},400);
       if (!["delivery","pickup"].includes(fulfillment) || !["cash","momo"].includes(payment)) return json({error:"invalid_checkout"},400);
@@ -591,8 +596,8 @@ async function handleOrders(request, env) {
       const total = subtotal + deliveryFee;
       const statements = [
         db.prepare(
-          "INSERT INTO customer_orders (id,reference,customer_id,customer_name,customer_phone,fulfillment,delivery_zone,delivery_address,customer_note,payment_method,subtotal,delivery_fee,total,status) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,'received')"
-        ).bind(id,reference,customer?.id || null,name,phone,fulfillment,fulfillment === "delivery" ? zone : null,fulfillment === "delivery" ? address : null,note || null,payment,subtotal,deliveryFee,total),
+          "INSERT INTO customer_orders (id,reference,customer_id,customer_name,customer_phone,fulfillment,delivery_zone,delivery_address,delivery_latitude,delivery_longitude,delivery_accuracy,customer_note,payment_method,subtotal,delivery_fee,total,status) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,'received')"
+        ).bind(id,reference,customer?.id || null,name,phone,fulfillment,fulfillment === "delivery" ? zone : null,fulfillment === "delivery" ? address : null,fulfillment === "delivery" ? latitude : null,fulfillment === "delivery" ? longitude : null,fulfillment === "delivery" ? accuracy : null,note || null,payment,subtotal,deliveryFee,total),
         ...normalizedItems.map(({product,qty,lineTotal}) => db.prepare(
           "INSERT INTO customer_order_items (id,order_id,product_id,product_name_fr,product_name_en,unit_price,quantity,line_total) VALUES (?,?,?,?,?,?,?,?)"
         ).bind(crypto.randomUUID(),id,product.id,product.nameFr,product.nameEn,product.price,qty,lineTotal)),
