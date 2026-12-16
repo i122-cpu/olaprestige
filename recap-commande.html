@@ -9,6 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
   <link rel="icon" href="logo.png">
   <link rel="stylesheet" href="style.css">
+<style>.delivery-map{height:260px;border-radius:12px;border:1px solid #b89a62;overflow:hidden;margin:10px 0}.gps-button{border:1px solid #b89a62;background:#201d18;color:#f4d89b;border-radius:9px;padding:11px 14px;font:inherit;cursor:pointer}.gps-status{font-size:12px;color:#aaa;margin:7px 0}.gps-success{color:#34865a}.gps-map-link{color:#b58c4c;font-size:13px}</style>
 </head>
 <body data-page="recap">
 
@@ -112,6 +113,7 @@
         <label id="recapAddressLabel" data-fr="Adresse de livraison précise *" data-en="Precise delivery address *">Adresse de livraison précise *</label>
         <textarea id="recapAddress" data-placeholder-fr="Rue, repère proche, indications utiles pour le livreur..." data-placeholder-en="Street, nearby landmark, useful hints for the delivery person..." placeholder="Rue, repère proche, indications utiles pour le livreur..."></textarea>
       </div>
+      <div class="fg" id="recapGpsGroup"><label>Position exacte sur la carte</label><button type="button" class="gps-button" id="recapGpsButton">📍 Utiliser ma position GPS</button><a class="gps-map-link" data-gps-link hidden target="_blank" rel="noopener noreferrer">Voir sur Google Maps</a><p class="gps-status" data-gps-status>Localisez-vous puis déplacez le repère si nécessaire.</p><div id="recapDeliveryMap" class="delivery-map"></div><input type="hidden" id="recapLatitude"><input type="hidden" id="recapLongitude"><input type="hidden" id="recapAccuracy"></div>
       <div class="fg">
         <label data-fr="Note (optionnel)" data-en="Note (optional)">Note (optionnel)</label>
         <textarea id="recapNote" data-placeholder-fr="Instructions spéciales, allergies..." data-placeholder-en="Special instructions, allergies..." placeholder="Instructions spéciales, allergies..."></textarea>
@@ -202,10 +204,13 @@ function renderRecapPage() {
   document.getElementById('recapTotal').textContent = fulfillment ? fmt(sub + fee) : (lang === 'fr' ? 'À confirmer' : 'To be confirmed');
 
   const addressField = document.getElementById('recapAddress').closest('.fg');
+  const gpsGroup=document.getElementById('recapGpsGroup');
   const zoneField = document.getElementById('recapZone').closest('.fg');
   const deliverySelected = fulfillment === 'delivery';
   addressField.style.display = deliverySelected ? '' : (fulfillment === 'pickup' ? 'none' : '');
   zoneField.style.display = deliverySelected ? '' : (fulfillment === 'pickup' ? 'none' : '');
+  if(gpsGroup)gpsGroup.style.display=deliverySelected?'':'none';
+  if(deliverySelected)initDeliveryMap('recap').catch(()=>{});
   document.getElementById('recapAddress').required = deliverySelected;
   document.getElementById('recapZone').required = deliverySelected;
   document.getElementById('recapFulfillmentHint').textContent = !fulfillment
@@ -237,7 +242,7 @@ function confirmRecapOrder() {
 
   // Le message WhatsApp est centralisé dans buildReceiptWhatsAppMessage() de main.js.
   // Cela garantit le même format depuis l’accueil et depuis cette page.
-  showReceipt({ name, zone: fulfillment === 'delivery' ? zone : '', phone, address: fulfillment === 'delivery' ? address : '', note, items: [...cart], subtotal: sub, fr, fulfillment, deliveryFee });}
+  showReceipt({ name, zone: fulfillment === 'delivery' ? zone : '', phone, address: fulfillment === 'delivery' ? address : '', note, latitude:fulfillment==='delivery'?deliveryGps.latitude:null, longitude:fulfillment==='delivery'?deliveryGps.longitude:null, accuracy:fulfillment==='delivery'?deliveryGps.accuracy:null, items: [...cart], subtotal: sub, fr, fulfillment, deliveryFee });}
 
 document.addEventListener('DOMContentLoaded', () => {
   document.querySelectorAll('input[name="recapFulfillment"]').forEach(input => {
