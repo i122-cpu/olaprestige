@@ -695,13 +695,20 @@ async function handleOrders(request, env) {
         const nextStatus = String(body.status || "");
         const note = orderCleanText(body.note,300);
         if (!ORDER_STATUSES.includes(nextStatus)) return json({error:"invalid_status"},400);
-        const current = await db.prepare("SELECT status FROM customer_orders WHERE id=?").bind(orderId).first();
+        const current = await db.prepare("SELECT status,whatsapp_confirmation FROM customer_orders WHERE id=?").bind(orderId).first();
         if (!current) return json({error:"order_not_found"},404);
         if (!ORDER_TRANSITIONS[current.status]?.includes(nextStatus)) return json({error:"invalid_status_transition"},409);
-        await db.batch([
+        // Ne pas lancer la préparation tant que la réception de la commande WhatsApp n'a pas été vérifiée.
+        if (current.whatsapp_confirmation !== "confirmed" && nextStatus !== "cancelled") {
+          return json({error:"whatsapp_confirmation_required"},409);
+        }
+        const eventId = crypto.randomUUID();
+        const results = await db.batch([
           db.prepare("UPDATE customer_orders SET status=?,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=? AND status=?").bind(nextStatus,orderId,current.status),
-          db.prepare("INSERT INTO customer_order_status_events (id,order_id,old_status,new_status,changed_by_customer_id,note) VALUES (?,?,?,?,?,?)").bind(crypto.randomUUID(),orderId,current.status,nextStatus,access.customer.id,note || null)
+          db.prepare("INSERT INTO customer_order_status_events (id,order_id,old_status,new_status,changed_by_customer_id,note) SELECT ?,?,?,?,?,? WHERE EXISTS (SELECT 1 FROM customer_orders WHERE id=? AND status=?) AND NOT EXISTS (SELECT 1 FROM customer_order_status_events WHERE order_id=? AND old_status=? AND new_status=?)").bind(eventId,orderId,current.status,nextStatus,access.customer.id,note || null,orderId,nextStatus,orderId,current.status,nextStatus)
         ]);
+        if (!results[0]?.meta?.changes) return json({error:"order_status_changed_retry"},409);
+        if (!results[1]?.meta?.changes) return json({error:"order_status_event_failed"},500);
         return json({success:true,status:nextStatus});
       } catch (error) {
         console.error("Order status update error:",error?.message || "Unknown error");
