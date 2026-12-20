@@ -518,6 +518,15 @@ async function handleAccount(request, env) {
 
 
 
+function orderMomoWithdrawalFee(amount) {
+  const tiers = [
+    [500, 50], [5000, 125], [10000, 225], [20000, 375],
+    [50000, 700], [100000, 1000], [200000, 2000],
+    [300000, 3000], [500000, 3500], [2000000, 5000]
+  ];
+  return tiers.find(([limit]) => amount <= limit)?.[1] || 0;
+}
+
 const ORDER_STATUSES = ["received","confirmed","preparing","out_for_delivery","completed","cancelled"];
 const ORDER_TRANSITIONS = {
   received:["confirmed","cancelled"],
@@ -594,19 +603,20 @@ async function handleOrders(request, env) {
       const reference = "OP" + Date.now().toString(36).toUpperCase() + accountRandomToken().slice(0,5).toUpperCase();
       const deliveryFee = fulfillment === "delivery" ? 1000 : 0;
       const total = subtotal + deliveryFee;
+      const momoWithdrawalFee = payment === "momo" ? orderMomoWithdrawalFee(total) : 0;
       const statements = [
         db.prepare(
-          "INSERT INTO customer_orders (id,reference,customer_id,customer_name,customer_phone,fulfillment,delivery_zone,delivery_address,delivery_latitude,delivery_longitude,delivery_accuracy,customer_note,payment_method,subtotal,delivery_fee,total,status) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,'received')"
-        ).bind(id,reference,customer?.id || null,name,phone,fulfillment,fulfillment === "delivery" ? zone : null,fulfillment === "delivery" ? address : null,fulfillment === "delivery" ? latitude : null,fulfillment === "delivery" ? longitude : null,fulfillment === "delivery" ? accuracy : null,note || null,payment,subtotal,deliveryFee,total),
+          "INSERT INTO customer_orders (id,reference,customer_id,customer_name,customer_phone,fulfillment,delivery_zone,delivery_address,delivery_latitude,delivery_longitude,delivery_accuracy,customer_note,payment_method,subtotal,delivery_fee,total,momo_withdrawal_fee,whatsapp_confirmation,status) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,'pending','received')"
+        ).bind(id,reference,customer?.id || null,name,phone,fulfillment,fulfillment === "delivery" ? zone : null,fulfillment === "delivery" ? address : null,fulfillment === "delivery" ? latitude : null,fulfillment === "delivery" ? longitude : null,fulfillment === "delivery" ? accuracy : null,note || null,payment,subtotal,deliveryFee,total,momoWithdrawalFee),
         ...normalizedItems.map(({product,qty,lineTotal}) => db.prepare(
           "INSERT INTO customer_order_items (id,order_id,product_id,product_name_fr,product_name_en,unit_price,quantity,line_total) VALUES (?,?,?,?,?,?,?,?)"
         ).bind(crypto.randomUUID(),id,product.id,product.nameFr,product.nameEn,product.price,qty,lineTotal)),
         db.prepare(
-          "INSERT INTO customer_order_status_events (id,order_id,old_status,new_status,changed_by_customer_id,note) VALUES (?,?,NULL,'received',?,'Commande enregistrée depuis le site')"
+          "INSERT INTO customer_order_status_events (id,order_id,old_status,new_status,changed_by_customer_id,note) VALUES (?,?,NULL,'received',?,'Commande enregistrée ; confirmation WhatsApp en attente')"
         ).bind(crypto.randomUUID(),id,customer?.id || null)
       ];
       await db.batch(statements);
-      return json({success:true,id,reference,status:"received",subtotal,deliveryFee,total,currency:"XOF",items:normalizedItems.map(({product,qty,lineTotal})=>({id:product.id,nameFr:product.nameFr,nameEn:product.nameEn,price:product.price,qty,lineTotal}))},201);
+      return json({success:true,id,reference,status:"received",whatsappConfirmation:"pending",subtotal,deliveryFee,total,momoWithdrawalFee,currency:"XOF",items:normalizedItems.map(({product,qty,lineTotal})=>({id:product.id,nameFr:product.nameFr,nameEn:product.nameEn,price:product.price,qty,lineTotal}))},201);
     } catch (error) {
       console.error("Order creation error:",error?.message || "Unknown error");
       return json({error:"order_creation_failed"},500);
@@ -641,7 +651,7 @@ async function handleOrders(request, env) {
       if (status !== "all" && !ORDER_STATUSES.includes(status)) return json({error:"invalid_status"},400);
       try {
         const {results=[]} = status === "all"
-          ? await db.prepare("SELECT id,reference,customer_name,customer_phone,fulfillment,delivery_zone,delivery_address,payment_method,subtotal,delivery_fee,total,status,created_at FROM customer_orders ORDER BY created_at DESC LIMIT 100").all()
+          ? await db.prepare("SELECT id,reference,customer_name,customer_phone,fulfillment,delivery_zone,delivery_address,payment_method,subtotal,delivery_fee,total,momo_withdrawal_fee,whatsapp_confirmation,status,created_at FROM customer_orders ORDER BY created_at DESC LIMIT 100").all()
           : await db.prepare("SELECT id,reference,customer_name,customer_phone,fulfillment,delivery_zone,delivery_address,payment_method,subtotal,delivery_fee,total,status,created_at FROM customer_orders WHERE status=? ORDER BY created_at DESC LIMIT 100").bind(status).all();
         return json({orders:results});
       } catch (error) {
