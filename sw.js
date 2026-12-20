@@ -51,17 +51,6 @@ async function networkFirst(request, cacheKey) {
   }
 }
 
-async function staleWhileRevalidate(event, request) {
-  const cache = await caches.open(CACHE_NAME);
-  const cached = await cache.match(request);
-  const refresh = fetch(request).then(response => {
-    if (response && response.ok && response.type === "basic") return cache.put(request, response.clone()).then(() => response);
-    return response;
-  }).catch(() => null);
-  event.waitUntil(refresh.then(() => undefined));
-  return cached || (await refresh) || Response.error();
-}
-
 self.addEventListener("fetch", event => {
   const request = event.request;
   if (request.method !== "GET") return;
@@ -76,7 +65,7 @@ self.addEventListener("fetch", event => {
   }
 
   if (request.destination === "image") {
-    event.respondWith(staleWhileRevalidate(event, request));
+    event.respondWith(networkFirst(request, request));
     return;
   }
 
