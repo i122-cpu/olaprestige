@@ -532,31 +532,45 @@ function buildReceiptWhatsAppMessage(order) {
   const isMomo = order.paymentMethod === 'momo';
   const withdrawalFee = isMomo ? (Number.isFinite(order.withdrawalFee) ? order.withdrawalFee : getMomoWithdrawalFee(orderTotal)) : 0;
   const amountToSend = orderTotal + withdrawalFee;
-  let msg = `Bonjour OlaPrestige,\n\n✦ *${fr ? 'COMMANDE OLAPRESTIGE' : 'OLAPRESTIGE ORDER'}*\n`;
-  if (order.reference) msg += `🔖 *${fr ? 'Référence' : 'Reference'} :* ${order.reference}\n`;
-  msg += `👤 *${fr ? 'Client' : 'Customer'} :* ${order.name}\n`;
-  if (isDelivery) msg += `📍 *${fr ? 'Zone' : 'Area'} :* ${order.zone}\n`;
-  msg += `📞 *${fr ? 'Téléphone' : 'Phone'} :* ${order.phone}\n`;
-  if (isDelivery && order.address) msg += `🏠 *${fr ? 'Adresse' : 'Address'} :* ${order.address}\n`;
-  if (isDelivery && order.latitude !== null && order.latitude !== undefined && order.longitude !== null && order.longitude !== undefined) msg += `\n🗺️ *${fr ? 'Position GPS' : 'GPS location'} :* https://www.google.com/maps?q=${order.latitude},${order.longitude}\n`;
-  msg += `\n🍽️ *${fr ? 'Commande' : 'Order'} :*\n`;
+
+  let msg = fr
+    ? 'Bonjour OlaPrestige,\n\nJe souhaite passer une commande. Voici les détails :\n\n'
+    : 'Hello OlaPrestige,\n\nI would like to place an order. Here are the details:\n\n';
+
+  if (order.reference) msg += \`🔖 *\${fr ? 'Référence de suivi' : 'Tracking reference'} :* \${order.reference}\n\`;
+  msg += \`👤 *\${fr ? 'Mon nom' : 'My name'} :* \${order.name}\n\`;
+  if (isDelivery) msg += \`📍 *\${fr ? 'Mon quartier' : 'My area'} :* \${order.zone}\n\`;
+  msg += \`📞 *\${fr ? 'Mon numéro' : 'My phone number'} :* \${order.phone}\n\`;
+  if (isDelivery && order.address) msg += \`🏠 *\${fr ? 'Mon adresse' : 'My address'} :* \${order.address}\n\`;
+  if (isDelivery && order.latitude !== null && order.latitude !== undefined && order.longitude !== null && order.longitude !== undefined) {
+    msg += \`🗺️ *\${fr ? 'Ma position GPS' : 'My GPS location'} :* https://www.google.com/maps?q=\${order.latitude},\${order.longitude}\n\`;
+  }
+
+  msg += \`\n🍽️ *\${fr ? 'Les articles que je souhaite commander' : 'Items I would like to order'} :*\n\`;
   order.items.forEach(item => {
     const name = fr ? item.nameFr : item.nameEn;
-    msg += `• ${name} × ${item.qty} — ${fmt(item.price * item.qty)}\n`;
+    msg += \`• \${name} × \${item.qty} — \${fmt(item.price * item.qty)}\n\`;
   });
-  msg += `\n💰 *${fr ? 'Sous-total' : 'Subtotal'} :* ${fmt(order.subtotal)}`;
-  msg += `\n${isDelivery ? '🚚' : '🏪'} *${fr ? 'Mode de réception' : 'Fulfillment'} :* ${isDelivery ? (fr ? 'Livraison' : 'Delivery') : (fr ? 'Retrait sur place' : 'Pickup')}`;
-  msg += `\n* ${fr ? 'Frais de livraison' : 'Delivery fee'} :* ${fmt(fee)}`;
-  msg += `\n💳 *${fr ? 'Mode de paiement' : 'Payment method'} :* ${isMomo ? 'MTN MoMo' : (fr ? 'Espèces (à la livraison ou au retrait)' : 'Cash (on delivery or pickup)')}`;
-  msg += `\n* ${fr ? 'Total de la commande' : 'Order total'} :* ${fmt(orderTotal)}`;
+
+  msg += \`\n💰 *\${fr ? 'Sous-total' : 'Subtotal'} :* \${fmt(order.subtotal)}\`;
+  msg += \`\n\${isDelivery ? '🚚' : '🏪'} *\${fr ? 'Réception souhaitée' : 'Preferred fulfillment'} :* \${isDelivery ? (fr ? 'Livraison' : 'Delivery') : (fr ? 'Retrait sur place' : 'Pickup')}\`;
+  msg += \`\n*\${fr ? 'Frais de livraison' : 'Delivery fee'} :* \${fmt(fee)}\`;
+  msg += \`\n💳 *\${fr ? 'Paiement choisi' : 'Payment method'} :* \${isMomo ? 'MTN MoMo' : (fr ? 'Espèces (à la livraison ou au retrait)' : 'Cash (on delivery or pickup)')}\`;
+  msg += \`\n*\${fr ? 'Total de ma commande' : 'My order total'} :* \${fmt(orderTotal)}\`;
+
   if (isMomo) {
-    msg += `\n* ${fr ? 'Frais de retrait MTN' : 'MTN withdrawal fee'} :* ${fmt(withdrawalFee)}`;
-    msg += `\n📲 *${fr ? 'Montant à envoyer' : 'Amount to send'} :* ${fmt(amountToSend)}`;
-    msg += `\n*MTN MoMo : 01 52 37 22 75*`;
+    msg += \`\n*\${fr ? 'Frais de retrait MTN' : 'MTN withdrawal fee'} :* \${fmt(withdrawalFee)}\`;
+    msg += \`\n📲 *\${fr ? 'Montant que je dois envoyer' : 'Amount I need to send'} :* \${fmt(amountToSend)}\`;
+    msg += '\n*MTN MoMo : 01 52 37 22 75*';
   }
-  if (isDelivery) msg += `\n⏱️ *${fr ? 'Délai de préparation et de livraison' : 'Preparation and delivery time'} :* ${fr ? 'À confirmer par l’équipe sur WhatsApp après vérification de la disponibilité et de la charge de travail.' : 'To be confirmed by our team on WhatsApp after checking product availability and workload.'}`;
-  if (order.note) msg += `\n📝 *${fr ? 'Note' : 'Note'} :* ${order.note}`;
-  msg += `\n\n${fr ? 'Merci de confirmer la disponibilité des articles et la prise en charge de cette commande.' : 'Please confirm item availability and acceptance of this order.'}`;
+
+  if (isDelivery) {
+    msg += \`\n\n\${fr ? 'Pourriez-vous me confirmer la disponibilité des articles et le délai estimé de préparation et de livraison ?' : 'Could you please confirm item availability and the estimated preparation and delivery time?'}\`;
+  } else {
+    msg += \`\n\n\${fr ? 'Pourriez-vous me confirmer la disponibilité des articles et la prise en charge de ma commande ?' : 'Could you please confirm item availability and acceptance of my order?'}\`;
+  }
+  if (order.note) msg += \`\n\n📝 *\${fr ? 'Ma note' : 'My note'} :* \${order.note}\`;
+  msg += \`\n\n\${fr ? 'Merci !' : 'Thank you!'}\`;
   msg += '\n\n_olaprestige.rodrichchoco-24f.workers.dev_';
   return msg;
 }
