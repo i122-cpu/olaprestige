@@ -652,7 +652,7 @@ async function handleOrders(request, env) {
       try {
         const {results=[]} = status === "all"
           ? await db.prepare("SELECT id,reference,customer_name,customer_phone,fulfillment,delivery_zone,delivery_address,payment_method,subtotal,delivery_fee,total,momo_withdrawal_fee,whatsapp_confirmation,status,created_at FROM customer_orders ORDER BY created_at DESC LIMIT 100").all()
-          : await db.prepare("SELECT id,reference,customer_name,customer_phone,fulfillment,delivery_zone,delivery_address,payment_method,subtotal,delivery_fee,total,status,created_at FROM customer_orders WHERE status=? ORDER BY created_at DESC LIMIT 100").bind(status).all();
+          : await db.prepare("SELECT id,reference,customer_name,customer_phone,fulfillment,delivery_zone,delivery_address,payment_method,subtotal,delivery_fee,total,momo_withdrawal_fee,whatsapp_confirmation,status,created_at FROM customer_orders WHERE status=? ORDER BY created_at DESC LIMIT 100").bind(status).all();
         return json({orders:results});
       } catch (error) {
         console.error("Admin order list error:",error?.message || "Unknown error");
