@@ -6,6 +6,11 @@
   <title>Mentions légales & CGV — OlaPrestige</title>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
+
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#173D32">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="OlaPrestige">
 </head>
 <body>
 
@@ -176,5 +181,13 @@
   <div class="ftr-bot">© 2026 OlaPrestige · Tous droits réservés · Agla Pylône, Cotonou, Bénin</div>
 </footer>
 
+
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(() => {});
+  });
+}
+</script>
 </body>
 </html>
