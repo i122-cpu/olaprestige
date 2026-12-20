@@ -104,6 +104,11 @@
 @media(max-width:420px){.account-page{padding:22px 12px 45px}.account-brand img{width:40px;height:40px}.account-brand strong{font-size:21px}.account-back{padding:9px 11px;font-size:10px}.account-benefits{grid-template-columns:1fr}.account-aside{padding:24px 20px}.account-main{padding:25px 17px}}
 @media(prefers-reduced-motion:reduce){.account-submit,.account-back{transition:none}}
 </style>
+
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#173D32">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="OlaPrestige">
 </head>
 <body>
 <main class="account-page">
@@ -330,6 +335,14 @@ $('logoutButton').addEventListener('click',async()=>{
 });
 request('me').then(data=>{if(data.authenticated)showProfile(data.customer)}).catch(()=>{});
 })();
+</script>
+
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(() => {});
+  });
+}
 </script>
 </body>
 </html>
