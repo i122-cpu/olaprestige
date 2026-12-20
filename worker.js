@@ -868,8 +868,8 @@ function applyTextRenderingFix(response) {
       .receipt-card { isolation: isolate; }
       .receipt-card > * { position: relative; z-index: 1; }
     </style>`;
-    if (html.includes("</head>")) html = html.replace("</head>", css + "<style id=\\"ola-premium-motion\\">" + OLA_MOTION_CSS + "</style></head>");
-    else html = css + "<style id=\\"ola-premium-motion\\">" + OLA_MOTION_CSS + "</style>" + html;
+    if (html.includes("</head>")) html = html.replace("</head>", css + '<style id="ola-premium-motion">' + OLA_MOTION_CSS + "</style></head>");
+    else html = css + '<style id="ola-premium-motion">' + OLA_MOTION_CSS + "</style>" + html;
     if (html.includes("</body>")) html = html.replace("</body>", OLA_MOTION_JS + "</body>");
     const headers = new Headers(response.headers);
     headers.set("Content-Type", "text/html; charset=utf-8");
