@@ -1151,18 +1151,50 @@ function notifyFamilyLaunch() {
   document.addEventListener('DOMContentLoaded', resetFadeOut);
 })();
 
-/* ═══ REVEAL AU SCROLL POUR LES SECTIONS (hero, histoire, etc.) ═══ */
+/* ═══ REVEAL AU SCROLL — sections et cartes produits ═══ */
 (function initRevealSections() {
-  const revealObs = new IntersectionObserver((entries, obs) => {
-    entries.forEach(e => {
-      if (e.isIntersecting) {
-        e.target.classList.add('vis');
-        obs.unobserve(e.target);
-      }
-    });
-  }, { threshold:0.15, rootMargin:'0px 0px -60px 0px' });
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const targets = document.querySelectorAll(
+    '.reveal-up, .reveal-left, .reveal-right, .reveal-scale, ' +
+    '.p-card, .pizza-item, .drink-card, .avis-card, .evt-card, ' +
+    '.gal-item, .form-card, .fid-card, .chef-val-card, .trust, .cat-hd, .menu-banner-in'
+  );
 
-  document.querySelectorAll('.reveal-up, .reveal-left, .reveal-right, .reveal-scale').forEach(el => revealObs.observe(el));
+  if (reduceMotion || !('IntersectionObserver' in window)) {
+    targets.forEach(el => el.classList.add('vis'));
+    return;
+  }
+
+  const revealObs = new IntersectionObserver((entries, obs) => {
+    entries.forEach(entry => {
+      if (!entry.isIntersecting) return;
+      entry.target.classList.add('vis');
+      obs.unobserve(entry.target);
+    });
+  }, { threshold:0.08, rootMargin:'0px 0px -35px 0px' });
+
+  targets.forEach((el, index) => {
+    if (!el.classList.contains('reveal-up') &&
+        !el.classList.contains('reveal-left') &&
+        !el.classList.contains('reveal-right') &&
+        !el.classList.contains('reveal-scale')) {
+      el.classList.add('reveal-up');
+    }
+    el.style.setProperty('--reveal-delay', Math.min(index % 4, 3) * 65 + 'ms');
+    revealObs.observe(el);
+  });
+})();
+
+/* Micro-animation du compteur panier à chaque mise à jour. */
+(function animateCartCounter() {
+  const badge = document.getElementById('cartN');
+  if (!badge || !('MutationObserver' in window)) return;
+  const pulse = () => {
+    badge.classList.remove('cart-count-pop');
+    void badge.offsetWidth;
+    badge.classList.add('cart-count-pop');
+  };
+  new MutationObserver(pulse).observe(badge, { childList:true, characterData:true, subtree:true });
 })();
 
 /* ═══ LIGHTBOX VIDÉO PRODUIT ═══ */
