@@ -856,13 +856,24 @@ const OLA_OPENING_CSS = `
 const OLA_OPENING_JS = `<script id="ola-opening-init">
 (function(){
  if(window.__olaOpeningInit)return;window.__olaOpeningInit=true;
- var path=location.pathname;
+ var path=location.pathname.replace(/\\/+$/,"")||"/";
  if(path!=="/"&&path!=="/index.html")return;
  var splash=document.createElement("div");
  splash.id="ola-opening";splash.setAttribute("role","status");splash.setAttribute("aria-label","OlaPrestige");
  splash.innerHTML='<div class="ola-opening-inner"><div class="ola-opening-mark" aria-hidden="true">OP</div><div class="ola-opening-name">OlaPrestige</div><div class="ola-opening-tag">Le goût en abondance</div><div class="ola-opening-line"></div></div>';
- function show(){if(!document.body)return;document.body.appendChild(splash);var reduced=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;window.setTimeout(function(){splash.classList.add("ola-opening-out");window.setTimeout(function(){if(splash.parentNode)splash.parentNode.removeChild(splash)},600)},reduced?350:1550)}
- if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",show,{once:true});else show();
+ var started=false;
+ function show(){
+  if(started)return;
+  var host=document.body||document.documentElement;
+  if(!host){document.addEventListener("DOMContentLoaded",show,{once:true});return}
+  started=true;host.appendChild(splash);
+  var reduced=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  window.setTimeout(function(){
+   splash.classList.add("ola-opening-out");
+   window.setTimeout(function(){if(splash.parentNode)splash.parentNode.removeChild(splash)},650);
+  },reduced?1800:2800);
+ }
+ show();
 })();
 </script>`;
 const OLA_MOTION_JS = `<script id="ola-motion-init">
