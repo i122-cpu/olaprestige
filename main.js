@@ -530,7 +530,7 @@ function buildReceiptWhatsAppMessage(order) {
   const fee = isDelivery ? DELIVERY_FEE : 0;
   const orderTotal = order.subtotal + fee;
   const isMomo = order.paymentMethod === 'momo';
-  const withdrawalFee = isMomo ? getMomoWithdrawalFee(orderTotal) : 0;
+  const withdrawalFee = isMomo ? (Number.isFinite(order.withdrawalFee) ? order.withdrawalFee : getMomoWithdrawalFee(orderTotal)) : 0;
   const amountToSend = orderTotal + withdrawalFee;
   let msg = `Bonjour OlaPrestige,\n\n✦ *${fr ? 'COMMANDE OLAPRESTIGE' : 'OLAPRESTIGE ORDER'}*\n`;
   if (order.reference) msg += `🔖 *${fr ? 'Référence' : 'Reference'} :* ${order.reference}\n`;
@@ -758,6 +758,7 @@ function showReceipt(order) {
       if (referenceDisplay) referenceDisplay.textContent = data.reference;
       order.subtotal = data.subtotal;
       order.deliveryFee = data.deliveryFee;
+      order.withdrawalFee = data.momoWithdrawalFee || 0;
       order.waMsg = buildReceiptWhatsAppMessage(order);
       waWindow.location.href = 'https://wa.me/2290152372275?text=' + encodeURIComponent(order.waMsg);
       cart = [];
