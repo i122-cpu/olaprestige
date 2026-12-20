@@ -574,7 +574,8 @@ async function handleOrders(request, env) {
       const note = String(body.note || "").trim().slice(0,500);
       if (name.length < 2 || ! /^\+?[0-9]{6,20}$/.test(phone)) return json({error:"invalid_customer"},400);
       if (!["delivery","pickup"].includes(fulfillment) || !["cash","momo"].includes(payment)) return json({error:"invalid_checkout"},400);
-      if (fulfillment === "delivery" && (zone.length < 2 || address.length < 5)) return json({error:"delivery_details_required"},400);
+      if (fulfillment === "delivery" && zone.length < 2) return json({error:"delivery_zone_required"},400);
+      if (fulfillment === "delivery" && address.length < 5) return json({error:"delivery_address_required"},400);
       if (fulfillment === "pickup" && (zone || address)) { /* Ignore delivery-only fields for pickup. */ }
 
       const catalog = new Map(CATALOG.map(p => [p.id,p]));
