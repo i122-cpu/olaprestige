@@ -10,6 +10,11 @@
   <link rel="icon" href="logo.png">
   <link rel="stylesheet" href="style.css">
 <style>.delivery-map{height:260px;border-radius:12px;border:1px solid #b89a62;overflow:hidden;margin:10px 0}.gps-button{border:1px solid #b89a62;background:#201d18;color:#f4d89b;border-radius:9px;padding:11px 14px;font:inherit;cursor:pointer}.gps-status{font-size:12px;color:#aaa;margin:7px 0}.gps-success{color:#34865a}.gps-map-link{color:#b58c4c;font-size:13px}</style>
+
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#173D32">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="OlaPrestige">
 </head>
 <body data-page="recap">
 
@@ -250,6 +255,14 @@ document.addEventListener('DOMContentLoaded', () => {
   });
   setTimeout(renderRecapPage, 60);
 });
+</script>
+
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(() => {});
+  });
+}
 </script>
 </body>
 </html>
