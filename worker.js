@@ -865,7 +865,7 @@ const OLA_OPENING_CSS = `
 @keyframes olaSpark{0%,100%{transform:translateY(0) scale(.7);opacity:.25}50%{transform:translateY(-18px) scale(1.2);opacity:.9}}
 @keyframes olaOrbit{to{transform:rotate(360deg)}}
 @keyframes olaOpeningExit{0%,78%{opacity:1;visibility:visible}99.9%{opacity:0;visibility:visible}100%{opacity:0;visibility:hidden;pointer-events:none}}
-@media(prefers-reduced-motion:reduce){#ola-opening,#ola-opening *{animation:none!important;transition:none!important}#ola-opening{opacity:0;visibility:hidden}}
+@media(prefers-reduced-motion:reduce){#ola-opening{animation:olaOpeningExit 1.8s linear forwards!important}#ola-opening:before,#ola-opening:after{animation:none!important}#ola-opening .ola-cutlery,#ola-opening .ola-laurel{animation:none!important;stroke-dashoffset:0!important}#ola-opening .ola-leaves,#ola-opening .ola-wordmark,#ola-opening .ola-tag,#ola-opening .ola-season{animation:none!important;opacity:1!important;transform:none!important;filter:none!important;letter-spacing:3px!important}#ola-opening .ola-spark{animation:none!important;opacity:.45!important}#ola-opening *{transition:none!important}}
 `;
 const OLA_OPENING_JS = "";
 const OLA_MOTION_JS = `<script id="ola-motion-init">
