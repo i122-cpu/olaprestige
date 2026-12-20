@@ -179,10 +179,11 @@ function getStoreHoursState() {
   const hour = Number(parts.find(part => part.type === 'hour')?.value || 0);
   const minute = Number(parts.find(part => part.type === 'minute')?.value || 0);
   const minuteOfDay = hour * 60 + minute;
-  const openingMinute = 10 * 60;
-  const closingMinute = 20 * 60;
+  const openingHour = day === 'Monday' ? 9 : 20;
+  const openingMinute = openingHour * 60;
+  const closingMinute = 23 * 60;
   const open = minuteOfDay >= openingMinute && minuteOfDay <= closingMinute;
-  return { open, openingHour: 10, day };
+  return { open, openingHour, day };
 }
 
 function isStoreOpen() {
