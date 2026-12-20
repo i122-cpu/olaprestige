@@ -884,7 +884,7 @@ export default {
         .replaceAll("Avis vérifiés par OlaPrestige","Avis publiés après modération")
         .replaceAll("Reviews checked by OlaPrestige","Reviews published after moderation");
       if (!html.includes('href="/assets/icons/icon-192.png"')) {
-        html = html.replace("</head>", '<link rel="icon" type="image/png" sizes="192x192" href="/assets/icons/icon-192.png"><link rel="apple-touch-icon" href="/assets/icons/icon-192.png></head>');
+        html = html.replace("</head>", '<link rel="icon" type="image/png" sizes="192x192" href="/assets/icons/icon-192.png"><link rel="apple-touch-icon" href="/assets/icons/icon-192.png"></head>');
       }
       html = html.replace('id="adminReviewNotice"', 'id="legacyAdminReviewNotice"');
       const headers = new Headers(response.headers);
