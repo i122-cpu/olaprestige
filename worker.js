@@ -833,7 +833,7 @@ const OLA_MOTION_CSS = `
 .hero .hero-logo,.hero .hero-ey,.hero .hero-ttl,.hero .hero-sub,.hero .hero-btns{animation:olaHeroEnter .72s cubic-bezier(.22,1,.36,1) both}
 .hero .hero-ey{animation-delay:.08s}.hero .hero-ttl{animation-delay:.16s}.hero .hero-sub{animation-delay:.24s}.hero .hero-btns{animation-delay:.32s}
 .ola-reveal{opacity:0;transform:translateY(22px);transition:opacity .58s cubic-bezier(.22,1,.36,1),transform .58s cubic-bezier(.22,1,.36,1);transition-delay:var(--ola-delay,0ms)}
-.ola-reveal.ola-visible{opacity:1;transform:translateY(0)}
+.ola-reveal.ola-visible{opacity:1;transform:translateY(0)}\n.p-card.ola-reveal.ola-visible:hover{transform:translateY(-6px) scale(1.015)}
 @media(hover:hover) and (pointer:fine){.btn-gold:hover,.btn-ghost:hover,.btn-checkout:hover{transform:translateY(-2px);box-shadow:0 7px 18px rgba(16,44,37,.16)}.btn-add:hover,.btn-ask:hover,.cart-btn:hover{transform:translateY(-1px)}}
 .btn-gold:active,.btn-ghost:active,.btn-add:active,.btn-ask:active,.cart-btn:active,.btn-checkout:active{transform:scale(.97)}
 @keyframes olaCartPop{0%{transform:scale(1)}35%{transform:scale(1.3)}70%{transform:scale(.93)}100%{transform:scale(1)}}
@@ -844,13 +844,32 @@ const OLA_MOTION_JS = `<script id="ola-motion-init">
 (function(){
  if(window.__olaMotionInit)return;window.__olaMotionInit=true;
  var selectors=".p-card,.pizza-item,.drink-card,.avis-card,.evt-card,.gal-item,.form-card,.fid-card,.chef-val-card,.trust,.cat-hd,.menu-banner-in";
- var items=Array.prototype.slice.call(document.querySelectorAll(selectors));
  var reduce=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
- if(reduce||!("IntersectionObserver" in window)){items.forEach(function(el){el.classList.add("ola-visible")});return}
- var observer=new IntersectionObserver(function(entries,obs){entries.forEach(function(entry){if(!entry.isIntersecting)return;entry.target.classList.add("ola-visible");obs.unobserve(entry.target)})},{threshold:.08,rootMargin:"0px 0px -35px 0px"});
- items.forEach(function(el,index){el.classList.add("ola-reveal");el.style.setProperty("--ola-delay",Math.min(index%4,3)*65+"ms");observer.observe(el)});
+ var canObserve=!reduce&&("IntersectionObserver" in window);
+ var observer=canObserve?new IntersectionObserver(function(entries,obs){entries.forEach(function(entry){if(!entry.isIntersecting)return;entry.target.classList.add("ola-visible");obs.unobserve(entry.target)})},{threshold:.08,rootMargin:"0px 0px -35px 0px"}):null;
+ var index=0;
+ function register(root){
+  if(!root||root.nodeType!==1)return;
+  var items=[];
+  if(root.matches&&root.matches(selectors))items.push(root);
+  if(root.querySelectorAll)items=items.concat(Array.prototype.slice.call(root.querySelectorAll(selectors)));
+  items.forEach(function(el){
+   if(el.classList.contains("ola-reveal")||el.classList.contains("ola-visible"))return;
+   if(!canObserve){el.classList.add("ola-visible");return}
+   el.classList.add("ola-reveal");
+   el.style.setProperty("--ola-delay",Math.min(index%4,3)*65+"ms");
+   index++;
+   observer.observe(el);
+  });
+ }
+ register(document.documentElement);
+ if("MutationObserver" in window){
+  new MutationObserver(function(records){records.forEach(function(record){record.addedNodes.forEach(register)})}).observe(document.body,{childList:true,subtree:true});
+ }
  var badge=document.getElementById("cartN");
- if(badge&&"MutationObserver" in window){new MutationObserver(function(){badge.classList.remove("cart-count-pop");void badge.offsetWidth;badge.classList.add("cart-count-pop")}).observe(badge,{childList:true,characterData:true,subtree:true})}
+ if(badge&&"MutationObserver" in window){
+  new MutationObserver(function(){badge.classList.remove("cart-count-pop");void badge.offsetWidth;badge.classList.add("cart-count-pop")}).observe(badge,{childList:true,characterData:true,subtree:true});
+ }
 })();
 </script>`;
 function applyTextRenderingFix(response) {
