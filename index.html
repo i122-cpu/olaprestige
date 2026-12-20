@@ -609,7 +609,34 @@
   <source src="https://cdn.pixabay.com/audio/2022/10/16/audio_a17e9d92cd.mp3" type="audio/mpeg">
 </audio>
 
-\n<script>\n(()=>{\n  const notice=document.getElementById("adminReviewNotice");\n  const count=document.getElementById("adminReviewCount");\n  if(!notice||!count)return;\n  let authorized=false;\n  async function refreshAdminReviewNotice(){\n    try{\n      const response=await fetch("/api/reviews/admin?status=count",{credentials:"same-origin",cache:"no-store"});\n      if(response.status===401||response.status===403){authorized=false;notice.hidden=true;return;}\n      if(!response.ok)throw new Error("admin_notice_unavailable");\n      const data=await response.json();\n      authorized=true;\n      const pending=Math.max(0,Number(data.pendingCount)||0);\n      count.textContent=pending>99?"99+":String(pending);\n      notice.hidden=false;\n      notice.style.display="inline-flex";\n      notice.setAttribute("aria-label",pending+" avis en attente de modération");\n      notice.title=pending+" avis en attente de modération";\n    }catch(error){if(!authorized)notice.hidden=true;}\n  }\n  refreshAdminReviewNotice();\n  window.setInterval(refreshAdminReviewNotice,60000);\n  document.addEventListener("visibilitychange",()=>{if(!document.hidden)refreshAdminReviewNotice();});\n})();\n</script>\n<script src="main.js"></script>
+
+<script>
+(()=>{
+  const notice=document.getElementById("adminReviewNotice");
+  const count=document.getElementById("adminReviewCount");
+  if(!notice||!count)return;
+  let authorized=false;
+  async function refreshAdminReviewNotice(){
+    try{
+      const response=await fetch("/api/reviews/admin?status=count",{credentials:"same-origin",cache:"no-store"});
+      if(response.status===401||response.status===403){authorized=false;notice.hidden=true;return;}
+      if(!response.ok)throw new Error("admin_notice_unavailable");
+      const data=await response.json();
+      authorized=true;
+      const pending=Math.max(0,Number(data.pendingCount)||0);
+      count.textContent=pending>99?"99+":String(pending);
+      notice.hidden=false;
+      notice.style.display="inline-flex";
+      notice.setAttribute("aria-label",pending+" avis en attente de modération");
+      notice.title=pending+" avis en attente de modération";
+    }catch(error){if(!authorized)notice.hidden=true;}
+  }
+  refreshAdminReviewNotice();
+  window.setInterval(refreshAdminReviewNotice,60000);
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden)refreshAdminReviewNotice();});
+})();
+</script>
+<script src="main.js"></script>
 <script src="olabot.js"></script>
 </body>
 </html>
