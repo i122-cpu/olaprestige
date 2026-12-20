@@ -4534,3 +4534,67 @@ button:disabled, button[disabled], .is-disabled {
 @media (prefers-reduced-motion:reduce) {
   .pizza-photo img { transition: none !important; }
 }
+
+
+/* ═══════════ POLISH ANIMATIONS — OlaPrestige ═══════════ */
+@keyframes olaHeroEnter {
+  from { opacity:0; transform:translateY(18px); }
+  to { opacity:1; transform:translateY(0); }
+}
+.hero .hero-logo,
+.hero .hero-ey,
+.hero .hero-ttl,
+.hero .hero-sub,
+.hero .hero-btns {
+  animation:olaHeroEnter .72s cubic-bezier(.22,1,.36,1) both;
+}
+.hero .hero-ey { animation-delay:.08s; }
+.hero .hero-ttl { animation-delay:.16s; }
+.hero .hero-sub { animation-delay:.24s; }
+.hero .hero-btns { animation-delay:.32s; }
+
+.reveal-up, .reveal-left, .reveal-right, .reveal-scale {
+  transition-delay:var(--reveal-delay, 0ms);
+}
+.p-card.reveal-up, .pizza-item.reveal-up, .drink-card.reveal-up {
+  transition:opacity .55s cubic-bezier(.22,1,.36,1),
+             transform .55s cubic-bezier(.22,1,.36,1);
+}
+.btn-gold, .btn-ghost, .btn-add, .btn-ask, .cart-btn, .btn-checkout,
+.cat-lk, .call-btn, .account-link-header {
+  transition:transform .2s ease, box-shadow .2s ease, background-color .2s ease,
+             color .2s ease, border-color .2s ease;
+}
+@media (hover:hover) and (pointer:fine) {
+  .btn-gold:hover, .btn-ghost:hover, .btn-checkout:hover {
+    transform:translateY(-2px);
+    box-shadow:0 7px 18px rgba(16,44,37,.16);
+  }
+  .btn-add:hover, .btn-ask:hover, .cart-btn:hover {
+    transform:translateY(-1px);
+  }
+}
+.btn-gold:active, .btn-ghost:active, .btn-add:active, .btn-ask:active,
+.cart-btn:active, .btn-checkout:active {
+  transform:scale(.97);
+}
+@keyframes cartCountPop {
+  0% { transform:scale(1); }
+  35% { transform:scale(1.32); }
+  70% { transform:scale(.92); }
+  100% { transform:scale(1); }
+}
+.cart-count-pop { animation:cartCountPop .38s cubic-bezier(.2,.8,.2,1); }
+
+@media (prefers-reduced-motion:reduce) {
+  *, *::before, *::after {
+    scroll-behavior:auto !important;
+    animation-duration:.01ms !important;
+    animation-iteration-count:1 !important;
+    transition-duration:.01ms !important;
+  }
+  .reveal-up, .reveal-left, .reveal-right, .reveal-scale {
+    opacity:1 !important;
+    transform:none !important;
+  }
+}
