@@ -853,29 +853,7 @@ const OLA_OPENING_CSS = `
 @keyframes olaLineIn{from{transform:scaleX(0);opacity:0}to{transform:scaleX(1);opacity:1}}
 @media(prefers-reduced-motion:reduce){#ola-opening,#ola-opening *{animation:none!important;transition:none!important}}
 `;
-const OLA_OPENING_JS = `<script id="ola-opening-init">
-(function(){
- if(window.__olaOpeningInit)return;window.__olaOpeningInit=true;
- var path=location.pathname.replace(/\\/+$/,"")||"/";
- if(path!=="/"&&path!=="/index.html")return;
- var splash=document.createElement("div");
- splash.id="ola-opening";splash.setAttribute("role","status");splash.setAttribute("aria-label","OlaPrestige");
- splash.innerHTML='<div class="ola-opening-inner"><div class="ola-opening-mark" aria-hidden="true">OP</div><div class="ola-opening-name">OlaPrestige</div><div class="ola-opening-tag">Le goût en abondance</div><div class="ola-opening-line"></div></div>';
- var started=false;
- function show(){
-  if(started)return;
-  var host=document.body||document.documentElement;
-  if(!host){document.addEventListener("DOMContentLoaded",show,{once:true});return}
-  started=true;host.appendChild(splash);
-  var reduced=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  window.setTimeout(function(){
-   splash.classList.add("ola-opening-out");
-   window.setTimeout(function(){if(splash.parentNode)splash.parentNode.removeChild(splash)},650);
-  },reduced?1800:2800);
- }
- show();
-})();
-</script>`;
+const OLA_OPENING_JS = "";
 const OLA_MOTION_JS = `<script id="ola-motion-init">
 (function(){
  if(window.__olaMotionInit)return;window.__olaMotionInit=true;
@@ -925,7 +903,7 @@ function applyTextRenderingFix(response) {
     </style>`;
     if (html.includes("</head>")) html = html.replace("</head>", css + '<style id="ola-premium-motion">' + OLA_MOTION_CSS + '</style><style id="ola-opening-style">' + OLA_OPENING_CSS + "</style></head>");
     else html = css + '<style id="ola-premium-motion">' + OLA_MOTION_CSS + "</style>" + html;
-    if (html.includes("</body>")) html = html.replace("</body>", OLA_MOTION_JS + OLA_OPENING_JS + "</body>");
+    if (html.includes("</body>")) html = html.replace("</body>", OLA_MOTION_JS + "</body>");
     const headers = new Headers(response.headers);
     headers.set("Content-Type", "text/html; charset=utf-8");
     headers.set("Cache-Control", "no-store, no-cache, must-revalidate");
