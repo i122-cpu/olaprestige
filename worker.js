@@ -841,23 +841,44 @@ const OLA_MOTION_CSS = `
 @media(prefers-reduced-motion:reduce){.ola-reveal{opacity:1!important;transform:none!important;transition:none!important}.hero .hero-logo,.hero .hero-ey,.hero .hero-ttl,.hero .hero-sub,.hero .hero-btns{animation:none!important}*,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}}
 `;
 const OLA_OPENING_CSS = `
-#ola-opening{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 42%,#285447 0%,#173D32 48%,#0d261f 100%);color:#f6e9c9;opacity:1;visibility:visible;pointer-events:auto;animation:olaOpeningAutoExit 3.6s ease forwards}
-#ola-opening.ola-opening-out{opacity:0;visibility:hidden;pointer-events:none}
-#ola-opening .ola-opening-inner{display:flex;flex-direction:column;align-items:center;text-align:center;padding:24px;animation:olaOpeningRise .85s cubic-bezier(.2,.8,.2,1) both}
-#ola-opening .ola-opening-mark{width:76px;height:76px;display:grid;place-items:center;border:1px solid rgba(218,184,119,.8);border-radius:24px;color:#e5c58b;font:600 29px/1 'Cormorant Garamond',Georgia,serif;letter-spacing:-2px;box-shadow:0 0 0 7px rgba(218,184,119,.07),0 14px 50px rgba(0,0,0,.2);animation:olaMarkPulse 1.5s ease-in-out infinite alternate}
-#ola-opening .ola-opening-name{margin:23px 0 0;font:600 clamp(32px,8vw,43px)/1 'Cormorant Garamond',Georgia,serif;letter-spacing:2px}
-#ola-opening .ola-opening-tag{margin:10px 0 0;color:#d7c49e;font:500 10px/1.5 Inter,Arial,sans-serif;letter-spacing:3.2px;text-transform:uppercase}
-#ola-opening .ola-opening-line{width:112px;height:1px;margin-top:27px;background:linear-gradient(90deg,transparent,#d7b779,transparent);transform-origin:center;animation:olaLineIn .9s .2s both}
-@keyframes olaOpeningAutoExit{0%,78%{opacity:1;visibility:visible}99.9%{opacity:0;visibility:visible}100%{opacity:0;visibility:hidden;pointer-events:none}}
-@keyframes olaOpeningRise{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
-@keyframes olaMarkPulse{from{box-shadow:0 0 0 5px rgba(218,184,119,.05),0 12px 35px rgba(0,0,0,.16)}to{box-shadow:0 0 0 10px rgba(218,184,119,.1),0 16px 48px rgba(0,0,0,.23)}}
-@keyframes olaLineIn{from{transform:scaleX(0);opacity:0}to{transform:scaleX(1);opacity:1}}
-@media(prefers-reduced-motion:reduce){#ola-opening,#ola-opening *{animation:none!important;transition:none!important}}
+#ola-opening{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;overflow:hidden;background:radial-gradient(ellipse at 50% 44%,#234b3d 0%,#173D32 52%,#091b16 100%);color:#e8c77e;opacity:1;visibility:visible;pointer-events:auto;animation:olaOpeningExit 4.4s ease forwards}
+#ola-opening:before,#ola-opening:after{content:"";position:absolute;width:240px;height:240px;border:1px solid rgba(221,187,112,.12);border-radius:50%;animation:olaOrbit 8s linear infinite}
+#ola-opening:after{width:310px;height:310px;animation-direction:reverse}
+#ola-opening .ola-opening-inner{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;text-align:center;padding:24px;max-width:92vw}
+#ola-opening .ola-emblem{width:min(78vw,300px);height:auto;overflow:visible}
+#ola-opening .ola-cutlery{stroke-dasharray:260;stroke-dashoffset:260;animation:olaDraw 1.05s .15s ease forwards}
+#ola-opening .ola-laurel{stroke-dasharray:440;stroke-dashoffset:440;animation:olaDraw 1.25s .35s ease forwards}
+#ola-opening .ola-leaves{opacity:0;transform-box:fill-box;transform-origin:center;animation:olaLeaves .75s 1.05s ease forwards}
+#ola-opening .ola-wordmark{opacity:0;animation:olaWord .8s 1.55s ease forwards}
+#ola-opening .ola-tag{opacity:0;letter-spacing:7px;animation:olaTag .8s 2.05s ease forwards}
+#ola-opening .ola-season{position:absolute;inset:0;pointer-events:none;opacity:0;animation:olaSeasonIn .8s 2.4s ease forwards}
+#ola-opening .ola-spark{position:absolute;width:4px;height:4px;border-radius:50%;background:#f5d995;box-shadow:0 0 12px 3px rgba(245,217,149,.5);animation:olaSpark 2.8s ease-in-out infinite}
+#ola-opening[data-season="festive"] .ola-spark{opacity:.85}
+#ola-opening[data-season="valentine"] .ola-spark{background:#e6a4a0;box-shadow:0 0 12px 3px rgba(230,164,160,.45)}
+#ola-opening[data-season="easter"] .ola-spark{background:#b7d6a2;box-shadow:0 0 12px 3px rgba(183,214,162,.45)}
+#ola-opening .ola-season-label{position:absolute;bottom:12%;left:0;right:0;text-align:center;font:500 9px/1.4 Inter,Arial,sans-serif;letter-spacing:3px;text-transform:uppercase;color:rgba(238,216,171,.72)}
+@keyframes olaDraw{to{stroke-dashoffset:0}}
+@keyframes olaLeaves{from{opacity:0;transform:scale(.72)}to{opacity:1;transform:scale(1)}}
+@keyframes olaWord{from{opacity:0;transform:translateY(12px);filter:blur(5px)}to{opacity:1;transform:none;filter:blur(0)}}
+@keyframes olaTag{from{opacity:0;letter-spacing:7px}to{opacity:1;letter-spacing:3px}}
+@keyframes olaSeasonIn{to{opacity:1}}
+@keyframes olaSpark{0%,100%{transform:translateY(0) scale(.7);opacity:.25}50%{transform:translateY(-18px) scale(1.2);opacity:.9}}
+@keyframes olaOrbit{to{transform:rotate(360deg)}}
+@keyframes olaOpeningExit{0%,78%{opacity:1;visibility:visible}99.9%{opacity:0;visibility:visible}100%{opacity:0;visibility:hidden;pointer-events:none}}
+@media(prefers-reduced-motion:reduce){#ola-opening,#ola-opening *{animation:none!important;transition:none!important}#ola-opening{opacity:0;visibility:hidden}}
 `;
 const OLA_OPENING_JS = "";
 const OLA_MOTION_JS = `<script id="ola-motion-init">
 (function(){
  if(window.__olaMotionInit)return;window.__olaMotionInit=true;
+ var opening=document.getElementById("ola-opening");
+ if(opening){var now=new Date(),m=now.getMonth()+1,d=now.getDate(),season="classic",label="";
+  if((m===12&&d>=15)||(m===1&&d<=5)){season="festive";label="Saison des fêtes";}
+  else if(m===2&&d>=10&&d<=16){season="valentine";label="Célébrons les beaux moments";}
+  else if((m===3&&d>=20)||(m===4&&d<=30)){season="easter";label="Saveurs de saison";}
+  opening.setAttribute("data-season",season);
+  var seasonLabel=document.getElementById("ola-season-label");if(seasonLabel)seasonLabel.textContent=label;
+ }
  var selectors=".p-card,.pizza-item,.drink-card,.avis-card,.evt-card,.gal-item,.form-card,.fid-card,.chef-val-card,.trust,.cat-hd,.menu-banner-in";
  var reduce=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
  var canObserve=!reduce&&("IntersectionObserver" in window);
@@ -904,7 +925,7 @@ function applyTextRenderingFix(response) {
     </style>`;
     if (html.includes("</head>")) html = html.replace("</head>", css + '<style id="ola-premium-motion">' + OLA_MOTION_CSS + '</style><style id="ola-opening-style">' + OLA_OPENING_CSS + "</style></head>");
     else html = css + '<style id="ola-premium-motion">' + OLA_MOTION_CSS + "</style>" + html;
-    const openingMarkup = '<div id="ola-opening" role="status" aria-label="OlaPrestige"><div class="ola-opening-inner"><div class="ola-opening-mark" aria-hidden="true">OP</div><div class="ola-opening-name">OlaPrestige</div><div class="ola-opening-tag">Le goût en abondance</div><div class="ola-opening-line"></div></div></div>';
+    const openingMarkup = '<div id="ola-opening" role="status" aria-label="OlaPrestige"><div class="ola-season"><i class="ola-spark" style="left:18%;top:25%"></i><i class="ola-spark" style="left:78%;top:32%;animation-delay:.7s"></i><i class="ola-spark" style="left:25%;top:72%;animation-delay:1.2s"></i><i class="ola-spark" style="left:83%;top:68%;animation-delay:1.8s"></i></div><div class="ola-opening-inner"><svg class="ola-emblem" viewBox="0 0 360 330" role="img" aria-label="Emblème OlaPrestige"><g fill="none" stroke="#d8b45f" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path class="ola-cutlery" d="M153 18 L211 92 M207 18 L153 92 M153 18 L143 7 M153 18 L135 15 M153 18 L132 24 M211 92 L222 106 M207 18 L219 8 M207 18 L227 15 M207 18 L230 24"/><path class="ola-laurel" d="M68 188 C34 140 43 85 88 49 M292 188 C326 140 317 85 272 49 M105 280 C151 317 209 317 255 280"/></g><g class="ola-leaves" fill="#d8b45f"><path d="M53 151 Q24 143 30 121 Q53 124 53 151 M54 126 Q35 107 49 88 Q68 104 54 126 M69 99 Q57 74 78 61 Q91 83 69 99 M86 79 Q82 54 105 48 Q111 72 86 79 M307 151 Q336 143 330 121 Q307 124 307 151 M306 126 Q325 107 311 88 Q292 104 306 126 M291 99 Q303 74 282 61 Q269 83 291 99 M274 79 Q278 54 255 48 Q249 72 274 79 M121 291 Q101 310 86 293 Q102 276 121 291 M151 306 Q133 329 113 316 Q126 296 151 306 M239 291 Q259 310 274 293 Q258 276 239 291 M209 306 Q227 329 247 316 Q234 296 209 306"/></g><text class="ola-wordmark" x="180" y="207" text-anchor="middle" fill="#e6c36f" font-family="Georgia,serif" font-size="43" font-weight="600">OlaPrestige</text><text class="ola-tag" x="180" y="237" text-anchor="middle" fill="#e6c36f" font-family="Arial,sans-serif" font-size="10">LE GOÛT EN ABONDANCE</text></svg></div><div class="ola-season-label" id="ola-season-label"></div></div>';
     html = html.replace(/<body\b[^>]*>/i, match => match + openingMarkup);
     if (html.includes("</body>")) html = html.replace("</body>", OLA_MOTION_JS + "</body>");
     const headers = new Headers(response.headers);
