@@ -848,7 +848,8 @@ const OLA_OPENING_CSS = `
 #ola-opening .ola-opening-name{margin:23px 0 0;font:600 clamp(32px,8vw,43px)/1 'Cormorant Garamond',Georgia,serif;letter-spacing:2px}
 #ola-opening .ola-opening-tag{margin:10px 0 0;color:#d7c49e;font:500 10px/1.5 Inter,Arial,sans-serif;letter-spacing:3.2px;text-transform:uppercase}
 #ola-opening .ola-opening-line{width:112px;height:1px;margin-top:27px;background:linear-gradient(90deg,transparent,#d7b779,transparent);transform-origin:center;animation:olaLineIn .9s .2s both}
-@keyframes olaOpeningAutoExit{0%,78%{opacity:1;visibility:visible}99.9%{opacity:0;visibility:visible}100%{opacity:0;visibility:hidden;pointer-events:none}}\n@keyframes olaOpeningRise{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes olaOpeningAutoExit{0%,78%{opacity:1;visibility:visible}99.9%{opacity:0;visibility:visible}100%{opacity:0;visibility:hidden;pointer-events:none}}
+@keyframes olaOpeningRise{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
 @keyframes olaMarkPulse{from{box-shadow:0 0 0 5px rgba(218,184,119,.05),0 12px 35px rgba(0,0,0,.16)}to{box-shadow:0 0 0 10px rgba(218,184,119,.1),0 16px 48px rgba(0,0,0,.23)}}
 @keyframes olaLineIn{from{transform:scaleX(0);opacity:0}to{transform:scaleX(1);opacity:1}}
 @media(prefers-reduced-motion:reduce){#ola-opening,#ola-opening *{animation:none!important;transition:none!important}}
@@ -902,9 +903,9 @@ function applyTextRenderingFix(response) {
       .receipt-card > * { position: relative; z-index: 1; }
     </style>`;
     if (html.includes("</head>")) html = html.replace("</head>", css + '<style id="ola-premium-motion">' + OLA_MOTION_CSS + '</style><style id="ola-opening-style">' + OLA_OPENING_CSS + "</style></head>");
-    const openingMarkup = '<div id="ola-opening" role="status" aria-label="OlaPrestige"><div class="ola-opening-inner"><div class="ola-opening-mark" aria-hidden="true">OP</div><div class="ola-opening-name">OlaPrestige</div><div class="ola-opening-tag">Le goût en abondance</div><div class="ola-opening-line"></div></div></div>';
-    html = html.replace(/<body\\b[^>]*>/i, match => match + openingMarkup);
     else html = css + '<style id="ola-premium-motion">' + OLA_MOTION_CSS + "</style>" + html;
+    const openingMarkup = '<div id="ola-opening" role="status" aria-label="OlaPrestige"><div class="ola-opening-inner"><div class="ola-opening-mark" aria-hidden="true">OP</div><div class="ola-opening-name">OlaPrestige</div><div class="ola-opening-tag">Le goût en abondance</div><div class="ola-opening-line"></div></div></div>';
+    html = html.replace(/<body\b[^>]*>/i, match => match + openingMarkup);
     if (html.includes("</body>")) html = html.replace("</body>", OLA_MOTION_JS + "</body>");
     const headers = new Headers(response.headers);
     headers.set("Content-Type", "text/html; charset=utf-8");
