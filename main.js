@@ -504,8 +504,8 @@ function sendOrder() {
   const note = document.getElementById('cNote').value.trim();
   const fr = lang === 'fr';
   if (!name) { toast(fr ? '⚠️ Entrez votre nom' : '⚠️ Enter your name'); return; }
-  if (fulfillment === 'delivery' && !zone) { toast(fr ? '⚠️ Entrez votre quartier' : '⚠️ Enter your area'); return; }
-  if (fulfillment === 'delivery' && !address) { toast(fr ? '⚠️ Entrez votre adresse précise' : '⚠️ Enter your full delivery address'); return; }
+  if (fulfillment === 'delivery' && zone.length < 2) { toast(fr ? '⚠️ Saisissez un quartier valide (au moins 2 caractères).' : '⚠️ Enter a valid area (at least 2 characters).'); return; }
+  if (fulfillment === 'delivery' && address.length < 5) { toast(fr ? '⚠️ Ajoutez une adresse précise (rue, maison ou repère — au moins 5 caractères).' : '⚠️ Add a specific address (street, house or landmark — at least 5 characters).'); return; }
   if (!phone) { toast(fr ? '⚠️ Entrez votre téléphone' : '⚠️ Enter your phone'); return; }
   const sub = cartSubtotal();
   showReceipt({ name, zone, address, phone, note, latitude:fulfillment==='delivery'?deliveryGps.latitude:null, longitude:fulfillment==='delivery'?deliveryGps.longitude:null, accuracy:fulfillment==='delivery'?deliveryGps.accuracy:null, items: [...cart], subtotal: sub, fr, fulfillment, deliveryFee: fulfillment === 'delivery' ? DELIVERY_FEE : 0 });
@@ -773,7 +773,9 @@ function showReceipt(order) {
         invalid_origin: 'Rechargez la page OlaPrestige puis réessayez.',
         invalid_order_item: 'Un article du panier n’est plus disponible. Actualisez le menu.',
         invalid_customer: 'Vérifiez votre nom et votre numéro de téléphone.',
-        delivery_details_required: 'Vérifiez votre quartier et votre adresse de livraison.',
+        delivery_details_required: 'Vérifiez vos informations de livraison.',
+        delivery_zone_required: 'Précisez votre quartier (au moins 2 caractères).',
+        delivery_address_required: 'Précisez votre adresse : rue, maison ou repère (au moins 5 caractères).',
         order_rate_limited: 'Plusieurs commandes récentes ont été détectées. Contactez-nous sur WhatsApp.',
         service_unavailable: 'Le service de commande est momentanément indisponible.'
       };
