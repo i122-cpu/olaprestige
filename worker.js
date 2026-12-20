@@ -840,6 +840,31 @@ const OLA_MOTION_CSS = `
 .cart-count-pop{animation:olaCartPop .38s cubic-bezier(.2,.8,.2,1)}
 @media(prefers-reduced-motion:reduce){.ola-reveal{opacity:1!important;transform:none!important;transition:none!important}.hero .hero-logo,.hero .hero-ey,.hero .hero-ttl,.hero .hero-sub,.hero .hero-btns{animation:none!important}*,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}}
 `;
+const OLA_OPENING_CSS = `
+#ola-opening{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 42%,#285447 0%,#173D32 48%,#0d261f 100%);color:#f6e9c9;opacity:1;visibility:visible;transition:opacity .55s ease,visibility .55s ease}
+#ola-opening.ola-opening-out{opacity:0;visibility:hidden;pointer-events:none}
+#ola-opening .ola-opening-inner{display:flex;flex-direction:column;align-items:center;text-align:center;padding:24px;animation:olaOpeningRise .85s cubic-bezier(.2,.8,.2,1) both}
+#ola-opening .ola-opening-mark{width:76px;height:76px;display:grid;place-items:center;border:1px solid rgba(218,184,119,.8);border-radius:24px;color:#e5c58b;font:600 29px/1 'Cormorant Garamond',Georgia,serif;letter-spacing:-2px;box-shadow:0 0 0 7px rgba(218,184,119,.07),0 14px 50px rgba(0,0,0,.2);animation:olaMarkPulse 1.5s ease-in-out infinite alternate}
+#ola-opening .ola-opening-name{margin:23px 0 0;font:600 clamp(32px,8vw,43px)/1 'Cormorant Garamond',Georgia,serif;letter-spacing:2px}
+#ola-opening .ola-opening-tag{margin:10px 0 0;color:#d7c49e;font:500 10px/1.5 Inter,Arial,sans-serif;letter-spacing:3.2px;text-transform:uppercase}
+#ola-opening .ola-opening-line{width:112px;height:1px;margin-top:27px;background:linear-gradient(90deg,transparent,#d7b779,transparent);transform-origin:center;animation:olaLineIn .9s .2s both}
+@keyframes olaOpeningRise{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes olaMarkPulse{from{box-shadow:0 0 0 5px rgba(218,184,119,.05),0 12px 35px rgba(0,0,0,.16)}to{box-shadow:0 0 0 10px rgba(218,184,119,.1),0 16px 48px rgba(0,0,0,.23)}}
+@keyframes olaLineIn{from{transform:scaleX(0);opacity:0}to{transform:scaleX(1);opacity:1}}
+@media(prefers-reduced-motion:reduce){#ola-opening,#ola-opening *{animation:none!important;transition:none!important}}
+`;
+const OLA_OPENING_JS = `<script id="ola-opening-init">
+(function(){
+ if(window.__olaOpeningInit)return;window.__olaOpeningInit=true;
+ var path=location.pathname;
+ if(path!=="/"&&path!=="/index.html")return;
+ var splash=document.createElement("div");
+ splash.id="ola-opening";splash.setAttribute("role","status");splash.setAttribute("aria-label","OlaPrestige");
+ splash.innerHTML='<div class="ola-opening-inner"><div class="ola-opening-mark" aria-hidden="true">OP</div><div class="ola-opening-name">OlaPrestige</div><div class="ola-opening-tag">Le goût en abondance</div><div class="ola-opening-line"></div></div>';
+ function show(){if(!document.body)return;document.body.appendChild(splash);var reduced=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;window.setTimeout(function(){splash.classList.add("ola-opening-out");window.setTimeout(function(){if(splash.parentNode)splash.parentNode.removeChild(splash)},600)},reduced?350:1550)}
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",show,{once:true});else show();
+})();
+</script>`;
 const OLA_MOTION_JS = `<script id="ola-motion-init">
 (function(){
  if(window.__olaMotionInit)return;window.__olaMotionInit=true;
@@ -887,9 +912,9 @@ function applyTextRenderingFix(response) {
       .receipt-card { isolation: isolate; }
       .receipt-card > * { position: relative; z-index: 1; }
     </style>`;
-    if (html.includes("</head>")) html = html.replace("</head>", css + '<style id="ola-premium-motion">' + OLA_MOTION_CSS + "</style></head>");
+    if (html.includes("</head>")) html = html.replace("</head>", css + '<style id="ola-premium-motion">' + OLA_MOTION_CSS + '</style><style id="ola-opening-style">' + OLA_OPENING_CSS + "</style></head>");
     else html = css + '<style id="ola-premium-motion">' + OLA_MOTION_CSS + "</style>" + html;
-    if (html.includes("</body>")) html = html.replace("</body>", OLA_MOTION_JS + "</body>");
+    if (html.includes("</body>")) html = html.replace("</body>", OLA_MOTION_JS + OLA_OPENING_JS + "</body>");
     const headers = new Headers(response.headers);
     headers.set("Content-Type", "text/html; charset=utf-8");
     headers.set("Cache-Control", "no-store, no-cache, must-revalidate");
