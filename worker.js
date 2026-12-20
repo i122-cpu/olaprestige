@@ -661,6 +661,22 @@ async function handleOrders(request, env) {
     }
     const routeParts = url.pathname.split("/").filter(Boolean);
     const orderId = routeParts[3] || "";
+    const isWhatsAppConfirmationRoute = routeParts.length === 5 && routeParts[4] === "whatsapp-confirmation";
+    if (request.method === "PATCH" && isWhatsAppConfirmationRoute) {
+      if (request.headers.get("Origin") !== url.origin) return json({error:"invalid_origin"},403);
+      try {
+        const result = await db.prepare("UPDATE customer_orders SET whatsapp_confirmation='confirmed',updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=? AND whatsapp_confirmation='pending'").bind(orderId).run();
+        if (!result.meta?.changes) {
+          const existing = await db.prepare("SELECT whatsapp_confirmation FROM customer_orders WHERE id=?").bind(orderId).first();
+          if (!existing) return json({error:"order_not_found"},404);
+          return json({success:true,whatsappConfirmation:existing.whatsapp_confirmation});
+        }
+        return json({success:true,whatsappConfirmation:"confirmed"});
+      } catch (error) {
+        console.error("WhatsApp confirmation update error:",error?.message || "Unknown error");
+        return json({error:"confirmation_update_failed"},500);
+      }
+    }
     const isStatusRoute = routeParts.length === 5 && routeParts[4] === "status";
     if ((routeParts.length !== 4 && !isStatusRoute) || !/^[a-f0-9-]{36}$/i.test(orderId)) return json({error:"not_found"},404);
     if (request.method === "GET" && !url.pathname.endsWith("/status")) {
