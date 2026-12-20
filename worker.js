@@ -828,9 +828,9 @@ function applyTextRenderingFix(response) {
   if (!response.ok || !contentType.toLowerCase().includes("text/html")) return response;
   return response.text().then(html => {
     html = html
-      .replace(/<title>[\\s\\S]*?<\\/title>/i, "<title>OlaPrestige - le goût en abondance</title>")
-      .replace(/(<meta\\s+property=["']og:title["']\\s+content=["'])[^"']*(["'][^>]*>)/i, "$1OlaPrestige - le goût en abondance$2")
-      .replace(/(<meta\\s+name=["']twitter:title["']\\s+content=["'])[^"']*(["'][^>]*>)/i, "$1OlaPrestige - le goût en abondance$2");
+      .replace(/<title>[\s\S]*?<\/title>/i, "<title>OlaPrestige - le goût en abondance</title>")
+      .replace(/(<meta\s+property=["']og:title["']\s+content=["'])[^"']*(["'][^>]*>)/i, "$1OlaPrestige - le goût en abondance$2")
+      .replace(/(<meta\s+name=["']twitter:title["']\s+content=["'])[^"']*(["'][^>]*>)/i, "$1OlaPrestige - le goût en abondance$2");
     const css = `<style id="ola-text-rendering-fix">
       *, *::before, *::after { text-decoration-line: none !important; }
       .p-card::before { display: none !important; content: none !important; }
