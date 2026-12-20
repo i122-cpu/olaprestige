@@ -4500,3 +4500,37 @@ button:disabled, button[disabled], .is-disabled {
     bottom: 88px;
   }
 }
+
+
+/* PHOTOS INDIVIDUELLES — CARTES PIZZAS */
+.pizza-item { min-height: 0; }
+.pizza-photo {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  margin: 0 0 13px;
+  overflow: hidden;
+  border: 1px solid rgba(184,148,69,.24);
+  border-radius: 9px;
+  background: #eee8dc;
+}
+.pizza-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  transition: transform .45s cubic-bezier(.2,.8,.2,1);
+}
+.pizza-item h3 { margin-top: 5px; }
+@media (hover:hover) and (pointer:fine) {
+  .pizza-item:hover .pizza-photo img { transform: scale(1.045); }
+}
+@media (max-width:640px) {
+  .pizza-photo { aspect-ratio: 16 / 10; margin-bottom: 10px; border-radius: 7px; }
+  .pizza-item h3 { margin-top: 4px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .pizza-photo img { transition: none !important; }
+}
