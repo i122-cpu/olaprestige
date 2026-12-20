@@ -827,6 +827,10 @@ function applyTextRenderingFix(response) {
   const contentType = response.headers.get("Content-Type") || "";
   if (!response.ok || !contentType.toLowerCase().includes("text/html")) return response;
   return response.text().then(html => {
+    html = html
+      .replace(/<title>[\\s\\S]*?<\\/title>/i, "<title>OlaPrestige - le goût en abondance</title>")
+      .replace(/(<meta\\s+property=["']og:title["']\\s+content=["'])[^"']*(["'][^>]*>)/i, "$1OlaPrestige - le goût en abondance$2")
+      .replace(/(<meta\\s+name=["']twitter:title["']\\s+content=["'])[^"']*(["'][^>]*>)/i, "$1OlaPrestige - le goût en abondance$2");
     const css = `<style id="ola-text-rendering-fix">
       *, *::before, *::after { text-decoration-line: none !important; }
       .p-card::before { display: none !important; content: none !important; }
@@ -846,6 +850,17 @@ function applyTextRenderingFix(response) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (url.pathname === "/manifest.json") {
+      const response = await env.ASSETS.fetch(request);
+      if (!response.ok) return response;
+      const manifest = await response.json();
+      manifest.name = "OlaPrestige - le goût en abondance";
+      manifest.short_name = "OlaPrestige";
+      return new Response(JSON.stringify(manifest), {
+        status: response.status,
+        headers: { "Content-Type": "application/manifest+json; charset=utf-8", "Cache-Control": "no-store, no-cache, must-revalidate" }
+      });
+    }
     if (url.pathname === "/avis-admin.html") return applyTextRenderingFix(new Response(REVIEW_ADMIN_HTML,{headers:{"Content-Type":"text/html; charset=utf-8","Cache-Control":"no-store","X-Robots-Tag":"noindex, nofollow"}}));
     if (url.pathname === "/compte.html") {
       const response = await env.ASSETS.fetch(request);
