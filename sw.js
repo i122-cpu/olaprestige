@@ -1,6 +1,6 @@
 /* OlaPrestige PWA — cache prudent, sans mise en cache des données client/API. */
 const CACHE_PREFIX = "olaprestige-";
-const CACHE_NAME = "olaprestige-pwa-v4";
+const CACHE_NAME = "olaprestige-pwa-v5";
 const CORE_FILES = ["/", "/menu.html", "/style.css", "/main.js", "/olabot.js", "/manifest.json", "/assets/icons/icon-192.png", "/assets/icons/icon-512.png"];
 const CACHEABLE_PAGES = new Set([
   "/", "/index.html", "/menu.html", "/notre-chef.html",
