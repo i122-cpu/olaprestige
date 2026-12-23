@@ -300,8 +300,8 @@ function addMsg(message, type, isError = false) {
   const bubble = document.createElement('div');
   bubble.className = 'olabot-bubble' + (isError ? ' error' : '');
   const plainMessage = String(message ?? '')
-    .replace(/&lt;br\\s*\\/?&gt;/gi, '\\n')
-    .replace(/<br\\s*\\/?\\s*>/gi, '\\n');
+    .replace(/&lt;br\s*\/?&gt;/gi, '\n')
+    .replace(/<br\s*\/?\s*>/gi, '\n');
   bubble.textContent = plainMessage;
   bubble.style.whiteSpace = 'pre-line';
   row.appendChild(bubble);
