@@ -11,9 +11,14 @@ function setLang(l) {
   if (btnEN) btnEN.classList.toggle('on', l === 'en');
   document.querySelectorAll('[data-' + l + ']').forEach(el => {
     const value = el.getAttribute('data-' + l);
-    // Le titre de l'histoire utilise un <br> éditorial pour conserver sa composition sur deux lignes.
-    if (el.classList.contains('hist-ttl')) el.innerHTML = value;
-    else el.textContent = value;
+    // Autoriser uniquement les retours à la ligne <br> dans les textes de traduction.
+    // Les autres caractères restent du texte : aucune interprétation HTML arbitraire.
+    const parts = value.split(/<br\s*\/?\s*>/gi);
+    el.replaceChildren();
+    parts.forEach((part, index) => {
+      if (index) el.appendChild(document.createElement('br'));
+      el.appendChild(document.createTextNode(part));
+    });
   });
   document.querySelectorAll('[data-placeholder-' + l + ']').forEach(el => {
     el.placeholder = el.getAttribute('data-placeholder-' + l);
