@@ -77,6 +77,9 @@ async function apiRateLimit(db, request, scope, limit, windowMinutes) {
   const ip = request.headers.get("CF-Connecting-IP") || "";
   if (!ip || !db) return false;
   const keyHash = await accountDigest(ip + "|olaprestige-api|" + scope);
+  await db.prepare(
+    "DELETE FROM api_rate_limits WHERE created_at < strftime('%Y-%m-%dT%H:%M:%fZ','now','-1 day')"
+  ).run();
   const recent = await db.prepare(
     "SELECT COUNT(*) AS total FROM api_rate_limits WHERE scope=? AND key_hash=? AND created_at >= strftime('%Y-%m-%dT%H:%M:%fZ','now', '-' || ? || ' minutes')"
   ).bind(scope,keyHash,windowMinutes).first();
