@@ -72,6 +72,21 @@ function json(body, status = 200) {
   });
 }
 
+/* D1-backed abuse throttling for public API endpoints. */
+async function apiRateLimit(db, request, scope, limit, windowMinutes) {
+  const ip = request.headers.get("CF-Connecting-IP") || "";
+  if (!ip || !db) return false;
+  const keyHash = await accountDigest(ip + "|olaprestige-api|" + scope);
+  const recent = await db.prepare(
+    "SELECT COUNT(*) AS total FROM api_rate_limits WHERE scope=? AND key_hash=? AND created_at >= strftime('%Y-%m-%dT%H:%M:%fZ','now', '-' || ? || ' minutes')"
+  ).bind(scope,keyHash,windowMinutes).first();
+  if (Number(recent?.total || 0) >= limit) return false;
+  await db.prepare(
+    "INSERT INTO api_rate_limits (id,scope,key_hash) VALUES (?,?,?)"
+  ).bind(crypto.randomUUID(),scope,keyHash).run();
+  return true;
+}
+
 
 function normalizeOrderText(value) {
   return String(value || "").toLocaleLowerCase("fr").normalize("NFD")
@@ -566,6 +581,7 @@ async function handleOrders(request, env) {
 
   if (request.method === "POST" && url.pathname === "/api/orders") {
     if (request.headers.get("Origin") !== url.origin) return json({error:"invalid_origin"},403);
+    if (!(await apiRateLimit(db,request,"orders",5,10))) return json({error:"rate_limited"},429);
     try {
       const body = await request.json();
       if (!body || typeof body !== "object" || !Array.isArray(body.items) || body.items.length < 1 || body.items.length > 30) {
@@ -835,6 +851,7 @@ async function handleChat(request, env) {
   try{
     const origin=request.headers.get("Origin");
     if(origin&&origin!==new URL(request.url).origin)return json({error:"invalid_origin"},403);
+    if (!(await apiRateLimit(env.REVIEWS_DB,request,"chat",10,1))) return json({error:"rate_limited"},429);
     const declared=Number(request.headers.get("Content-Length")||0);
     if(declared>110000)return json({error:"conversation_too_large"},413);
     const reader=request.body?.getReader();
