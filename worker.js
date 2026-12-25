@@ -269,7 +269,8 @@ async function handleReviews(request, env) {
 
 const ACCOUNT_SESSION_COOKIE = "ola_session";
 const ACCOUNT_SESSION_SECONDS = 60 * 60 * 24 * 30;
-const ACCOUNT_PASSWORD_ITERATIONS = 100000;
+const ACCOUNT_PASSWORD_ITERATIONS = 600000;
+const ACCOUNT_PASSWORD_LEGACY_ITERATIONS = 100000;
 
 function accountCookie(token, maxAge = ACCOUNT_SESSION_SECONDS) {
   return ACCOUNT_SESSION_COOKIE + "=" + token + "; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=" + maxAge;
@@ -292,14 +293,14 @@ function accountRandomToken() {
   const bytes = crypto.getRandomValues(new Uint8Array(32));
   return Array.from(bytes).map(byte => byte.toString(16).padStart(2, "0")).join("");
 }
-async function accountPasswordHash(password, saltHex, setStage = () => {}) {
+async function accountPasswordHash(password, saltHex, iterations = ACCOUNT_PASSWORD_ITERATIONS, setStage = () => {}) {
   setStage("password_salt");
   const salt = new Uint8Array(saltHex.match(/.{2}/g).map(byte => parseInt(byte, 16)));
   setStage("password_import");
   const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveBits"]);
   setStage("password_derive");
   const bits = await crypto.subtle.deriveBits(
-    {name:"PBKDF2", salt, iterations:ACCOUNT_PASSWORD_ITERATIONS, hash:"SHA-256"},
+    {name:"PBKDF2", salt, iterations, hash:"SHA-256"},
     key, 256
   );
   setStage("password_encode");
@@ -395,9 +396,9 @@ async function handleAccount(request, env) {
       await accountRecordAttempt(db,emailKey,ipHash,true);
       recoveryStage = "password_hash";
       const salt = accountRandomToken().slice(0,32);
-      const passwordHash = await accountPasswordHash(newPassword,salt);
+      const passwordHash = await accountPasswordHash(newPassword,salt,ACCOUNT_PASSWORD_ITERATIONS);
       recoveryStage = "update_password";
-      const update = await db.prepare("UPDATE customers SET password_hash=?,password_salt=?,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=? AND email=? AND status='active'").bind(passwordHash,salt,customer.id,email).run();
+      const update = await db.prepare("UPDATE customers SET password_hash=?,password_salt=?,password_iterations=?,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=? AND email=? AND status='active'").bind(passwordHash,salt,ACCOUNT_PASSWORD_ITERATIONS,customer.id,email).run();
       if (!Number(update?.meta?.changes || 0)) return json({error:"authentication_required"},401);
       recoveryStage = "invalidate_sessions";
       await db.prepare("DELETE FROM customer_sessions WHERE customer_id=?").bind(customer.id).run();
@@ -425,15 +426,15 @@ async function handleAccount(request, env) {
       const ipHash = ip ? await accountDigest(ip + "|olaprestige-account-rate-limit") : null;
       const emailKey = customer.email.toLowerCase();
       if (!(await accountRateLimit(db,emailKey,ipHash))) return json({error:"too_many_attempts"},429);
-      const credentials = await db.prepare("SELECT password_hash,password_salt FROM customers WHERE id=? AND status='active' LIMIT 1").bind(customer.id).first();
+      const credentials = await db.prepare("SELECT password_hash,password_salt,password_iterations FROM customers WHERE id=? AND status='active' LIMIT 1").bind(customer.id).first();
       if (!credentials) return json({error:"authentication_required"},401);
-      const candidate = await accountPasswordHash(currentPassword,credentials.password_salt);
+      const candidate = await accountPasswordHash(currentPassword,credentials.password_salt,Number(credentials.password_iterations) || ACCOUNT_PASSWORD_LEGACY_ITERATIONS);
       const valid = candidate === credentials.password_hash;
       await accountRecordAttempt(db,emailKey,ipHash,valid);
       if (!valid) return json({error:"invalid_password"},401);
       const salt = accountRandomToken().slice(0,32);
-      const passwordHash = await accountPasswordHash(newPassword,salt);
-      await db.prepare("UPDATE customers SET password_hash=?,password_salt=?,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=? AND status='active'").bind(passwordHash,salt,customer.id).run();
+      const passwordHash = await accountPasswordHash(newPassword,salt,ACCOUNT_PASSWORD_ITERATIONS);
+      await db.prepare("UPDATE customers SET password_hash=?,password_salt=?,password_iterations=?,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=? AND status='active'").bind(passwordHash,salt,ACCOUNT_PASSWORD_ITERATIONS,customer.id).run();
       await db.prepare("DELETE FROM customer_sessions WHERE customer_id=?").bind(customer.id).run();
       const token = await accountCreateSession(db,customer.id);
       return new Response(JSON.stringify({success:true}),{status:200,headers:{"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store","Set-Cookie":accountCookie(token)}});
@@ -453,9 +454,9 @@ async function handleAccount(request, env) {
       const ipHash = ip ? await accountDigest(ip + "|olaprestige-account-rate-limit") : null;
       const emailKey = customer.email.toLowerCase();
       if (!(await accountRateLimit(db,emailKey,ipHash))) return json({error:"too_many_attempts"},429);
-      const credentials = await db.prepare("SELECT password_hash,password_salt FROM customers WHERE id=? AND status='active' LIMIT 1").bind(customer.id).first();
+      const credentials = await db.prepare("SELECT password_hash,password_salt,password_iterations FROM customers WHERE id=? AND status='active' LIMIT 1").bind(customer.id).first();
       if (!credentials) return json({error:"authentication_required"},401);
-      const candidate = await accountPasswordHash(password,credentials.password_salt);
+      const candidate = await accountPasswordHash(password,credentials.password_salt,Number(credentials.password_iterations) || ACCOUNT_PASSWORD_LEGACY_ITERATIONS);
       const valid = candidate === credentials.password_hash;
       await accountRecordAttempt(db,emailKey,ipHash,valid);
       if (!valid) return json({error:"invalid_password"},401);
@@ -502,12 +503,12 @@ async function handleAccount(request, env) {
       }
       diagnosticStage = "password_hash";
       const salt = accountRandomToken().slice(0,32);
-      const passwordHash = await accountPasswordHash(password,salt,stage => { diagnosticStage = stage; });
+      const passwordHash = await accountPasswordHash(password,salt,ACCOUNT_PASSWORD_ITERATIONS,stage => { diagnosticStage = stage; });
       const customerId = crypto.randomUUID();
       diagnosticStage = "customer_insert";
       await db.prepare(
-        "INSERT INTO customers (id,email,display_name,phone,password_hash,password_salt) VALUES (?,?,?,?,?,?)"
-      ).bind(customerId,email,name,phone || null,passwordHash,salt).run();
+        "INSERT INTO customers (id,email,display_name,phone,password_hash,password_salt,password_iterations) VALUES (?,?,?,?,?,?,?)"
+      ).bind(customerId,email,name,phone || null,passwordHash,salt,ACCOUNT_PASSWORD_ITERATIONS).run();
       diagnosticStage = "record_attempt";
       await accountRecordAttempt(db,email,ipHash,true);
       diagnosticStage = "create_session";
@@ -521,15 +522,22 @@ async function handleAccount(request, env) {
       });
     }
     const customer = await db.prepare(
-      "SELECT id,email,display_name,phone,password_hash,password_salt,status,email_verified_at FROM customers WHERE email=? LIMIT 1"
+      "SELECT id,email,display_name,phone,password_hash,password_salt,password_iterations,status,email_verified_at FROM customers WHERE email=? LIMIT 1"
     ).bind(email).first();
     let valid = false;
     if (customer && customer.status === "active") {
-      const candidate = await accountPasswordHash(password,customer.password_salt);
+      const candidate = await accountPasswordHash(password,customer.password_salt,Number(customer.password_iterations) || ACCOUNT_PASSWORD_LEGACY_ITERATIONS);
       valid = candidate === customer.password_hash;
     }
     await accountRecordAttempt(db,email,ipHash,valid);
     if (!valid) return json({error:"invalid_credentials"},401);
+    const storedIterations = Number(customer.password_iterations) || ACCOUNT_PASSWORD_LEGACY_ITERATIONS;
+    if (storedIterations < ACCOUNT_PASSWORD_ITERATIONS) {
+      const upgradedSalt = accountRandomToken().slice(0,32);
+      const upgradedHash = await accountPasswordHash(password,upgradedSalt,ACCOUNT_PASSWORD_ITERATIONS);
+      await db.prepare("UPDATE customers SET password_hash=?,password_salt=?,password_iterations=?,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=? AND password_hash=? AND password_salt=?")
+        .bind(upgradedHash,upgradedSalt,ACCOUNT_PASSWORD_ITERATIONS,customer.id,customer.password_hash,customer.password_salt).run();
+    }
     const token = await accountCreateSession(db,customer.id);
     const admin = await db.prepare("SELECT 1 AS allowed FROM review_admins WHERE customer_id = ? LIMIT 1").bind(customer.id).first();
     return new Response(JSON.stringify({
