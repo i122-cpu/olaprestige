@@ -352,9 +352,7 @@ async function handleAccount(request, env) {
   const action = url.pathname.split("/").filter(Boolean).pop();
   if (request.method === "POST") {
     const origin = request.headers.get("Origin");
-    if (action === "delete" || action === "recover" ? origin !== url.origin : (origin && origin !== url.origin)) {
-      return json({error:"invalid_origin"},403);
-    }
+    if (origin !== url.origin) return json({error:"invalid_origin"},403);
   }
   if (action === "me" && request.method === "GET") {
     const customer = await accountCurrentCustomer(request, db);
@@ -436,7 +434,9 @@ async function handleAccount(request, env) {
       const salt = accountRandomToken().slice(0,32);
       const passwordHash = await accountPasswordHash(newPassword,salt);
       await db.prepare("UPDATE customers SET password_hash=?,password_salt=?,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=? AND status='active'").bind(passwordHash,salt,customer.id).run();
-      return json({success:true});
+      await db.prepare("DELETE FROM customer_sessions WHERE customer_id=?").bind(customer.id).run();
+      const token = await accountCreateSession(db,customer.id);
+      return new Response(JSON.stringify({success:true}),{status:200,headers:{"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store","Set-Cookie":accountCookie(token)}});
     } catch (error) {
       console.error("Password change error:",error?.message || "Unknown error");
       return json({error:"account_request_failed"},500);
