@@ -237,6 +237,8 @@ async function handleReviews(request, env) {
     }
   }
   if (request.method !== "POST") return json({error:"Method not allowed"}, 405);
+  const origin = request.headers.get("Origin");
+  if (origin && origin !== new URL(request.url).origin) return json({error:"invalid_origin"},403);
   try {
     const body = await request.json();
     if (typeof body.website === "string" && body.website.trim()) return json({error:"Invalid submission"}, 400);
