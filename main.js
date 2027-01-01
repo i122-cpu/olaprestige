@@ -612,7 +612,7 @@ function showReceipt(order) {
       <h3 class="receipt-title">${order.fr ? 'Commande prête à être envoyée' : 'Order ready to send'}</h3>
       <p class="receipt-num">${order.fr ? 'Référence' : 'Reference'} : <strong id="receiptOrderReference">${orderNum}</strong></p>
       <p class="receipt-date">${dateStr}</p>
-      <p class="receipt-footer-note">${order.fr ? 'Votre demande est enregistrée. Elle reste en attente de votre message WhatsApp et de la confirmation de notre équipe.' : 'Your order is submitted only after WhatsApp opens and you send the message.'}</p>
+      <p class="receipt-footer-note">${order.fr ? 'Votre demande est enregistrée. Elle reste en attente de votre message WhatsApp et de la confirmation de notre équipe.' : 'Your request is saved and is awaiting your WhatsApp message and confirmation from our team.'}</p>
 
       <div class="receipt-divider"></div>
 
