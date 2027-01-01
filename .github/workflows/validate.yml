@@ -1,0 +1,32 @@
+name: Validate OlaPrestige
+
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "**"
+  push:
+    branches:
+      - main
+    paths:
+      - "**"
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Check JavaScript syntax
+        shell: bash
+        run: |
+          node --check main.js
+          node --input-type=module --check < worker.js
+
+      - name: Validate menu, order catalogue and PWA assets
+        run: node scripts/validate-catalog.mjs
