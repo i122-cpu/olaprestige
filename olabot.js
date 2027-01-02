@@ -246,40 +246,58 @@ document.addEventListener('DOMContentLoaded', () => {
 */
 (function chefElasticScroll() {
   const chefFloat = () => document.getElementById('chefFloat');
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   let lastScrollY = window.scrollY;
   let velocity = 0;
   let offset = 0;
-  let rotation = 0;
-  const stiffness = 0.10;
-  const damping = 0.7;
+  let frame = 0;
 
-  function animate() {
+  function settle() {
+    frame = 0;
+    const el = chefFloat();
+    if (!el || reducedMotion.matches) return;
+
+    velocity += (0 - offset) * 0.10;
+    velocity *= 0.70;
+    offset += velocity;
+
+    if (Math.abs(offset) < 0.08 && Math.abs(velocity) < 0.08) {
+      offset = 0;
+      velocity = 0;
+      el.style.setProperty('--chef-y', '0px');
+      el.style.setProperty('--chef-rot', '0deg');
+      return;
+    }
+
+    el.style.setProperty('--chef-y', Math.max(-15, Math.min(15, offset)).toFixed(2) + 'px');
+    el.style.setProperty('--chef-rot', Math.max(-2, Math.min(2, velocity * 0.3)).toFixed(2) + 'deg');
+    frame = requestAnimationFrame(settle);
+  }
+
+  function onScroll() {
     const currentScrollY = window.scrollY;
     const delta = currentScrollY - lastScrollY;
     lastScrollY = currentScrollY;
+    if (reducedMotion.matches) return;
 
-    // Mouvement bien plus ample et réactif
-    const target = -delta * 0.8;
-    velocity += (target - offset) * stiffness;
-    velocity *= damping;
-    offset += velocity;
-
-    // Clamp plus large pour un vrai mouvement visible
-    offset = Math.max(-15, Math.min(15, offset));
-
-    // Légère rotation/balancement liée à la vitesse pour renforcer l'effet ressort
-    rotation = Math.max(-2, Math.min(2, velocity * 0.3));
-
-    const el = chefFloat();
-    if (el) {
-      el.style.setProperty('--chef-y', offset.toFixed(2) + 'px');
-      el.style.setProperty('--chef-rot', rotation.toFixed(2) + 'deg');
-    }
-
-    requestAnimationFrame(animate);
+    velocity += (-delta * 0.8 - offset) * 0.10;
+    if (!frame) frame = requestAnimationFrame(settle);
   }
 
-  requestAnimationFrame(animate);
+  window.addEventListener('scroll', onScroll, {passive: true});
+  reducedMotion.addEventListener?.('change', () => {
+    if (reducedMotion.matches) {
+      if (frame) cancelAnimationFrame(frame);
+      frame = 0;
+      offset = 0;
+      velocity = 0;
+      const el = chefFloat();
+      if (el) {
+        el.style.setProperty('--chef-y', '0px');
+        el.style.setProperty('--chef-rot', '0deg');
+      }
+    }
+  });
 })();
 
 function addMsg(message, type, isError = false) {
